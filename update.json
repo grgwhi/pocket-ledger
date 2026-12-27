@@ -1,0 +1,17 @@
+{
+  "versionCode": 57,
+  "versionName": "57.0",
+  "date": "2026-12-28",
+  "size": 11903868,
+  "sha256": "b0f62b8c58da231da1e8013f215d4c9486f5fa2e1c1de6f47650f775cc528073",
+  "file": "口袋账本v57.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v57.0/口袋账本v57.apk",
+  "apkGitee": "https://gitee.com/grgwhi/pocket-ledger/releases/download/v57.0/口袋账本v57.apk",
+  "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
+  "pageGitee": "https://gitee.com/grgwhi/pocket-ledger/releases",
+  "notes": [
+    "【新增】新增「我的 → 检查更新」：应用内联网读取 update.json，对比版本号后可直接下载新包并调起系统安装（覆盖安装保留全部数据）",
+    "【新增】更新源支持 GitHub 主仓库 + Gitee 国内镜像双源：可一键切换，当前源连不上会自动换另一个源；也支持在页面底部自定义两个清单地址；可开启启动时自动检查",
+    "【界面】关于页标识同步为「联网仅检查更新」；新增所需权限仅 INTERNET 与安装未知应用（用于更新安装）"
+  ]
+}
