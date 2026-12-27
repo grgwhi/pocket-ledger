@@ -81,15 +81,12 @@ curl -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/octet
 # 3) 更新仓库里的 update.json（contents API，需带 sha）
 ```
 
-## 5. Gitee 自动镜像（可选）
+## 5. Gitee 自动镜像（已启用）
 
-> 现状（2026-12-29）：GitHub 仓库里的 `mirror-to-gitee.yml` 是早期版本（创建 Gitee 发行版时缺 `target_commitish` 会失败），本地已修正，但更新该文件需要带 `workflow` 权限的令牌；用只有 `repo` 权限的令牌改 `.github/workflows/*` 会被 GitHub 拒绝（404）。修正版内容在 `/workspace/ledger_release/.github/workflows/mirror-to-gitee.yml`，可在网页里粘贴替换一次即可。
-> 在修好之前，每次发版请手工做：GitHub 建 Release → Gitee 建同名 Release 并上传两个附件 → 把 update.json 同时写到 Gitee 的 main / master 分支。
+GitHub 仓库里的 `.github/workflows/mirror-to-gitee.yml` 会在 GitHub 发 Release 后自动：
+1. 在 Gitee 建同名 Release（tag 一致，基于 main）；
+2. 下载 GitHub Release 附件并上传到 Gitee Release（同名附件已存在则跳过，幂等）；
+3. 把 `update.json` 同步到 Gitee 仓库的 `main` 和 `master` 分支。
 
-
-`.github/workflows/mirror-to-gitee.yml` 会在 GitHub 发 Release 后自动在 Gitee 建同名 Release、上传附件，并更新 `update.json`。需在 GitHub 仓库设置里配置：
-
-- Secret `GITEE_TOKEN`：Gitee 私人令牌（勾选 projects / releases）
-- Variable `GITEE_REPO`：`kak007/pocket-ledger`
-
-工作流文件属于 `.github/workflows/`，推送/修改它需要带 `workflow` 权限的令牌；只更新 README、update.json 用 `repo` 权限即可。
+已配置：Secret `GITEE_TOKEN`（Gitee 私人令牌，含 projects 权限）、Variable `GITEE_REPO=kak007/pocket-ledger`。
+修改 workflow 文件需要 GitHub 令牌带 `workflow` 权限。手动补跑：Actions → mirror-release-to-gitee → Run workflow → 填 tag。
