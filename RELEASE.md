@@ -89,4 +89,4 @@ GitHub 仓库里的 `.github/workflows/mirror-to-gitee.yml` 会在 GitHub 发 Re
 3. 把 `update.json` 同步到 Gitee 仓库的 `main` 和 `master` 分支。
 
 已配置：Secret `GITEE_TOKEN`（Gitee 私人令牌，含 projects 权限）、Variable `GITEE_REPO=kak007/pocket-ledger`。
-修改 workflow 文件需要 GitHub 令牌带 `workflow` 权限。手动补跑：Actions → mirror-release-to-gitee → Run workflow → 填 tag。
+注意：Gitee 查不到 tag 时会返回 200 + 字面量 `null`（不是 404），工作流已做兼容；修改 workflow 文件需要 GitHub 令牌带 `workflow` 权限。手动补跑：Actions → mirror-release-to-gitee → Run workflow → 填 tag。
