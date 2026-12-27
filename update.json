@@ -1,16 +1,18 @@
 {
-  "versionCode": 61,
-  "versionName": "61.0",
+  "versionCode": 62,
+  "versionName": "62.0",
   "date": "2026-12-29",
-  "size": 11903868,
-  "sha256": "4d39768add005e317c66dee28a3921229eaf68ebd9d3c7cb17eb2d1c79d3b9a9",
-  "file": "pocket-ledger-v61.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v61.0/pocket-ledger-v61.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v61.0/pocket-ledger-v61.0.apk",
+  "size": 11907964,
+  "sha256": "f69a6589ab0e686ed31999af0336aa0a395e6e35bee16d69907587480cd7aa79",
+  "file": "pocket-ledger-v62.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v62.0/pocket-ledger-v62.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v62.0/pocket-ledger-v62.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复「Gitee 国内镜像」连不上：打包脚本只替换了 GitHub 的仓库占位符，Gitee 默认清单地址里残留了字面量 REPO，导致 404；现已一并替换为 kak007/pocket-ledger 并重新验证"
+    "【新增】照片记账支持长截图多笔识别：像微信支付聊天记录这种一整张长图，自动拆出每一笔的商户 / 时间 / 金额，列出来可逐笔勾选、一键同时记入多笔",
+    "【优化】长截图 OCR 改为分片识别：高度超过宽度 1.45 倍的图自动按 2000px 一片、90px 重叠切片识别再拼接去重，长图里的小字更清楚",
+    "【新增】时间分隔条识别「今天/昨天/前天 HH:mm」「HH:mm」「星期X HH:mm」「12月28日 00:12」等写法；英文店名（coffee / luckin 等）归入餐饮分类"
   ]
 }
