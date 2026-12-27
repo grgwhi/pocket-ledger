@@ -6,10 +6,10 @@ GitHub 做主仓库，Gitee 做国内镜像。
 ## 1. 当前配置
 
 - GitHub 主仓库：`grgwhi/pocket-ledger`（公开）
-- Gitee 镜像仓库：`grgwhi/pocket-ledger`（公开，待建）
+- Gitee 镜像仓库：`kak007/pocket-ledger`（公开，分支 master）
 - 应用内默认清单地址：
   - GitHub：`https://github.com/grgwhi/pocket-ledger/releases/latest/download/update.json`
-  - Gitee：`https://gitee.com/grgwhi/pocket-ledger/raw/main/update.json`
+  - Gitee：`https://gitee.com/kak007/pocket-ledger/raw/master/update.json`
 
 > 说明：`raw.githubusercontent.com` 在部分国内网络会被重置，所以 GitHub 清单走 **Release 附件直链**（`releases/latest/download/update.json`），每次发版把 `update.json` 作为附件上传即可，地址永远指向最新版本。
 > 附件文件名用纯 ASCII：APK 固定 `pocket-ledger-v<版本号>.apk`（GitHub 会丢弃中文附件名），`update.json` 由构建脚本 `mkupdate.py` 自动生成对应链接。
@@ -28,16 +28,16 @@ pocket-ledger/
 
 ```json
 {
-  "versionCode": 58,
-  "versionName": "58.0",
+  "versionCode": 59,
+  "versionName": "59.0",
   "date": "2026-12-29",
   "size": 11903868,
   "sha256": "…",
-  "file": "pocket-ledger-v58.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v58.0/pocket-ledger-v58.0.apk",
-  "apkGitee": "https://gitee.com/grgwhi/pocket-ledger/releases/download/v58.0/pocket-ledger-v58.0.apk",
+  "file": "pocket-ledger-v59.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v59.0/pocket-ledger-v59.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v59.0/pocket-ledger-v59.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
-  "pageGitee": "https://gitee.com/grgwhi/pocket-ledger/releases",
+  "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": ["【新增】…", "【修复】…"]
 }
 ```
@@ -73,8 +73,8 @@ curl -X POST -H "Authorization: Bearer $TOK" -H "Accept: application/vnd.github+
   -d '{"tag_name":"v58.0","name":"口袋账本 v58.0","body":"更新说明…","draft":false,"prerelease":false}'
 # 2) 上传附件（ID 用上一步返回的 id）
 curl -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/octet-stream" \
-  --data-binary @pocket-ledger-v58.0.apk \
-  "https://uploads.github.com/repos/grgwhi/pocket-ledger/releases/<ID>/assets?name=pocket-ledger-v58.0.apk"
+  --data-binary @pocket-ledger-v59.0.apk \
+  "https://uploads.github.com/repos/grgwhi/pocket-ledger/releases/<ID>/assets?name=pocket-ledger-v59.0.apk"
 curl -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/octet-stream" \
   --data-binary @update.json \
   "https://uploads.github.com/repos/grgwhi/pocket-ledger/releases/<ID>/assets?name=update.json"
@@ -86,6 +86,6 @@ curl -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/octet
 `.github/workflows/mirror-to-gitee.yml` 会在 GitHub 发 Release 后自动在 Gitee 建同名 Release、上传附件，并更新 `update.json`。需在 GitHub 仓库设置里配置：
 
 - Secret `GITEE_TOKEN`：Gitee 私人令牌（勾选 projects / releases）
-- Variable `GITEE_REPO`：`grgwhi/pocket-ledger`
+- Variable `GITEE_REPO`：`kak007/pocket-ledger`
 
 工作流文件属于 `.github/workflows/`，推送/修改它需要带 `workflow` 权限的令牌；只更新 README、update.json 用 `repo` 权限即可。
