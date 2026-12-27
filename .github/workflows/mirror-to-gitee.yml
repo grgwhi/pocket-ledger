@@ -58,19 +58,25 @@ jobs:
                   return e.code, e.read().decode("utf-8", "replace")
 
           # 1) 找或建 Gitee 发行版
+          def as_obj(text):
+              try:
+                  o = json.loads(text)
+                  return o if isinstance(o, dict) else None
+              except Exception:
+                  return None
+
           st, b = call("GET", API + "/releases/tags/" + TAG + "?access_token=" + GT)
-          if st == 200:
-              rel = json.loads(b)
-          else:
+          rel = as_obj(b) if st == 200 else None
+          if not rel or not rel.get("id"):
               st, b = call("POST", API + "/releases", {
                   "access_token": GT, "tag_name": TAG, "name": "口袋账本 " + TAG,
                   "target_commitish": "main", "prerelease": False,
                   "body": "镜像自 GitHub Release " + TAG + "（https://github.com/grgwhi/pocket-ledger/releases/tag/" + TAG + "）"})
-              print("create release:", st, b[:200])
-              rel = json.loads(b)
+              print("create release:", st, b[:300].replace("\n", " "))
+              rel = as_obj(b)
+          if not rel or not rel.get("id"):
+              raise SystemExit("Gitee release 不存在且创建失败: " + b[:300])
           rid = rel.get("id")
-          if not rid:
-              raise SystemExit("Gitee release 不存在且创建失败: " + b[:200])
 
           # 2) 上传附件（已存在的同名附件跳过，避免重复）
           existing = set(a.get("name") for a in (rel.get("assets") or []))
