@@ -81,7 +81,7 @@
 - 路径：**我的 → 检查更新**。
 - 更新包由**官方发布仓库**统一提供：
   - GitHub 主仓库：`https://github.com/grgwhi/pocket-ledger`
-  - Gitee 国内镜像：`https://gitee.com/grgwhi/pocket-ledger`
+  - Gitee 国内镜像：`https://gitee.com/kak007/pocket-ledger`
 - 检查到新版本后可一键「下载更新包」→「立即安装」，系统会弹安装确认，覆盖安装保留全部数据。
 - 可在更新页切换「GitHub 主仓库 / Gitee 国内镜像」（当前源连不上会自动换另一个），并打开「启动时自动检查更新」。
 - 「高级：自定义更新清单地址」一般无需填写，留空使用官方默认。
