@@ -53,6 +53,21 @@ cd /workspace/ledger_apk && bash build.sh
 - 构建变量：`UPD_OWNER`、`UPD_REPO`（默认 `grgwhi` / `pocket-ledger`），用于替换应用内的默认更新地址；
 - 签名：`/workspace/keys/ledger.jks`（alias `daji`）。**不要换 keystore**，否则无法覆盖安装。
 
+## 3.5 更新日志（CHANGELOG）与 Release 说明
+
+`gen_changelog.py` 会读取 `记账本.html` 里的 `CHANGELOG` 数组，生成：
+
+- `CHANGELOG.md`（仓库内全量更新日志，所有版本逐条列出）
+- `/tmp/release_bodies.json`（每个版本用于 Release 说明的 Markdown）
+
+发版时跑一次：
+
+```bash
+cd /workspace/ledger_release && python3 gen_changelog.py
+```
+
+然后把 `CHANGELOG.md` 提交到 GitHub / Gitee 的 `main` 分支，并用 `/tmp/release_bodies.json` 里对应版本的内容作为 Release 说明（GitHub `PATCH /releases/{id}` body；Gitee `PATCH /releases/{id}` 需要同时传 `tag_name`、`name`、`body`）。
+
 ## 4. 发版（每版照做）
 
 1. 改 `AndroidManifest.xml` 的 versionCode + versionName，在 `记账本.html` 的 `CHANGELOG` 顶部新增该版本条目（`cur:true`，去掉旧条目的 `cur`），`bash build.sh`。
