@@ -1,16 +1,17 @@
 {
-  "versionCode": 59,
-  "versionName": "59.0",
+  "versionCode": 60,
+  "versionName": "60.0",
   "date": "2026-12-29",
   "size": 11903868,
-  "sha256": "65b81b5d2cf41d43828cb5a190174bd9ac68fe672fd9b8c79aa64e283b07fd8c",
-  "file": "pocket-ledger-v59.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v59.0/pocket-ledger-v59.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v59.0/pocket-ledger-v59.0.apk",
+  "sha256": "cb98766223929c9c780050aec30b02e9583ca5f1353946c84033c322d8f37312",
+  "file": "pocket-ledger-v60.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v60.0/pocket-ledger-v60.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v60.0/pocket-ledger-v60.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
-  "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
+  "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【新增】Gitee 国内镜像仓库开通：gitee.com/kak007/pocket-ledger，应用内 Gitee 源默认指向它（raw/master/update.json）"
+    "【修复】Gitee 镜像地址切换为 main 分支（与自动镜像工作流一致），Gitee 源检查与下载均已验证可用",
+    "【新增】更新清单现在包含 Gitee 发行版下载直链 apkGitee，国内源下载走 Gitee 发行版附件"
   ]
 }
