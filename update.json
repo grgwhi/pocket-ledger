@@ -1,17 +1,19 @@
 {
-  "versionCode": 64,
-  "versionName": "64.0",
+  "versionCode": 65,
+  "versionName": "65.0",
   "date": "2026-12-29",
   "size": 11912060,
-  "sha256": "3cb7ca59f5f4b93c8409a40c11b5424be3f1e4818762cd16f1a1f348e9867297",
-  "file": "pocket-ledger-v64.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v64.0/pocket-ledger-v64.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v64.0/pocket-ledger-v64.0.apk",
+  "sha256": "696faf169ef8931a43b102921e5fac188bc5919aab7d6a0e6123163e5b0a2dc9",
+  "file": "pocket-ledger-v65.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v65.0/pocket-ledger-v65.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v65.0/pocket-ledger-v65.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【优化】按真实微信支付通知训练自动记账：标题「微信支付」+ 正文「已支付¥1.00」这类极简通知，备注不再重复三遍，规范为「微信支付 · 已支付¥1.00」",
-    "【优化】自动记账排除余额预警类通知（如「账户余额已低于预警阈值，当前余额¥1.97」），避免把非交易提醒记成消费"
+    "【修复】修复账单热力图颜色深浅丢失（所有格子同色）：金额按元、最大值按分比较，比值恒为 1%，现已统一按分计算，颜色随消费金额深浅变化",
+    "【界面】账本改名 / 重命名账户不再弹系统「网址为 file:// 的网页显示」输入框，改为应用内输入弹层",
+    "【界面】所有下拉选择（支出/收入、分类、账户、记账人、筛选标签、字号、默认类型、应收应付类型等）改为应用内选择列表，不再弹系统白色单选对话框",
+    "【修复】自动记账无需 root：应用内「去开启自启动」按钮直达系统自启动管理页，返回应用时自动请求系统重新绑定通知监听服务；未连接时给出中文引导"
   ]
 }
