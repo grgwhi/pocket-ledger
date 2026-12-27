@@ -1,18 +1,17 @@
 {
-  "versionCode": 62,
-  "versionName": "62.0",
+  "versionCode": 63,
+  "versionName": "63.0",
   "date": "2026-12-29",
-  "size": 11907964,
-  "sha256": "f69a6589ab0e686ed31999af0336aa0a395e6e35bee16d69907587480cd7aa79",
-  "file": "pocket-ledger-v62.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v62.0/pocket-ledger-v62.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v62.0/pocket-ledger-v62.0.apk",
+  "size": 11912060,
+  "sha256": "4696f60a1be98b515a6779ab2ddef63fa516a791f8ff3a7973b36397720b38f9",
+  "file": "pocket-ledger-v63.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v63.0/pocket-ledger-v63.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v63.0/pocket-ledger-v63.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【新增】照片记账支持长截图多笔识别：像微信支付聊天记录这种一整张长图，自动拆出每一笔的商户 / 时间 / 金额，列出来可逐笔勾选、一键同时记入多笔",
-    "【优化】长截图 OCR 改为分片识别：高度超过宽度 1.45 倍的图自动按 2000px 一片、90px 重叠切片识别再拼接去重，长图里的小字更清楚",
-    "【新增】时间分隔条识别「今天/昨天/前天 HH:mm」「HH:mm」「星期X HH:mm」「12月28日 00:12」等写法；英文店名（coffee / luckin 等）归入餐饮分类"
+    "【修复】撤回等确认弹窗不再弹出系统「网址为 file:// 的网页显示」字样：全部改为应用内确认弹层（标题 + 说明 + 取消/确定，危险操作按钮为红色），返回键可关闭",
+    "【修复】自动记账真正可用：小米/红米手机上系统会因「自启动」被禁而拒绝绑定通知监听服务（系统日志：AutStart Unable to bind）；自动记账卡片新增「监听已连接/未连接」状态，未连接时出现「去开启自启动」按钮直达系统自启动管理页"
   ]
 }
