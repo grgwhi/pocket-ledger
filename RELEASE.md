@@ -83,6 +83,10 @@ curl -X POST -H "Authorization: Bearer $TOK" -H "Content-Type: application/octet
 
 ## 5. Gitee 自动镜像（可选）
 
+> 现状（2026-12-29）：GitHub 仓库里的 `mirror-to-gitee.yml` 是早期版本（创建 Gitee 发行版时缺 `target_commitish` 会失败），本地已修正，但更新该文件需要带 `workflow` 权限的令牌；用只有 `repo` 权限的令牌改 `.github/workflows/*` 会被 GitHub 拒绝（404）。修正版内容在 `/workspace/ledger_release/.github/workflows/mirror-to-gitee.yml`，可在网页里粘贴替换一次即可。
+> 在修好之前，每次发版请手工做：GitHub 建 Release → Gitee 建同名 Release 并上传两个附件 → 把 update.json 同时写到 Gitee 的 main / master 分支。
+
+
 `.github/workflows/mirror-to-gitee.yml` 会在 GitHub 发 Release 后自动在 Gitee 建同名 Release、上传附件，并更新 `update.json`。需在 GitHub 仓库设置里配置：
 
 - Secret `GITEE_TOKEN`：Gitee 私人令牌（勾选 projects / releases）
