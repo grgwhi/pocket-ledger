@@ -6,10 +6,10 @@ GitHub 做主仓库，Gitee 做国内镜像。
 ## 1. 当前配置
 
 - GitHub 主仓库：`grgwhi/pocket-ledger`（公开）
-- Gitee 镜像仓库：`kak007/pocket-ledger`（公开，分支 master）
+- Gitee 镜像仓库：`kak007/pocket-ledger`（公开，分支 main）
 - 应用内默认清单地址：
   - GitHub：`https://github.com/grgwhi/pocket-ledger/releases/latest/download/update.json`
-  - Gitee：`https://gitee.com/kak007/pocket-ledger/raw/master/update.json`
+  - Gitee：`https://gitee.com/kak007/pocket-ledger/raw/main/update.json`
 
 > 说明：`raw.githubusercontent.com` 在部分国内网络会被重置，所以 GitHub 清单走 **Release 附件直链**（`releases/latest/download/update.json`），每次发版把 `update.json` 作为附件上传即可，地址永远指向最新版本。
 > 附件文件名用纯 ASCII：APK 固定 `pocket-ledger-v<版本号>.apk`（GitHub 会丢弃中文附件名），`update.json` 由构建脚本 `mkupdate.py` 自动生成对应链接。
