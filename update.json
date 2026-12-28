@@ -1,21 +1,17 @@
 {
-  "versionCode": 68,
-  "versionName": "68.0",
+  "versionCode": 69,
+  "versionName": "69.0",
   "date": "2026-12-30",
   "size": 12112905,
-  "sha256": "3d5cd90a3b5ae4977ce07b654db0dbe74744ec0afc4ee4515c29eb650265737e",
-  "file": "pocket-ledger-v68.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v68.0/pocket-ledger-v68.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v68.0/pocket-ledger-v68.0.apk",
+  "sha256": "b075643e1800e7fe157c1351b66bc4749b4c508cdab30872ebf3fc86d9222061",
+  "file": "pocket-ledger-v69.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v69.0/pocket-ledger-v69.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v69.0/pocket-ledger-v69.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复「返回上一级」会直接退出到桌面：功能宫格里的账本管理/分类管理/预算中心/快记模板/周期分期/报销管理/应收应付/标签管理 面板，以及照片识别面板没有登记进返回栈，在面板里按返回键会直接退出应用；现在按返回键先关面板，再逐级回退",
-    "【修复】修复返回键层级顺序：多层弹层同时打开时优先关闭最上面那层（选择列表 → 输入框 → 确认框 → 面板…）",
-    "【界面】修复设置页「我的」里的行文字被挤到中间、与图标不对齐：加了图标的行文字块没有撑满剩余宽度，现统一左对齐",
-    "【界面】修复拍照识别页按钮字体不一致（按钮文字用了系统默认字体，自定义字体手机上变成手写体）：按钮/输入框/下拉统一继承页面字体",
-    "【界面】照片识别页的「拍照」「从剪贴板读取文字」「解析并记一笔」「取消」按钮在白色面板上看不清，补上浅色描边底与字号",
-    "【优化】按新的支付长截图继续训练照片识别：顶部被系统通知横幅（应用名 + 「1 个问题」）遮住时不再把通知里的应用名当成商户；只有「时:分」时间条（如 03:20）的卡片按今天记"
+    "【界面】移除「字号」设置项（整体放大或缩小界面文字），界面统一为标准字号；旧数据里保存的字号会被忽略",
+    "【修复】修复设置页「默认记账类型」等下拉项被挤成竖排文字、与图标对不齐：行内下拉框不再占满整行宽度，文字恢复横排左对齐"
   ]
 }
