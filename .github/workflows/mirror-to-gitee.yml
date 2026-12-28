@@ -29,8 +29,9 @@ jobs:
           set -e
           mkdir -p dl
           gh release download "$TAG" --repo "${{ github.repository }}" --dir dl
+          gh release view "$TAG" --repo "${{ github.repository }}" --json body -q .body > body.md || true
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-          ls -l dl
+          ls -l dl body.md
 
       - name: Mirror release + update.json to Gitee
         env:
@@ -40,7 +41,7 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import os, json, base64, urllib.request, urllib.error, glob, time
+          import os, json, base64, urllib.request, urllib.error, glob, time, subprocess
 
           GT = os.environ["GITEE_TOKEN"]
           REPO = os.environ["GITEE_REPO"]
@@ -57,6 +58,16 @@ jobs:
               except urllib.error.HTTPError as e:
                   return e.code, e.read().decode("utf-8", "replace")
 
+          # 0) GitHub Release 正文（用来写进 Gitee 发行版说明）
+          body_text = ""
+          if os.path.exists("body.md"):
+              try:
+                  body_text = open("body.md", encoding="utf-8").read().strip()
+              except Exception:
+                  body_text = ""
+          if body_text:
+              body_text += "\n\n---\n> 本页为 GitHub Release 自动镜像：https://github.com/grgwhi/pocket-ledger/releases/tag/" + TAG
+
           # 1) 找或建 Gitee 发行版
           def as_obj(text):
               try:
@@ -71,33 +82,43 @@ jobs:
               st, b = call("POST", API + "/releases", {
                   "access_token": GT, "tag_name": TAG, "name": "口袋账本 " + TAG,
                   "target_commitish": "main", "prerelease": False,
-                  "body": "镜像自 GitHub Release " + TAG + "（https://github.com/grgwhi/pocket-ledger/releases/tag/" + TAG + "）"})
+                  "body": body_text or ("镜像自 GitHub Release " + TAG)})
               print("create release:", st, b[:300].replace("\n", " "))
               rel = as_obj(b)
           if not rel or not rel.get("id"):
               raise SystemExit("Gitee release 不存在且创建失败: " + b[:300])
           rid = rel.get("id")
+          # 已存在的发行版也同步一次正文（保持与 GitHub 一致）
+          if body_text and (rel.get("body") or "") != body_text:
+              st, b = call("PATCH", API + "/releases/" + str(rid), {
+                  "access_token": GT, "tag_name": TAG, "name": rel.get("name") or ("口袋账本 " + TAG),
+                  "body": body_text, "prerelease": False, "target_commitish": "main"})
+              print("patch release body:", st)
 
           # 2) 上传附件（已存在的同名附件跳过，避免重复）
           existing = set(a.get("name") for a in (rel.get("assets") or []))
           print("existing:", sorted(existing))
-
-          def attach(path):
-              name = os.path.basename(path)
-              import subprocess
-              r = subprocess.run(["curl", "-sS", "-X", "POST",
-                                  API + "/releases/" + str(rid) + "/attach_files",
-                                  "-F", "access_token=" + GT,
-                                  "-F", "file=@" + path + ";filename=" + name],
-                                 capture_output=True, text=True)
-              print("attach", name, r.stdout[:160].replace("\n", " "))
 
           for f in sorted(glob.glob("dl/*")):
               name = os.path.basename(f)
               if name in existing:
                   print("skip existing", name)
                   continue
-              attach(f)
+              ok = False
+              for attempt in range(4):
+                  r = subprocess.run(["curl", "-sS", "-m", "300", "-X", "POST",
+                                      API + "/releases/" + str(rid) + "/attach_files",
+                                      "-F", "access_token=" + GT,
+                                      "-F", "file=@" + f + ";filename=" + name],
+                                     capture_output=True, text=True)
+                  out = r.stdout or ""
+                  print("attach", name, "try", attempt + 1, out[:160].replace("\n", " "))
+                  if '"name"' in out:
+                      ok = True
+                      break
+                  time.sleep(4)
+              if not ok:
+                  print("ATTACH FAILED", name)
 
           # 3) 更新 update.json 到 Gitee 仓库 main 分支
           up = "dl/update.json"
