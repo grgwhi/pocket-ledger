@@ -1,18 +1,21 @@
 {
-  "versionCode": 67,
-  "versionName": "67.0",
-  "date": "2026-12-29",
+  "versionCode": 68,
+  "versionName": "68.0",
+  "date": "2026-12-30",
   "size": 12112905,
-  "sha256": "556fad3ccbcd9e4953431d40c5c6b8d14cf44b787ca3022ce4b0063a4d069a47",
-  "file": "pocket-ledger-v67.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v67.0/pocket-ledger-v67.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v67.0/pocket-ledger-v67.0.apk",
+  "sha256": "3d5cd90a3b5ae4977ce07b654db0dbe74744ec0afc4ee4515c29eb650265737e",
+  "file": "pocket-ledger-v68.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v68.0/pocket-ledger-v68.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v68.0/pocket-ledger-v68.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【新增】「我的 → 其他」新增「捐赠 · 请我喝杯瑞幸」入口：点开进入捐赠页，微信支付 / 支付宝收款码各一张，可长按二维码保存到相册",
-    "【新增】仓库同步新增 DONATE.md（GitHub / Gitee），模仿常见开源项目的捐赠页排版",
-    "【界面】捐赠页沿用关于页的深空渐变 + 玻璃卡片风格，顶部带版本 / 免费 / 无广告 / 不联网徽章"
+    "【修复】修复「返回上一级」会直接退出到桌面：功能宫格里的账本管理/分类管理/预算中心/快记模板/周期分期/报销管理/应收应付/标签管理 面板，以及照片识别面板没有登记进返回栈，在面板里按返回键会直接退出应用；现在按返回键先关面板，再逐级回退",
+    "【修复】修复返回键层级顺序：多层弹层同时打开时优先关闭最上面那层（选择列表 → 输入框 → 确认框 → 面板…）",
+    "【界面】修复设置页「我的」里的行文字被挤到中间、与图标不对齐：加了图标的行文字块没有撑满剩余宽度，现统一左对齐",
+    "【界面】修复拍照识别页按钮字体不一致（按钮文字用了系统默认字体，自定义字体手机上变成手写体）：按钮/输入框/下拉统一继承页面字体",
+    "【界面】照片识别页的「拍照」「从剪贴板读取文字」「解析并记一笔」「取消」按钮在白色面板上看不清，补上浅色描边底与字号",
+    "【优化】按新的支付长截图继续训练照片识别：顶部被系统通知横幅（应用名 + 「1 个问题」）遮住时不再把通知里的应用名当成商户；只有「时:分」时间条（如 03:20）的卡片按今天记"
   ]
 }
