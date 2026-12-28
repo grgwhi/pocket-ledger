@@ -1,19 +1,18 @@
 {
-  "versionCode": 65,
-  "versionName": "65.0",
+  "versionCode": 66,
+  "versionName": "66.0",
   "date": "2026-12-29",
-  "size": 11912060,
-  "sha256": "696faf169ef8931a43b102921e5fac188bc5919aab7d6a0e6123163e5b0a2dc9",
-  "file": "pocket-ledger-v65.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v65.0/pocket-ledger-v65.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v65.0/pocket-ledger-v65.0.apk",
+  "size": 11916156,
+  "sha256": "b55971e5de1a14cec2e77784209545affa397c4823abc54816a638772cc54fcf",
+  "file": "pocket-ledger-v66.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v66.0/pocket-ledger-v66.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v66.0/pocket-ledger-v66.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复账单热力图颜色深浅丢失（所有格子同色）：金额按元、最大值按分比较，比值恒为 1%，现已统一按分计算，颜色随消费金额深浅变化",
-    "【界面】账本改名 / 重命名账户不再弹系统「网址为 file:// 的网页显示」输入框，改为应用内输入弹层",
-    "【界面】所有下拉选择（支出/收入、分类、账户、记账人、筛选标签、字号、默认类型、应收应付类型等）改为应用内选择列表，不再弹系统白色单选对话框",
-    "【修复】自动记账无需 root：应用内「去开启自启动」按钮直达系统自启动管理页，返回应用时自动请求系统重新绑定通知监听服务；未连接时给出中文引导"
+    "【优化】按微信支付长截图（含记账本日报、零钱通通知、拼多多先用后付）继续训练照片识别：自动跳过「微信记账本·记账日报」「零钱通·定时转入成功」等非消费卡片，不再把「昨日支出 ¥28.70」「转入金额 ¥100.00」误记成一笔",
+    "【优化】识别拼多多「先用后付·已自动支付（通过零钱扣款 ¥30.50）」这类卡片：商户取「拼多多平台商户」、金额取 ¥30.50，备注不会混入「按时支付，记入微信支付分记录」等说明文字",
+    "【优化】「下单时间 12月4日 01:09」不再被当成聊天时间条（含 OCR 把它拆成两行的情况）；分类词库补充 美团/饿了么/华莱士/烤鸡/酱香饼/关东煮 等归入餐饮"
   ]
 }
