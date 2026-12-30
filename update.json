@@ -1,19 +1,18 @@
 {
-  "versionCode": 94,
-  "versionName": "94.0",
+  "versionCode": 95,
+  "versionName": "95.0",
   "date": "2026-12-30",
   "size": 12071945,
-  "sha256": "6f0c50e4b5744e7a2a6c97b443a7fc9f4bcfcd1dd628f324286d923c2125df8b",
-  "file": "pocket-ledger-v94.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v94.0/pocket-ledger-v94.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v94.0/pocket-ledger-v94.0.apk",
+  "sha256": "376ff0b79268a2bcb7b5acbcfa87b1f5b1e11bc94c620262ceaf1a7b9c344ecc",
+  "file": "pocket-ledger-v95.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v95.0/pocket-ledger-v95.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v95.0/pocket-ledger-v95.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复「照片识账」：重做账单文本解析（domain/photo/bill.js），支持微信支付聊天列表长截图多笔识别、支付详情页单笔识别，不再把整张截图只当成一行金额",
-    "【优化】用 4 张真机截图训练识别规则：微信支付「周一 12:18」周时间条、账单详情「支付时间 2026年12月29日 11:42:16 / -5.00」、拼多多先用后付卡片（状态说明不污染商户名）、卡片内「下单时间」补日期、顶部状态栏时钟不再被当成消费时间",
-    "【优化】分类与账户自动带出：杭州深度求索 → 娱乐（AI 订阅）、中国移动 → 缴费、土家酱香饼 → 餐饮、拼多多 → 购物；微信账单自动选「微信」账户",
-    "【界面】照片识账面板重做：选图 / 读取剪贴板文字 / 粘贴文本三种入口；识别到多笔显示可勾选清单与合计后一次记入，单笔直接打开记账弹层预填金额·日期·备注·分类"
+    "【修复】修复筛选标签点不掉：日期 / 金额 / 分类 / 账户 / 标签等筛选条上的芯片（含 ✕ 与「清除全部」）之前点了没反应，现在点击即清除对应筛选并刷新明细",
+    "【界面】筛选标签文案去掉 Emoji，「📅 2026-12-04 ✕」改为「日期 2026-12-04 ✕」",
+    "【修复】修复「全部 / 只看支出 / 只看收入」三段芯片高亮与当前筛选不一致（重绘时同步选中态）"
   ]
 }
