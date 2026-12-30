@@ -1,19 +1,19 @@
 {
-  "versionCode": 104,
-  "versionName": "104.0",
+  "versionCode": 105,
+  "versionName": "105.0",
   "date": "2026-12-31",
   "size": 12108809,
-  "sha256": "26beae9843270595fcd47914d4f44e2d7933b18913823d5217ce18f46ffaed16",
-  "file": "pocket-ledger-v104.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v104.0/pocket-ledger-v104.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v104.0/pocket-ledger-v104.0.apk",
+  "sha256": "38999e5034fa8d98f136d7a226ac2c9878430ddb6115325d7a6987d2b77525f6",
+  "file": "pocket-ledger-v105.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v105.0/pocket-ledger-v105.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v105.0/pocket-ledger-v105.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【优化】开屏动画时长拉长到秒级：较快 约 1.36 秒 / 标准 约 2.14 秒 / 舒缓 约 3.26 秒（之前最快只有 0.62 秒，几乎看不清）",
-    "【修复】修复「开屏动画时长」选了没效果：收起时机原先由 JS 里写死的另一套毫秒表决定，现在统一读样式变量（html.spd-*），选哪档就是哪档；选完还会立即重播一次，当场看到效果",
-    "【修复】应用内「更新日志」页改为构建时自动从 CHANGELOG 生成：共 99 个版本（v1～v104）、按标签分色显示，不再手抄漏版本（之前只写到 v96）",
-    "【修复】滑动不再带动底层：弹层 / 全屏页（关于·更新日志·软件更新·捐赠）/ 首启与 PIN 锁打开时锁住底层页面并记住滚动位置，内部滚动容器加 overscroll 限制，滚到边界不会把下面那层一起带着走"
+    "【修复】「记一笔」里的账户 / 记账人 / 日期不再弹系统白底单选框与系统日历，改为应用内选择器与自制月历（深色主题下不再是刺眼的白框）",
+    "【界面】新增应用内选择器：列表单选（带 ✓ 选中态）与月历选择（月份左右翻页、今日描边、选中填充、清除 / 取消 / 确定）",
+    "【界面】筛选弹层的 记账人 / 账户 / 标签 与日期范围、功能中心里 新增分类类型 / 周期类型与频率 / 应收应付类型 也一并换成应用内选择器",
+    "【优化】返回键可优先关闭选择器；选择器打开时同样锁住底层不跟着滚动"
   ]
 }
