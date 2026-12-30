@@ -1,23 +1,22 @@
 {
-  "versionCode": 87,
-  "versionName": "87.0",
+  "versionCode": 88,
+  "versionName": "88.0",
   "date": "2026-12-30",
-  "size": 12051465,
-  "sha256": "3478ead8c9c769ab22b6c015b80c889b62bc47efd3cd68c681a8f045dd25fae0",
-  "file": "pocket-ledger-v87.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v87.0/pocket-ledger-v87.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v87.0/pocket-ledger-v87.0.apk",
+  "size": 12055561,
+  "sha256": "60586e8ee724237bd3ef74713b5f0d0b34b674485a24d5d00779889ae1e36cd2",
+  "file": "pocket-ledger-v88.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v88.0/pocket-ledger-v88.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v88.0/pocket-ledger-v88.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复预算 / 存钱目标 / 每日每周预算 / 债务还款点「设置」时弹出系统「网址为 file:// 的网页显示」输入框：改为应用内输入弹层（带标题、说明、取消 / 确定，自动弹数字键盘）",
-    "【修复】修复「检查更新」总是提示「更新清单格式不正确」：原生回调参数顺序是 (错误信息, 清单正文)，之前只取了第一个参数；现在正确解析，并接通「发现新版本 → 下载 → 安装」整条流程",
-    "【修复】修复自动记账不到账：原生 pending 里的金额字段是 amount（元），现在统一转换为整数分后入库",
-    "【修复】修复 PIN 输入框在深色主题下是白底灰字：密码框补上统一输入框样式",
-    "【修复】修复功能面板里「添加」等小按钮被输入框挤到换行：按钮不换行、输入框可收缩",
-    "【修复】功能面板底部「关闭」按钮被裁切：统一为吸底操作栏；更新日志页内容同步到 v86",
-    "【优化】启动时自动执行周期规则到期生成（每天首次打开一次，同一规则同一期只生成一笔）",
-    "【优化】设置 / 统计页交互细节：普通按钮加按压反馈；输入框聚焦高亮描边"
+    "【修复】修复切到「奶霜 · 暖白」后无法再切换到其他主题：清理 body 主题类时漏了 theme-cream（改为按主题清单动态清理，8 套主题都覆盖）",
+    "【修复】重写返回键逻辑：应用内弹层 / 关于·更新日志·捐赠页 / 非流水页 / 筛选条件 逐级返回；首次免责声明与隐私锁界面返回不退出；状态变化自动同步原生返回键拦截开关",
+    "【修复】恢复总览卡「每日预算」「每周预算」两格（与月预算、存钱目标共 4 格，点击任意一格可设置）",
+    "【修复】修复热力图点了没反应：点某天跳转到流水页并按当天筛选（再次点击或返回可取消，选中格高亮）；近 12 月趋势柱可点击跳转到对应月份",
+    "【界面】恢复「关于软件」完整内容：项目信息卡、版权、7 条免责声明；恢复「捐赠」页收款码（微信 / 支付宝）与说明",
+    "【界面】新增第 8 套主题「液态玻璃 · 极光」（四极柔光底场 + 玻璃亮棱，App Craft Pro / UI 技能整合）",
+    "【界面】更新日志页内容更新到 v88"
   ]
 }
