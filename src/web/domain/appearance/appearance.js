@@ -17,6 +17,12 @@ export const UI_STYLES = [
   { id: 'glass', name: '液态玻璃', desc: '四极柔光底场 + 清透玻璃卡 + 顶左镜面亮棱 + 焦散彩影' },
   { id: 'line', name: '极简线框', desc: '无阴影无渐变，1px 细线框 + 紧凑留白' },
   { id: 'tile', name: '数据瓷砖', desc: '实底瓷砖卡 + 顶部强调条 + 大号数字' },
+  { id: 'soft', name: '柔光拟物', desc: '同色底 + 双向柔光投影，按键有按下去的凹感' },
+  { id: 'brutal', name: '硬边投影', desc: '2px 描边 + 右下硬投影，复古印刷海报感' },
+  { id: 'pill', name: '胶囊圆角', desc: '卡片与按钮全用大圆角 / 胶囊形，圆润亲和' },
+  { id: 'tight', name: '紧凑高密', desc: '缩小内边距与字号，一屏显示更多明细' },
+  { id: 'grid', name: '方格手账', desc: '点阵手账纸底 + 虚线边框卡片，纸本笔记感' },
+  { id: 'mono', name: '等宽终端', desc: '等宽字体 + 方角细框 + 命令行前缀提示符' },
 ];
 export const UI_STYLE_IDS = UI_STYLES.map((u) => u.id);
 export function uiStyleMeta(id) { return UI_STYLES.find((u) => u.id === id) || UI_STYLES[0]; }
@@ -29,8 +35,7 @@ export function bodyClasses(st) {
   const wp = st.wallpaper || '';
   if (wp === 'image') out.push('wall-img');
   if (wp && wp.indexOf('custom:') === 0) out.push('wall-custom');
-  if (st.glass === false && !st.clearglass) out.push('noglass');
-  if (st.clearglass) out.push('clearglass');
+  if (st.glass === false) out.push('noglass');
   if (st.edgeblur !== false) out.push('edgeblur');
   if (st.smooth) out.push('smooth');
   const ui = st.uiStyle || 'classic';

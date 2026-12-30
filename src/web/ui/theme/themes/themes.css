@@ -44,7 +44,6 @@ body.theme-paper .hero{color:#fff}
 body.theme-paper .hero .cap,body.theme-paper .hero .foot{color:rgba(255,255,255,.6)}
 body.theme-paper .hero .net{color:#fff}
 body.noglass .nav{background:var(--t-bg2)}
-body.clearglass .card,body.clearglass .item,body.clearglass .ie-card{background:rgba(255,255,255,.08)}
 body.smooth *{transition:none!important;animation:none!important}
 
 /* 新增：奶霜 · 暖白（浅色暖调，琥珀强调） */

@@ -108,21 +108,26 @@ t('settingsView 渲染应用图标与名称卡片（选中态）', () => {
   assert.ok(/class="chip on" data-appname="1"/.test(html));
   assert.ok(html.includes('当前：记账本 · 暖橙 图标'));
 });
-t('界面风格 4 款：经典 / 液态玻璃 / 极简线框 / 数据瓷砖', () => { assert.deepEqual(UI_STYLE_IDS, ['classic','glass','line','tile']); assert.equal(UI_STYLES.length, 4); assert.ok(UI_STYLES.every((u) => u.name && u.desc)); });
+t('界面风格 10 款（含第二批 6 款）', () => { assert.deepEqual(UI_STYLE_IDS, ['classic','glass','line','tile','soft','brutal','pill','tight','grid','mono']); assert.equal(UI_STYLES.length, 10); assert.ok(UI_STYLES.every((u) => u.name && u.desc)); assert.equal(new Set(UI_STYLES.map((u) => u.name)).size, 10); });
 t('bodyClasses 含 ui-* 且 classic 不加类', () => {
-  assert.ok(bodyClasses({ uiStyle: 'glass' }).includes('ui-glass'));
-  assert.ok(bodyClasses({ uiStyle: 'line' }).includes('ui-line'));
-  assert.ok(bodyClasses({ uiStyle: 'tile' }).includes('ui-tile'));
+  ['glass','line','tile','soft','brutal','pill','tight','grid','mono'].forEach((id) => assert.ok(bodyClasses({ uiStyle: id }).includes('ui-' + id), id));
+  assert.ok(!bodyClasses({ clearglass: true }).includes('clearglass'));
   assert.ok(!bodyClasses({ uiStyle: 'classic' }).some((c) => c.startsWith('ui-')));
   assert.ok(!bodyClasses({ uiStyle: 'bogus' }).some((c) => c.startsWith('ui-')));
   assert.ok(!bodyClasses({}).some((c) => c.startsWith('ui-')));
 });
-t('settingsView 渲染界面风格选择器（选中态）', () => {
+t('settingsView 渲染界面风格选择器（10 款 + 选中态）', () => {
   const html = settingsView({ settings: { uiStyle: 'tile' }, themes: [], appIcon: 0, appName: 0 });
   assert.ok(html.includes('界面风格'));
-  assert.equal((html.match(/data-uistyle=/g) || []).length, 4);
+  assert.equal((html.match(/data-uistyle=/g) || []).length, 10);
   assert.ok(/class="chip on" data-uistyle="tile"/.test(html));
   assert.ok(html.includes('当前：实底瓷砖卡'));
+});
+t('设置页不再有「透明玻璃效果」开关', () => {
+  const html = settingsView({ settings: { uiStyle: 'classic' }, themes: [], appIcon: 0, appName: 0 });
+  assert.ok(!html.includes('透明玻璃'));
+  assert.ok(!html.includes('data-toggle="clearglass"'));
+  assert.ok(html.includes('data-toggle="smooth"') && html.includes('data-toggle="hide"'));
 });
 t('buildPrompt 只含汇总', () => { const msg = buildPrompt('2026-12', { expCents: 4000, incCents: 8000, netCents: 4000, totalN: 4 }, [{ name: '购物', cents: 3000, pct: 75 }], ''); assert.equal(msg.length, 2); assert.ok(!JSON.stringify(msg).includes('2026-12-01')); });
 

@@ -30,7 +30,6 @@ export function settingsView(s) {
     <div class="row"><div><div class="lbl">自定义壁纸颜色</div><div class="sub2">选一个纯色</div></div><input type="color" id="wallColor" value="${st.wallpaper && st.wallpaper.indexOf('custom:') === 0 ? st.wallpaper.slice(7) : '#141312'}" style="width:52px;height:36px;border:0;background:none"></div>
     <div class="row"><div><div class="lbl">自定义壁纸图片</div><div class="sub2">从相册选图（自动压缩）</div></div><div style="display:flex;gap:6px"><input type="file" id="wallFile" accept="image/*" class="hidden"><button class="btn mini" data-act="wallPick">选图</button><button class="btn mini ghost" data-act="wallClear">清除</button></div></div>
     <div class="row"><div><div class="lbl">隐藏金额</div><div class="sub2">金额显示为 ****</div></div><button class="switch${st.hide ? ' on' : ''}" data-toggle="hide"></button></div>
-    <div class="row"><div><div class="lbl">透明玻璃效果</div><div class="sub2">卡片近乎透明</div></div><button class="switch${st.clearglass ? ' on' : ''}" data-toggle="clearglass"></button></div>
     <div class="row"><div><div class="lbl">流畅模式</div><div class="sub2">关闭实时模糊与动效</div></div><button class="switch${st.smooth ? ' on' : ''}" data-toggle="smooth"></button></div>
   </div>
   <div class="sec"><span>数据</span></div>

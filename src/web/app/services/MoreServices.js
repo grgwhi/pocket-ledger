@@ -67,7 +67,7 @@ export function createBackupService({ records, backupRepo, settings, clock, bus,
 export function createAppearanceService({ settings, bus, clock }) {
   return {
     themes: () => ok(THEMES),
-    async current() { const s = (await settings.get()).data; return ok({ theme: s.theme || 'rock', wallpaper: s.wallpaper || 'w0', wallImage: s.wallImage || '', glass: s.glass !== false, clearglass: !!s.clearglass, edgeblur: s.edgeblur !== false, smooth: !!s.smooth, hide: !!s.hide, eb: s.eb || { blur: 18, alpha: 0, size: 170 } }); },
+    async current() { const s = (await settings.get()).data; return ok({ theme: s.theme || 'rock', wallpaper: s.wallpaper || 'w0', wallImage: s.wallImage || '', glass: s.glass !== false, edgeblur: s.edgeblur !== false, smooth: !!s.smooth, hide: !!s.hide, uiStyle: s.uiStyle || 'classic', eb: s.eb || { blur: 18, alpha: 0, size: 170 } }); },
     async setTheme(id) { const r = await settings.patch({ theme: id }); if (r.ok) bus.emit(EVENTS.THEME, { theme: id }); return r; },
     async setWallpaper(wp) { const r = await settings.patch({ wallpaper: wp }); return r; },
     async setEffects(patch) { const r = await settings.patch(patch); return r; },
@@ -85,7 +85,7 @@ export function createAppearanceService({ settings, bus, clock }) {
       if (!body) return;
       THEME_IDS.forEach((id) => body.classList.remove('theme-' + id));
       UI_STYLE_IDS.forEach((id) => body.classList.remove('ui-' + id));
-      ['theme-paper', 'theme-cool', 'theme-nebula', 'theme-aurora', 'theme-steel', 'theme-cream', 'wall-img', 'wall-custom', 'noglass', 'clearglass', 'edgeblur', 'smooth'].forEach((c) => body.classList.remove(c));
+      ['theme-paper', 'theme-cool', 'theme-nebula', 'theme-aurora', 'theme-steel', 'theme-cream', 'wall-img', 'wall-custom', 'noglass', 'edgeblur', 'smooth'].forEach((c) => body.classList.remove(c));
       bodyClasses(st).forEach((c) => body.classList.add(c));
       const css = wallpaperCss(st.wallpaper, st.wallImage, (st.theme || 'rock') !== 'paper');
       if (css) body.style.setProperty('background', css, 'important'); else body.style.removeProperty('background');
