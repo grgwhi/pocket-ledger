@@ -12,6 +12,7 @@ const cssFiles = [
   'web/ui/theme/components.css',
   'web/ui/theme/motion.css',
   'web/ui/theme/themes/themes.css',
+  'web/ui/theme/uistyles.css',
 ];
 const css = cssFiles.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 

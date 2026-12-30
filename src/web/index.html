@@ -17,6 +17,7 @@ window.addEventListener('unhandledrejection',function(ev){window.onerror('unhand
   <div class="month-switch"><button id="prevM" aria-label="上个月">‹</button><span class="cur" id="curMonth">本月</span><button id="nextM" aria-label="下个月">›</button></div>
 </div>
 
+<div id="page-list">
 <div id="heroWrap"></div>
 
 <div class="fgrid" id="fGrid">
@@ -31,7 +32,6 @@ window.addEventListener('unhandledrejection',function(ev){window.onerror('unhand
   <button class="fcell" data-fcell="photo"><span class="fi">📷</span><span>照片识账</span></button>
   <button class="fcell" data-fcell="autoimport"><span class="fi">🤖</span><span>自动记账</span></button>
 </div>
-<div id="page-list">
   <div class="search-row">
     <div class="search"><span>🔍</span><input id="searchInput" type="text" placeholder="搜索备注 / 分类 / 金额"></div>
     <button class="btn mini ghost" id="filtBtn" data-act="openFilter" aria-label="筛选">筛选</button>

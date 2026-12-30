@@ -10,7 +10,7 @@ import { matchRecord, emptyAdv, activeChips } from '../web/domain/query/query.js
 import { guessCat, parseNotice } from '../web/domain/autoimport/autoimport.js';
 import { recordsToCsv, parseCsvLine, rowsToRecords } from '../web/domain/import/import.js';
 import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/backup.js';
-import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance } from '../web/domain/appearance/appearance.js';
+import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, UI_STYLE_IDS } from '../web/domain/appearance/appearance.js';
 import { settingsView } from '../web/ui/views/settingsView.js';
 import { updateView } from '../web/ui/views/updateView.js';
 import { statsView } from '../web/ui/views/listView.js';
@@ -107,6 +107,22 @@ t('settingsView 渲染应用图标与名称卡片（选中态）', () => {
   assert.ok(/class="icon-opt on" data-appicon="2"/.test(html));
   assert.ok(/class="chip on" data-appname="1"/.test(html));
   assert.ok(html.includes('当前：记账本 · 暖橙 图标'));
+});
+t('界面风格 4 款：经典 / 液态玻璃 / 极简线框 / 数据瓷砖', () => { assert.deepEqual(UI_STYLE_IDS, ['classic','glass','line','tile']); assert.equal(UI_STYLES.length, 4); assert.ok(UI_STYLES.every((u) => u.name && u.desc)); });
+t('bodyClasses 含 ui-* 且 classic 不加类', () => {
+  assert.ok(bodyClasses({ uiStyle: 'glass' }).includes('ui-glass'));
+  assert.ok(bodyClasses({ uiStyle: 'line' }).includes('ui-line'));
+  assert.ok(bodyClasses({ uiStyle: 'tile' }).includes('ui-tile'));
+  assert.ok(!bodyClasses({ uiStyle: 'classic' }).some((c) => c.startsWith('ui-')));
+  assert.ok(!bodyClasses({ uiStyle: 'bogus' }).some((c) => c.startsWith('ui-')));
+  assert.ok(!bodyClasses({}).some((c) => c.startsWith('ui-')));
+});
+t('settingsView 渲染界面风格选择器（选中态）', () => {
+  const html = settingsView({ settings: { uiStyle: 'tile' }, themes: [], appIcon: 0, appName: 0 });
+  assert.ok(html.includes('界面风格'));
+  assert.equal((html.match(/data-uistyle=/g) || []).length, 4);
+  assert.ok(/class="chip on" data-uistyle="tile"/.test(html));
+  assert.ok(html.includes('当前：实底瓷砖卡'));
 });
 t('buildPrompt 只含汇总', () => { const msg = buildPrompt('2026-12', { expCents: 4000, incCents: 8000, netCents: 4000, totalN: 4 }, [{ name: '购物', cents: 3000, pct: 75 }], ''); assert.equal(msg.length, 2); assert.ok(!JSON.stringify(msg).includes('2026-12-01')); });
 

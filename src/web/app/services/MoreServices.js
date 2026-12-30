@@ -3,7 +3,7 @@ import { EVENTS } from '../bus.js';
 import { encodeBackup, decodeBackup, mergeRecords } from '../../domain/backup/backup.js';
 import { dedupeKey, normalize } from '../../domain/records/records.js';
 import { recordsToCsv, draftFromText } from '../../domain/import/import.js';
-import { bodyClasses, wallpaperCss, THEMES, THEME_IDS } from '../../domain/appearance/appearance.js';
+import { bodyClasses, wallpaperCss, THEMES, THEME_IDS, UI_STYLES, UI_STYLE_IDS } from '../../domain/appearance/appearance.js';
 import { buildPrompt, localSummary, cleanAnswer } from '../../domain/ai/ai.js';
 
 /* ---------------- 备份 / 快照 ---------------- */
@@ -73,10 +73,18 @@ export function createAppearanceService({ settings, bus, clock }) {
     async setEffects(patch) { const r = await settings.patch(patch); return r; },
     async setWallImage(dataUrl) { return settings.setMeta('wallImage', dataUrl || ''); },
     async setHide(v) { return settings.patch({ hide: !!v }); },
+    uiStyles: () => ok(UI_STYLES),
+    async setUiStyle(id) {
+      if (UI_STYLE_IDS.indexOf(id) < 0) return err('INVALID_ARG', '未知的界面风格');
+      const r = await settings.patch({ uiStyle: id });
+      if (r.ok) bus.emit(EVENTS.THEME, { uiStyle: id });
+      return r;
+    },
     applyToBody(st, doc) {
       const body = (doc || (typeof document !== 'undefined' ? document.body : null));
       if (!body) return;
       THEME_IDS.forEach((id) => body.classList.remove('theme-' + id));
+      UI_STYLE_IDS.forEach((id) => body.classList.remove('ui-' + id));
       ['theme-paper', 'theme-cool', 'theme-nebula', 'theme-aurora', 'theme-steel', 'theme-cream', 'wall-img', 'wall-custom', 'noglass', 'clearglass', 'edgeblur', 'smooth'].forEach((c) => body.classList.remove(c));
       bodyClasses(st).forEach((c) => body.classList.add(c));
       const css = wallpaperCss(st.wallpaper, st.wallImage, (st.theme || 'rock') !== 'paper');

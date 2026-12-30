@@ -1,0 +1,205 @@
+/* ============================================================
+   界面风格（UI 样式）：classic（默认，无类名）/ glass / line / tile
+   只改材质、圆角、层次与布局，不改配色（配色由 8 套主题负责）
+   设计依据：App Craft Pro V3.0（四极柔光场 / 清透玻璃 / 顶左镜面亮棱 /
+   同色焦散彩影 / 同心圆角 R_inner = R_outer - Padding / 二八配色）
+   ============================================================ */
+
+/* ---------- 1. 液态玻璃 ui-glass ---------- */
+body.ui-glass{
+  background-image:
+    radial-gradient(58% 60% at 16% 18%, rgba(56,152,255,.20), transparent 62%),
+    radial-gradient(54% 56% at 86% 20%, rgba(255,166,108,.16), transparent 62%),
+    radial-gradient(60% 58% at 50% 88%, rgba(36,200,150,.18), transparent 64%),
+    radial-gradient(46% 50% at 90% 84%, rgba(138,122,248,.12), transparent 60%);
+}
+body.ui-glass.theme-paper, body.ui-glass.theme-cream{
+  background-image:
+    radial-gradient(58% 60% at 16% 18%, rgba(56,152,255,.28), transparent 62%),
+    radial-gradient(54% 56% at 86% 20%, rgba(255,166,108,.24), transparent 62%),
+    radial-gradient(60% 58% at 50% 88%, rgba(36,200,150,.26), transparent 64%),
+    radial-gradient(46% 50% at 90% 84%, rgba(138,122,248,.14), transparent 60%);
+}
+body.ui-glass .card,
+body.ui-glass .item,
+body.ui-glass .ie-card,
+body.ui-glass .fgrid,
+body.ui-glass .about-card,
+body.ui-glass .about-terms,
+body.ui-glass .ins,
+body.ui-glass .search{
+  background: linear-gradient(154deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.035) 52%, rgba(255,255,255,.075) 100%);
+  border: 1px solid rgba(255,255,255,.20);
+  border-radius: 24px;
+  box-shadow: inset 0 1.4px 0 rgba(255,255,255,.34), inset 1px 0 0 rgba(255,255,255,.16), 0 20px 44px -18px rgba(3,10,26,.62);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+/* 二八配色：只有 hero 这一张主角卡在玻璃内部透出彩光 */
+body.ui-glass .hero{
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,.22);
+  background:
+    radial-gradient(85% 92% at 22% 18%, rgba(52,211,153,.22), transparent 72%),
+    radial-gradient(85% 92% at 80% 20%, rgba(251,146,60,.18), transparent 72%),
+    linear-gradient(154deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 52%, rgba(255,255,255,.07) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.36), inset 1px 0 0 rgba(255,255,255,.18), 0 24px 50px -18px rgba(6,14,34,.66);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+}
+body.ui-glass .sheet{
+  background: linear-gradient(180deg, rgba(24,26,34,.86), rgba(18,20,26,.92));
+  border: 1px solid rgba(255,255,255,.18);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: inset 0 1.4px 0 rgba(255,255,255,.28);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+body.ui-glass .nav{
+  background: rgba(18,22,32,.56);
+  border: 1px solid rgba(255,255,255,.20);
+  border-radius: 26px;
+  box-shadow: inset 0 1.2px 0 rgba(255,255,255,.30), 0 18px 40px -14px rgba(0,0,0,.62);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+}
+body.ui-glass .btn{ border-radius: 16px; box-shadow: inset 0 1.2px 0 rgba(255,255,255,.32), 0 8px 18px -10px rgba(0,0,0,.5); }
+body.ui-glass .btn.ghost{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.24); color: var(--t-text); }
+body.ui-glass .fcell .fi{ border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); }
+
+/* 浅色主题：清透白玻璃，别把玻璃糊成牛奶白 */
+body.ui-glass.theme-paper .card,
+body.ui-glass.theme-paper .item,
+body.ui-glass.theme-paper .ie-card,
+body.ui-glass.theme-paper .fgrid,
+body.ui-glass.theme-paper .about-card,
+body.ui-glass.theme-paper .about-terms,
+body.ui-glass.theme-paper .ins,
+body.ui-glass.theme-paper .search,
+body.ui-glass.theme-cream .card,
+body.ui-glass.theme-cream .item,
+body.ui-glass.theme-cream .ie-card,
+body.ui-glass.theme-cream .fgrid,
+body.ui-glass.theme-cream .about-card,
+body.ui-glass.theme-cream .about-terms,
+body.ui-glass.theme-cream .ins,
+body.ui-glass.theme-cream .search{
+  background: linear-gradient(154deg, rgba(255,255,255,.86) 0%, rgba(240,248,255,.52) 52%, rgba(255,255,255,.76) 100%);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: inset 0 1.6px 0 #fff, inset 1.2px 0 0 rgba(255,255,255,.9), 0 20px 42px -18px rgba(14,80,160,.26);
+}
+body.ui-glass.theme-paper .nav, body.ui-glass.theme-cream .nav{
+  background: rgba(255,255,255,.62);
+  border-color: rgba(255,255,255,.92);
+  box-shadow: inset 0 1.4px 0 #fff, 0 16px 36px -16px rgba(14,80,160,.3);
+}
+body.ui-glass.theme-paper .btn.ghost, body.ui-glass.theme-cream .btn.ghost{ background: rgba(255,255,255,.86); border-color: rgba(255,255,255,.95); color: var(--t-text); }
+body.ui-glass.theme-paper .sheet, body.ui-glass.theme-cream .sheet{ background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(247,250,255,.96)); border-color: rgba(255,255,255,.95); }
+
+/* ---------- 2. 极简线框 ui-line ---------- */
+body.ui-line .card,
+body.ui-line .item,
+body.ui-line .ie-card,
+body.ui-line .fgrid,
+body.ui-line .about-card,
+body.ui-line .about-terms,
+body.ui-line .ins,
+body.ui-line .search{
+  background: transparent;
+  background-image: none;
+  border: 1px solid var(--t-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+body.ui-line .hero{
+  background: transparent;
+  background-image: none;
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+body.ui-line .hero .net{ font-size: clamp(30px, 8vw, 38px); letter-spacing: -0.6px; }
+body.ui-line .btn{ border-radius: 8px; background: var(--t-text); color: var(--t-bg); background-image: none; }
+body.ui-line .btn.ghost{ background: transparent; border: 1px solid var(--t-line); color: var(--t-text); }
+body.ui-line .chip{ border-radius: 6px; background: transparent; }
+body.ui-line .chip.on{ border-radius: 6px; }
+body.ui-line .nav{
+  background: var(--t-bg2);
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.ui-line .nav button.on{ background: transparent; color: var(--t-text); box-shadow: inset 0 0 0 1px var(--t-line); }
+body.ui-line .fab{ border-radius: 12px; border: 1px solid var(--t-line); background: var(--t-text); color: var(--t-bg); }
+body.ui-line .fcell .fi{ background: transparent; border: 1px solid var(--t-line); border-radius: 8px; }
+body.ui-line .sheet{ border-radius: 14px 14px 0 0; border: 1px solid var(--t-line); border-bottom: 0; box-shadow: none; }
+body.ui-line .hp .bar{ background: transparent; border: 1px solid var(--t-line); }
+body.ui-line .hp .bar i{ background: var(--t-text); }
+/* 线框风格下 hero 改成透明底，浅色主题的 hero 文字要回到正文色 */
+body.ui-line.theme-paper .hero,
+body.ui-line.theme-cream .hero{ color: var(--t-text); }
+body.ui-line.theme-paper .hero .net,
+body.ui-line.theme-cream .hero .net{ color: var(--t-text); }
+body.ui-line.theme-paper .hero .cap, body.ui-line.theme-paper .hero .foot,
+body.ui-line.theme-cream .hero .cap, body.ui-line.theme-cream .hero .foot{ color: var(--t-sub); }
+body.ui-line.theme-paper .hero .delta,
+body.ui-line.theme-cream .hero .delta{ color: var(--t-text); }
+body.ui-line.theme-liquid .hero{ color: var(--t-text); }
+body.ui-line.theme-liquid .hero .net{ color: var(--t-text); }
+body.ui-line.theme-liquid .hero .cap, body.ui-line.theme-liquid .hero .foot{ color: var(--t-sub); }
+
+/* ---------- 3. 数据瓷砖 ui-tile ---------- */
+body.ui-tile .card,
+body.ui-tile .fgrid,
+body.ui-tile .about-card,
+body.ui-tile .about-terms,
+body.ui-tile .ins,
+body.ui-tile .search{
+  background: var(--t-card);
+  background-image: none;
+  border: 1px solid var(--t-line);
+  border-radius: 14px;
+}
+body.ui-tile .card{ position: relative; overflow: hidden; }
+body.ui-tile .card::before{
+  content: "";
+  display: block;
+  height: 3px;
+  margin: -12px -14px 10px;
+  background: linear-gradient(90deg, var(--t-accent2), transparent 88%);
+}
+body.ui-tile .hero{
+  border-radius: 14px;
+  border: 1px solid var(--t-line);
+  background: linear-gradient(180deg, var(--t-hero1), var(--t-hero2));
+  background-image: linear-gradient(180deg, var(--t-hero1), var(--t-hero2));
+}
+body.ui-tile .hero .net{ font-size: clamp(40px, 11vw, 52px); letter-spacing: -2px; }
+body.ui-tile .hero .pb{ border-top: 1px dashed var(--t-line); }
+body.ui-tile .ie-card{ border-radius: 14px; background: var(--t-card); background-image: none; box-shadow: none; }
+body.ui-tile .ie-card.exp{ border-left: 4px solid var(--t-exp); }
+body.ui-tile .ie-card.inc{ border-left: 4px solid var(--t-inc); }
+body.ui-tile .item{ border-radius: 12px; background: var(--t-card); background-image: none; box-shadow: none; }
+body.ui-tile .item.exp{ border-left: 3px solid var(--t-exp); }
+body.ui-tile .item.inc{ border-left: 3px solid var(--t-inc); }
+body.ui-tile .nav{
+  background: var(--t-bg2);
+  border: 1px solid var(--t-line);
+  border-radius: 14px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.ui-tile .nav button.on{ background: var(--t-accent2); color: #1a1408; border-radius: 10px; }
+body.ui-tile .btn{ border-radius: 10px; }
+body.ui-tile .chip{ border-radius: 8px; }
+body.ui-tile .fab{ border-radius: 16px; }
+body.ui-tile .fcell .fi{ border-radius: 10px; }
+body.ui-tile .sheet{ border-radius: 18px 18px 0 0; }
+
+@media (prefers-reduced-motion: reduce){
+  body.ui-glass *, body.ui-line *, body.ui-tile *{ transition: none !important; animation: none !important; }
+}

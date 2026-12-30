@@ -11,6 +11,16 @@ export const THEMES = [
 export const THEME_IDS = THEMES.map((t) => t.id);
 export function themeMeta(id) { return THEMES.find((t) => t.id === id) || THEMES[0]; }
 
+// 界面风格（UI 样式）：只改布局/材质/圆角/层次，不改配色（配色仍由主题决定）
+export const UI_STYLES = [
+  { id: 'classic', name: '经典卡片', desc: '原版：渐变卡片 + 圆角' },
+  { id: 'glass', name: '液态玻璃', desc: '四极柔光底场 + 清透玻璃卡 + 顶左镜面亮棱 + 焦散彩影' },
+  { id: 'line', name: '极简线框', desc: '无阴影无渐变，1px 细线框 + 紧凑留白' },
+  { id: 'tile', name: '数据瓷砖', desc: '实底瓷砖卡 + 顶部强调条 + 大号数字' },
+];
+export const UI_STYLE_IDS = UI_STYLES.map((u) => u.id);
+export function uiStyleMeta(id) { return UI_STYLES.find((u) => u.id === id) || UI_STYLES[0]; }
+
 // 外观状态 → body class 列表
 export function bodyClasses(st) {
   const out = [];
@@ -23,6 +33,8 @@ export function bodyClasses(st) {
   if (st.clearglass) out.push('clearglass');
   if (st.edgeblur !== false) out.push('edgeblur');
   if (st.smooth) out.push('smooth');
+  const ui = st.uiStyle || 'classic';
+  if (ui !== 'classic' && UI_STYLE_IDS.indexOf(ui) >= 0) out.push('ui-' + ui);
   return out;
 }
 // 应用图标与名称（对应 AndroidManifest 里的 6×4 个 activity-alias：Alias_<icon>_<name>）

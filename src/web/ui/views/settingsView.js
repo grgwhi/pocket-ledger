@@ -1,10 +1,13 @@
 import { esc } from './listView.js';
 import { fmtC } from '../../domain/money.js';
-import { APP_ICONS, APP_NAMES } from '../../domain/appearance/appearance.js';
+import { APP_ICONS, APP_NAMES, UI_STYLES } from '../../domain/appearance/appearance.js';
 
 export function settingsView(s) {
   const st = s.settings;
   const themes = (s.themes || []).map((t) => `<button class="chip${st.theme === t.id ? ' on' : ''}" data-theme="${t.id}">${esc(t.name)}</button>`).join('');
+  const curUi = st.uiStyle || 'classic';
+  const uiStyles = UI_STYLES.map((u) => `<button class="chip${curUi === u.id ? ' on' : ''}" data-uistyle="${u.id}">${esc(u.name)}</button>`).join('');
+  const curUiDesc = (UI_STYLES.find((u) => u.id === curUi) || UI_STYLES[0]).desc;
   const appIcon = Number(s.appIcon) || 0;
   const appName = Number(s.appName) || 0;
   const iconOpts = APP_ICONS.map((o) => `<button class="icon-opt${o.id === appIcon ? ' on' : ''}" data-appicon="${o.id}"><img src="${o.src}" alt=""><span>${esc(o.name)}</span></button>`).join('');
@@ -17,6 +20,10 @@ export function settingsView(s) {
     <div class="fld">应用名称</div>
     <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${nameOpts}</div>
     <div class="sub2" id="appearMsg" style="margin-top:10px">当前：${esc(APP_NAMES[appName])} · ${esc(APP_ICONS[appIcon].name)} 图标</div>
+  </div>
+  <div class="card"><h3>界面风格 <span class="hint">不改配色，只换布局与材质</span></h3>
+    <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${uiStyles}</div>
+    <div class="sub2" style="margin-top:10px">当前：${esc(curUiDesc)}</div>
   </div>
   <div class="card"><h3>主题配色</h3><div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${themes}</div></div>
   <div class="card"><h3>壁纸与效果</h3>
