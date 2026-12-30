@@ -1,18 +1,19 @@
 {
-  "versionCode": 95,
-  "versionName": "95.0",
+  "versionCode": 96,
+  "versionName": "96.0",
   "date": "2026-12-30",
   "size": 12071945,
-  "sha256": "376ff0b79268a2bcb7b5acbcfa87b1f5b1e11bc94c620262ceaf1a7b9c344ecc",
-  "file": "pocket-ledger-v95.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v95.0/pocket-ledger-v95.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v95.0/pocket-ledger-v95.0.apk",
+  "sha256": "9c0c2309c931273f5304eaef88a3f3ae1f41f22a04c7b3fdac009d3bfa7d2de3",
+  "file": "pocket-ledger-v96.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v96.0/pocket-ledger-v96.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v96.0/pocket-ledger-v96.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复筛选标签点不掉：日期 / 金额 / 分类 / 账户 / 标签等筛选条上的芯片（含 ✕ 与「清除全部」）之前点了没反应，现在点击即清除对应筛选并刷新明细",
-    "【界面】筛选标签文案去掉 Emoji，「📅 2026-12-04 ✕」改为「日期 2026-12-04 ✕」",
-    "【修复】修复「全部 / 只看支出 / 只看收入」三段芯片高亮与当前筛选不一致（重绘时同步选中态）"
+    "【修复】修复趋势图点柱子切月后最右边划不过去：趋势窗口固定以最新月份收尾，点柱子不会再让图表窗口跟着往前跑",
+    "【修复】趋势图 12 个月逐月补零（没有记录的月份也占一列），不会再因为数据稀疏导致只有几根柱子、滑不动",
+    "【修复】趋势图每次重绘后保留用户当前的横向滚动位置（之前重绘会归零回到最左边）；去掉 scroll-snap 吸附，滑动更跟手",
+    "【界面】趋势图里当前所选月份高亮显示（柱体描边 + 月份文字变金色）"
   ]
 }
