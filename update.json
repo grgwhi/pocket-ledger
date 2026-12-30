@@ -1,18 +1,22 @@
 {
-  "versionCode": 74,
-  "versionName": "74.0",
+  "versionCode": 75,
+  "versionName": "75.0",
   "date": "2026-12-30",
-  "size": 12125193,
-  "sha256": "17c6625b7ff88233628c5f5a86baad224e77e5f1256b432f6b6591f241b86823",
-  "file": "pocket-ledger-v74.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v74.0/pocket-ledger-v74.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v74.0/pocket-ledger-v74.0.apk",
+  "size": 12129289,
+  "sha256": "14cb6ed2203607df43c51c8f74e1e1d4231a18fe60d1a77e191118fcca115fdc",
+  "file": "pocket-ledger-v75.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v75.0/pocket-ledger-v75.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v75.0/pocket-ledger-v75.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】总览卡结余旁新增「眼睛」按钮（Private Balance）：一键隐藏 / 显示金额，隐藏时眼睛自动划上斜线，与设置里的隐藏金额开关联动",
-    "【界面】连续弹出提示时改为「Toast 堆叠」：旧提示上移淡出、新提示落入，不再硬替换",
-    "【界面】「生成备份码」按钮点击后短暂变绿显示「已复制 ✓」再恢复（Copy Done）"
+    "【界面】整体重新设计为「纸本」风格：暖白纸面画布 + 纯白卡片 + 墨黑文字，去掉厚毛玻璃与多层霓虹光晕，界面更干净、更耐看、低端机也不掉帧",
+    "【界面】总览卡改为墨黑卡面（右上角一抹玫粉柔光）：结余大数字改用新等宽数字排版，字距收紧不再松散；较上月胶囊、预算进度条同步换新配色",
+    "【界面】功能宫格改为 3×3 九宫格纸面瓦片，九个 Emoji 图标全部换成线性 SVG 图标（每个一组低饱和色底），不再出现 4+4+1 落单",
+    "【界面】顶栏月份切换改为白色胶囊；本月支出 / 本月收入两张卡去掉彩色竖条，改为纯白卡 + 浅色图标底，支出红 / 收入绿更克制",
+    "【界面】明细条目、搜索框、筛选按钮、胶囊筛选、开关、分段控件、输入框、键盘、分类格、底部弹层全部统一为「纸面圆角 + 细描边」一套视觉语言",
+    "【界面】底部导航改为白色胶囊 + 墨黑选中块（选中项不再上浮），右下 ＋ 号改为玫粉渐变实心圆按钮，去掉角标",
+    "【界面】「关于软件」「捐赠」「更新日志」页面同步换新：墨黑头卡 + 白底卡片；深色壁纸下自动保持深色卡片与白字可读"
   ]
 }
