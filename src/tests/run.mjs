@@ -164,11 +164,14 @@ t('splash.css 含 4 款风格与 3 档时长变量', () => {
   assert.ok(html.includes('pl_splash') && html.includes("classList.add('sp-'"));
   assert.ok(html.includes('class="sp-ink"') && html.includes('class="sp-wave"') && html.includes('class="sp-ring"'));
 });
-t('底部导航指示块：走变量几何 + 220ms ease-out（不再弹簧回弹）', () => {
+t('底部导航指示块：轻弹簧回弹 + overflow 裁剪（不弹出容器）', () => {
   const css = fs.readFileSync(new URL('../web/ui/theme/motion.css', import.meta.url), 'utf8');
   assert.ok(css.includes('--nav-in:6px') && css.includes('transform:translateX(calc(var(--ni,0) * 100%))'));
-  assert.ok(css.includes('transition:transform 220ms var(--ease-out)'));
-  assert.ok(!css.includes('transition:transform 320ms var(--ease-spring)'), '旧的 320ms 弹簧位移已移除');
+  assert.ok(css.includes('--ease-bounce:cubic-bezier(0.34,1.24,0.64,1)'));
+  assert.ok(css.includes('transition:transform 300ms var(--ease-bounce)'));
+  assert.ok(/\.nav\{isolation:isolate;overflow:hidden;/.test(css), '.nav 必须裁剪溢出');
+  assert.ok(!css.includes('transition:transform 320ms var(--ease-spring)'), '旧的 320ms 大过冲弹簧已移除');
+  assert.ok(css.includes('body.smooth .nav:before{transition:none}'));
   const g = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
   ['ui-line', 'ui-tile', 'ui-brutal', 'ui-grid', 'ui-mono', 'ui-pill', 'ui-tight', 'ui-soft'].forEach((k) => {
     assert.ok(new RegExp('body\\.' + k + ' \\.nav\\{ --nav-in').test(g), '缺少 ' + k + ' 的指示块几何');

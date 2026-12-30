@@ -3,6 +3,8 @@
   --dur-fast:120ms; --dur:180ms; --dur-slow:240ms;
   --ease-out:cubic-bezier(0.22,1,0.36,1);
   --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+  /* 轻弹簧：保留一点回弹手感，过冲幅度小（配合 .nav 的裁剪不会弹出容器） */
+  --ease-bounce:cubic-bezier(0.34,1.24,0.64,1);
   --z-base:0; --z-nav:30; --z-fab:31; --z-mask:50; --z-toast:100; --z-page:120; --z-lock:200;
   --focus-ring:0 0 0 3px color-mix(in srgb, var(--t-accent2) 55%, transparent);
 }
@@ -57,14 +59,16 @@ button{ -webkit-appearance:none; appearance:none }
 body.smooth *{animation:none !important;transition:none !important}
 
 /* ---- 导航指示块：单一滑移指示，几何全部走变量（各界面风格可改） ----
-   emil-design-eng：底栏切页属于高频动作 → 时长压到 220ms、只用 transform，不用 320ms 弹簧 */
-.nav{isolation:isolate;--nav-in:6px;--nav-in-radius:16px;--nav-ind:var(--t-primary);
+   回弹手感用轻弹簧 --ease-bounce（300ms），.nav 加 overflow:hidden 裁剪：
+   过冲幅度压在容器内，能感觉到"弹一下"，但绝不会滑出导航条 */
+.nav{isolation:isolate;overflow:hidden;--nav-in:6px;--nav-in-radius:16px;--nav-ind:var(--t-primary);
   --nav-ind-shadow:inset 0 1.2px 0 rgba(255,255,255,.18)}
 .nav:before{content:"";position:absolute;z-index:0;top:var(--nav-in);bottom:var(--nav-in);left:var(--nav-in);
   width:calc((100% - var(--nav-in) * 2) / 3);border-radius:var(--nav-in-radius);
   background:var(--nav-ind);box-shadow:var(--nav-ind-shadow);
-  transform:translateX(calc(var(--ni,0) * 100%));transition:transform 220ms var(--ease-out);
+  transform:translateX(calc(var(--ni,0) * 100%));transition:transform 300ms var(--ease-bounce);
   will-change:transform}
+body.smooth .nav:before{transition:none}
 .nav button{position:relative;z-index:1;background:transparent!important}
 .nav button.on{background:transparent!important;color:var(--t-ink-on-primary)}
 
