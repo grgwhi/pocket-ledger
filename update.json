@@ -1,17 +1,17 @@
 {
-  "versionCode": 69,
-  "versionName": "69.0",
+  "versionCode": 70,
+  "versionName": "70.0",
   "date": "2026-12-30",
-  "size": 12112905,
-  "sha256": "b075643e1800e7fe157c1351b66bc4749b4c508cdab30872ebf3fc86d9222061",
-  "file": "pocket-ledger-v69.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v69.0/pocket-ledger-v69.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v69.0/pocket-ledger-v69.0.apk",
+  "size": 12117001,
+  "sha256": "22eb96cd96fbc8f5b135c60a100c458872aae085b223ade0baaaeeab93f53ae2",
+  "file": "pocket-ledger-v70.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v70.0/pocket-ledger-v70.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v70.0/pocket-ledger-v70.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】移除「字号」设置项（整体放大或缩小界面文字），界面统一为标准字号；旧数据里保存的字号会被忽略",
-    "【修复】修复设置页「默认记账类型」等下拉项被挤成竖排文字、与图标对不齐：行内下拉框不再占满整行宽度，文字恢复横排左对齐"
+    "【优化】自动记账自动分类大升级：按通知里的商户 / 商品关键词自动标记分类，词库扩充到 200+ 品牌与场景词（外卖、咖啡、奶茶、打车、地铁、网购、便利店、快递、水电燃气、话费、医院药房、影音会员、酒店旅行、教育培训、订阅服务等）",
+    "【新增】自动记账新增「记住你的分类」：你把某条自动记账改过分类后，下次同一商户自动沿用你选的分类（最多记 200 条，随账本一起本地保存）"
   ]
 }
