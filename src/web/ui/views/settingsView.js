@@ -1,10 +1,23 @@
 import { esc } from './listView.js';
 import { fmtC } from '../../domain/money.js';
+import { APP_ICONS, APP_NAMES } from '../../domain/appearance/appearance.js';
 
 export function settingsView(s) {
   const st = s.settings;
   const themes = (s.themes || []).map((t) => `<button class="chip${st.theme === t.id ? ' on' : ''}" data-theme="${t.id}">${esc(t.name)}</button>`).join('');
+  const appIcon = Number(s.appIcon) || 0;
+  const appName = Number(s.appName) || 0;
+  const iconOpts = APP_ICONS.map((o) => `<button class="icon-opt${o.id === appIcon ? ' on' : ''}" data-appicon="${o.id}"><img src="${o.src}" alt=""><span>${esc(o.name)}</span></button>`).join('');
+  const nameOpts = APP_NAMES.map((n, i) => `<button class="chip${i === appName ? ' on' : ''}" data-appname="${i}">${esc(n)}</button>`).join('');
   return `<div class="sec"><span>外观</span></div>
+  <div class="card"><h3>应用图标与名称 <span class="hint">仅安装版生效</span></h3>
+    <div class="sub2">在桌面上换一个图标样式和显示名称。切换后桌面图标会稍后刷新（可能几秒）。</div>
+    <div class="fld">图标样式</div>
+    <div class="icon-row">${iconOpts}</div>
+    <div class="fld">应用名称</div>
+    <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${nameOpts}</div>
+    <div class="sub2" id="appearMsg" style="margin-top:10px">当前：${esc(APP_NAMES[appName])} · ${esc(APP_ICONS[appIcon].name)} 图标</div>
+  </div>
   <div class="card"><h3>主题配色</h3><div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${themes}</div></div>
   <div class="card"><h3>壁纸与效果</h3>
     <div class="row"><div><div class="lbl">自定义壁纸颜色</div><div class="sub2">选一个纯色</div></div><input type="color" id="wallColor" value="${st.wallpaper && st.wallpaper.indexOf('custom:') === 0 ? st.wallpaper.slice(7) : '#141312'}" style="width:52px;height:36px;border:0;background:none"></div>

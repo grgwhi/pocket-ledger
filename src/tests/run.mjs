@@ -10,7 +10,8 @@ import { matchRecord, emptyAdv, activeChips } from '../web/domain/query/query.js
 import { guessCat, parseNotice } from '../web/domain/autoimport/autoimport.js';
 import { recordsToCsv, parseCsvLine, rowsToRecords } from '../web/domain/import/import.js';
 import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/backup.js';
-import { bodyClasses, THEMES } from '../web/domain/appearance/appearance.js';
+import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance } from '../web/domain/appearance/appearance.js';
+import { settingsView } from '../web/ui/views/settingsView.js';
 import { buildPrompt, localSummary } from '../web/domain/ai/ai.js';
 import { createBus } from '../web/app/bus.js';
 import { createRecordService } from '../web/app/services/RecordService.js';
@@ -93,6 +94,17 @@ console.log('— domain/appearance & ai —');
 t('8 套主题（奶霜·暖白 + 液态玻璃·极光）', () => { assert.equal(THEMES.length, 8); assert.ok(THEMES.some((x) => x.id === 'cream')); assert.ok(THEMES.some((x) => x.id === 'liquid')); });
 t('bodyClasses 主题类', () => assert.ok(bodyClasses({ theme: 'cool' }).includes('theme-cool')));
 t('bodyClasses 覆盖 8 套非 rock 主题', () => { ['paper','cool','nebula','aurora','steel','cream','liquid'].forEach((id) => assert.ok(bodyClasses({ theme: id }).includes('theme-' + id))); assert.ok(!bodyClasses({ theme: 'rock' }).some((c) => c.startsWith('theme-'))); });
+t('应用图标 6 × 名称 4（与 activity-alias 对齐）', () => { assert.equal(APP_ICONS.length, 6); assert.equal(APP_NAMES.length, 4); assert.deepEqual(APP_ICONS.map((x) => x.src), ['img/ic0.png','img/ic1.png','img/ic2.png','img/ic3.png','img/ic4.png','img/ic5.png']); assert.deepEqual(APP_NAMES, ['口袋账本','记账本','小账本','每日记账']); });
+t('parseAppearance 解析与越界回落', () => { assert.deepEqual(parseAppearance('3,2'), { icon: 3, name: 2 }); assert.deepEqual(parseAppearance(''), { icon: 0, name: 0 }); assert.deepEqual(parseAppearance('9,-1'), { icon: 5, name: 0 }); assert.deepEqual(parseAppearance('x,y'), { icon: 0, name: 0 }); });
+t('settingsView 渲染应用图标与名称卡片（选中态）', () => {
+  const html = settingsView({ settings: {}, themes: [], appIcon: 2, appName: 1 });
+  assert.ok(html.includes('应用图标与名称')); assert.ok(html.includes('仅安装版生效'));
+  assert.equal((html.match(/data-appicon=/g) || []).length, 6);
+  assert.equal((html.match(/data-appname=/g) || []).length, 4);
+  assert.ok(/class="icon-opt on" data-appicon="2"/.test(html));
+  assert.ok(/class="chip on" data-appname="1"/.test(html));
+  assert.ok(html.includes('当前：记账本 · 暖橙 图标'));
+});
 t('buildPrompt 只含汇总', () => { const msg = buildPrompt('2026-12', { expCents: 4000, incCents: 8000, netCents: 4000, totalN: 4 }, [{ name: '购物', cents: 3000, pct: 75 }], ''); assert.equal(msg.length, 2); assert.ok(!JSON.stringify(msg).includes('2026-12-01')); });
 
 console.log('— integration: RecordService（内存 Fake）—');

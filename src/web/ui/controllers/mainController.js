@@ -3,6 +3,7 @@ import { settingsView, entrySheetView } from '../views/settingsView.js';
 import { toCents, evalKeypad } from '../../domain/money.js';
 import { ymdOf, mk, shiftMonth } from '../../domain/date.js';
 import { EVENTS } from '../../app/bus.js';
+import { APP_ICONS, APP_NAMES, parseAppearance } from '../../domain/appearance/appearance.js';
 import { promptDialog, confirmDialog, closeDialog } from '../components/dialog.js';
 
 export function createMainController({ services, bus, clock }) {
@@ -15,6 +16,7 @@ export function createMainController({ services, bus, clock }) {
     stats: null, settings: {}, themes: [], accounts: [], catsForType: [],
     entry: { type: 'expense', expr: '', cat: 'other', date: clock.today(), note: '', account: '', member: '我', refunded: false, reimb: false, keepOpen: false, id: null },
     hideAmount: false,
+    appIcon: 0, appName: 0,
   };
   let raf = 0;
   let updBusy = false;
@@ -34,6 +36,10 @@ export function createMainController({ services, bus, clock }) {
     state.hideAmount = !!s.hide;
     state.accounts = s.accounts || [];
     S.appearance.applyToBody(Object.assign({}, s, { wallImage: s.wallImage }));
+    try {
+      const ap = S.nativePort && S.nativePort.getAppearance ? S.nativePort.getAppearance() : null;
+      if (ap && ap.ok) { const p = parseAppearance(ap.data); state.appIcon = p.icon; state.appName = p.name; }
+    } catch (e) {}
     const th = (await S.appearance.themes()).data; state.themes = th;
     state.catsForCache = { expense: (await S.category.list('expense')).data, income: (await S.category.list('income')).data };
     S.categoryCache = (type, id) => {
@@ -145,6 +151,21 @@ export function createMainController({ services, bus, clock }) {
 
   async function svcToast(r) { if (r && r.ok === false) toast((r.error && r.error.message) || '操作失败'); return r && r.ok; }
 
+  // 应用图标与名称：走原生 activity-alias 切换（仅安装版可用）
+  function applyAppearance(icon, name) {
+    const p = parseAppearance(icon + ',' + name);
+    state.appIcon = p.icon; state.appName = p.name;
+    if (!S.nativePort || !S.nativePort.available('setAppearance')) {
+      toast('仅安装版 App 可切换图标/名称');
+      scheduleRender();
+      return;
+    }
+    const r = S.nativePort.setAppearance(state.appIcon, state.appName);
+    if (!r || r.ok === false) { toast('切换失败'); scheduleRender(); return; }
+    scheduleRender();
+    toast('已切换为「' + APP_NAMES[state.appName] + '」· ' + APP_ICONS[state.appIcon].name + ' 图标');
+  }
+
   async function saveEntry() {
     const e = state.entry;
     const val = evalKeypad(e.expr);
@@ -165,7 +186,7 @@ export function createMainController({ services, bus, clock }) {
   /* 事件委托 */
   function bind() {
     document.addEventListener('click', async (ev) => {
-      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p]');
+      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname]');
       if (!t) return;
       const act = t.dataset.act;
       if (t.dataset.close) { const ce = $(t.dataset.close); if (ce) ce.classList.remove('on'); syncBack(); return; }
@@ -195,6 +216,8 @@ export function createMainController({ services, bus, clock }) {
       if (t.dataset.cat) { state.entry.cat = t.dataset.cat; $('entryBody').innerHTML = entrySheetView(state); return; }
       if (t.dataset.flag) { state.entry[t.dataset.flag] = !state.entry[t.dataset.flag]; $('entryBody').innerHTML = entrySheetView(state); return; }
       if (t.dataset.theme) { await svcToast(await S.appearance.setTheme(t.dataset.theme)); await reload(false); return; }
+      if (t.dataset.appicon !== undefined) return applyAppearance(Number(t.dataset.appicon) || 0, state.appName);
+      if (t.dataset.appname !== undefined) return applyAppearance(state.appIcon, Number(t.dataset.appname) || 0);
       if (t.dataset.toggle) { await toggleSetting(t.dataset.toggle, !t.classList.contains('on')); return; }
       if (t.dataset.date) {
         const same = state.query.day === t.dataset.date;

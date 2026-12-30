@@ -25,6 +25,23 @@ export function bodyClasses(st) {
   if (st.smooth) out.push('smooth');
   return out;
 }
+// 应用图标与名称（对应 AndroidManifest 里的 6×4 个 activity-alias：Alias_<icon>_<name>）
+export const APP_ICONS = [
+  { id: 0, name: '原图', src: 'img/ic0.png' },
+  { id: 1, name: '紫蓝', src: 'img/ic1.png' },
+  { id: 2, name: '暖橙', src: 'img/ic2.png' },
+  { id: 3, name: '青绿', src: 'img/ic3.png' },
+  { id: 4, name: '猫咪记账', src: 'img/ic4.png' },
+  { id: 5, name: '猫咪耳机', src: 'img/ic5.png' },
+];
+export const APP_NAMES = ['口袋账本', '记账本', '小账本', '每日记账'];
+// 原生 getAppearance() 返回 "图标序号,名称序号"，越界或脏值回落到 0
+export function parseAppearance(str) {
+  const parts = String(str == null ? '' : str).split(',');
+  const clamp = (v, max) => { const n = parseInt(v, 10); return Math.max(0, Math.min(max, isFinite(n) ? n : 0)); };
+  return { icon: clamp(parts[0], APP_ICONS.length - 1), name: clamp(parts[1], APP_NAMES.length - 1) };
+}
+
 export function wallpaperCss(wp, wallImage, dark) {
   if (wp === 'image' && wallImage) {
     const ovl = dark ? 'rgba(9,9,11,.80),rgba(9,9,11,.88)' : 'rgba(244,245,250,.62),rgba(244,245,250,.70)';
