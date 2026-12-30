@@ -1,19 +1,19 @@
 {
-  "versionCode": 79,
-  "versionName": "79.0",
+  "versionCode": 81,
+  "versionName": "81.0",
   "date": "2026-12-30",
   "size": 12137481,
-  "sha256": "8273057c506d7b6349d28aec6d8cb298e95ff98ecf98953a28b6f4da120e6296",
-  "file": "pocket-ledger-v79.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v79.0/pocket-ledger-v79.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v79.0/pocket-ledger-v79.0.apk",
+  "sha256": "6909a96231d46a8ec31a97c1d9c609d5798e6df12cb934446a5c378c51cf0c82",
+  "file": "pocket-ledger-v81.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v81.0/pocket-ledger-v81.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v81.0/pocket-ledger-v81.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】去掉黑金配色，改为「冷调液态玻璃」：冷灰蓝画布（顶部一抹雾蓝紫极光），卡片为冷灰蓝深色 + 淡蓝描边，文字为冷白 / 蓝灰",
-    "【界面】强调色由金色换成雾蓝紫渐变（#eef3ff → #9fb6ff → #6f86f0）：主按钮、＋号、开关、选中胶囊、分段下划线、搜索框聚焦、分类选中、Toast、开屏、隐私锁、关于页同步换色",
-    "【界面】底部导航液态玻璃改为冷调玻璃：白蓝流动高光 + 镜面亮棱 + 雾蓝内发光，选中指示水滴改为冷白高光 + 雾蓝描边，在三个标签间弹性滑移",
-    "【界面】热力图、图例、分类排行条由金阶改为雾蓝阶；五套壁纸预设改为冷调暗色；支出红、收入青绿保留为数据语义色"
+    "【界面】按主次重新分配三色：岩石灰（#696660）为主——画布、卡片、列表、弹层、输入框、玻璃底栏的大面全部换成岩石灰褐；勃艮第红（#651F2B）为次——总览卡、主按钮、选中胶囊、开关、分段下划线、Toast、＋号；暗金（#967130）为辅——只保留细描边、小高光与数据小图",
+    "【界面】「＋」号由暗金球改为勃艮第红液态球（暗金细边），分段控件下划线、输入框聚焦描边、普通预算进度条改回勃艮第红",
+    "【界面】搜索框、筛选按钮、筛选胶囊、月份胶囊、明细图标底改为岩石灰中性面与岩石灰描边，删去大面积暗金描边",
+    "【界面】液态玻璃底栏改为岩石灰玻璃体（暗金细亮棱 + 流动扫光），勃艮第红酒滴指示胶囊弹性滑移不变"
   ]
 }
