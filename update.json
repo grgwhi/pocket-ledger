@@ -1,20 +1,18 @@
 {
-  "versionCode": 73,
-  "versionName": "73.0",
+  "versionCode": 74,
+  "versionName": "74.0",
   "date": "2026-12-30",
   "size": 12125193,
-  "sha256": "428611242d88b6174bd4e7580e5ff0082a21e9234ecded56e4e3bb72008404c8",
-  "file": "pocket-ledger-v73.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v73.0/pocket-ledger-v73.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v73.0/pocket-ledger-v73.0.apk",
+  "sha256": "17c6625b7ff88233628c5f5a86baad224e77e5f1256b432f6b6591f241b86823",
+  "file": "pocket-ledger-v74.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v74.0/pocket-ledger-v74.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v74.0/pocket-ledger-v74.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】引入 DawnUI 微交互组件（清晨方白晓 · PolyForm 非商业许可）：本月结余、本月支出、本月收入的大数字改为「数字滚轮」（Odometer），数值变化时逐位滚动到位，等宽不抖",
-    "【界面】支出分布环形图改为「图例 ↔ 扇区」双向联动：点图例或直接点圆环上的扇区，圆心显示该分类占比、其余图例变淡，再点一次恢复总额",
-    "【界面】开关（我的 → 设置里的各项开关）改为「拉伸开关」：按下时滑块拉长，到位回弹落定",
-    "【界面】预算 / 存钱目标的进度条改为「潮汐进度」：进度条内有流动的波纹光带",
-    "【界面】Toast 提示改为弹入动效（轻微放大回弹落定）"
+    "【界面】总览卡结余旁新增「眼睛」按钮（Private Balance）：一键隐藏 / 显示金额，隐藏时眼睛自动划上斜线，与设置里的隐藏金额开关联动",
+    "【界面】连续弹出提示时改为「Toast 堆叠」：旧提示上移淡出、新提示落入，不再硬替换",
+    "【界面】「生成备份码」按钮点击后短暂变绿显示「已复制 ✓」再恢复（Copy Done）"
   ]
 }
