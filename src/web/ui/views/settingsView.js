@@ -27,12 +27,12 @@ export function settingsView(s) {
     <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${uiStyles}</div>
     <div class="sub2 ui-desc" id="uiStyleDesc" style="margin-top:10px">当前：${esc(curUiDesc)}</div>
   </div>
-  <div class="card"><h3>开屏动画 <span class="hint">启动时播放，约 1 秒内自动消散</span></h3>
+  <div class="card"><h3>开屏动画 <span class="hint">启动时播放，可选 1～3 秒</span></h3>
     <div class="fld" style="margin-top:0">动画风格</div>
     <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${SPLASH_STYLES.map((x) => `<button class="chip${(st.splashStyle || 'prism') === x.id ? ' on' : ''}" data-splash="${x.id}">${esc(x.name)}</button>`).join('')}</div>
     <div class="fld">动画时长</div>
-    <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${SPLASH_SPEEDS.map((x) => `<button class="chip${(st.splashSpeed || 'normal') === x.id ? ' on' : ''}" data-splashspeed="${x.id}">${esc(x.name)} · ${(x.inMs + x.fadeMs) / 1000}s</button>`).join('')}</div>
-    <div class="sub2 ui-desc" id="splashDesc" style="margin-top:10px">当前：${esc(sm.styleName)} · ${esc(sm.speedName)}（约 ${((sm.inMs + sm.fadeMs) / 1000).toFixed(2)} 秒）— ${esc(smDesc)}</div>
+    <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${SPLASH_SPEEDS.map((x) => `<button class="chip${(st.splashSpeed || 'normal') === x.id ? ' on' : ''}" data-splashspeed="${x.id}">${esc(x.name)} · ${(x.holdMs + x.fadeMs) / 1000}s</button>`).join('')}</div>
+    <div class="sub2 ui-desc" id="splashDesc" style="margin-top:10px">当前：${esc(sm.styleName)} · ${esc(sm.speedName)}（约 ${((sm.holdMs + sm.fadeMs) / 1000).toFixed(2)} 秒）— ${esc(smDesc)}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn mini ghost" data-act="replaySplash">重播开屏动画</button></div>
   </div>
   <div class="card"><h3>主题配色</h3><div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${themes}</div></div>

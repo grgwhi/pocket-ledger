@@ -23,8 +23,12 @@ fs.mkdirSync(path.dirname(outJs), { recursive: true });
 execFileSync(ESBUILD, [path.join(ROOT, 'web/main.js'), '--bundle', '--format=iife', '--minify', '--target=es2018', '--outfile=' + outJs], { stdio: 'inherit' });
 const js = fs.readFileSync(outJs, 'utf8');
 
+// 应用内更新日志：由 /workspace/记账本.html 的 CHANGELOG 自动生成（唯一来源，避免漏版本）
+let clHtml = '';
+try { clHtml = require('./changelog_html.js').buildChangelogHtml(); } catch (e) { console.warn('changlog build skipped', e.message); }
+
 const tpl = fs.readFileSync(path.join(ROOT, 'web/index.html'), 'utf8');
-const html = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
+const html = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js).replace('/*__CHANGELOG__*/', () => clHtml);
 const outHtml = path.join(ROOT, 'web/dist/index.html');
 fs.mkdirSync(path.dirname(outHtml), { recursive: true });
 fs.writeFileSync(outHtml, html);

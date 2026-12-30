@@ -4,10 +4,10 @@
    时长（同样在 html 上）：spd-fast / spd-normal（默认）/ spd-slow
    JS 收起时机由 main.js hideSplash() 读同一份配置，保证「驻留 + 消散」与所选档位一致
    ============================================================================ */
-:root{ --sp-in:560ms; --sp-hold:560ms; --sp-fade:320ms; }
-html.spd-fast{ --sp-in:400ms; --sp-hold:400ms; --sp-fade:220ms; }
-html.spd-normal{ --sp-in:560ms; --sp-hold:560ms; --sp-fade:320ms; }
-html.spd-slow{ --sp-in:820ms; --sp-hold:820ms; --sp-fade:420ms; }
+:root{ --sp-in:1100ms; --sp-hold:1800ms; --sp-fade:340ms; }
+html.spd-fast{ --sp-in:700ms; --sp-hold:1100ms; --sp-fade:260ms; }
+html.spd-normal{ --sp-in:1100ms; --sp-hold:1800ms; --sp-fade:340ms; }
+html.spd-slow{ --sp-in:1600ms; --sp-hold:2800ms; --sp-fade:460ms; }
 
 .splash{
   position: fixed; inset: 0; z-index: 900;

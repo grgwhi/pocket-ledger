@@ -36,15 +36,15 @@ export const SPLASH_STYLES = [
 ];
 export const SPLASH_STYLE_IDS = SPLASH_STYLES.map((x) => x.id);
 export const SPLASH_SPEEDS = [
-  { id: 'fast', name: '较快', inMs: 400, holdMs: 400, fadeMs: 220 },
-  { id: 'normal', name: '标准', inMs: 560, holdMs: 560, fadeMs: 320 },
-  { id: 'slow', name: '舒缓', inMs: 820, holdMs: 820, fadeMs: 420 },
+  { id: 'fast', name: '较快', inMs: 700, holdMs: 1100, fadeMs: 260 },
+  { id: 'normal', name: '标准', inMs: 1100, holdMs: 1800, fadeMs: 340 },
+  { id: 'slow', name: '舒缓', inMs: 1600, holdMs: 2800, fadeMs: 460 },
 ];
 export const SPLASH_SPEED_IDS = SPLASH_SPEEDS.map((x) => x.id);
 export function splashMeta(style, speed) {
   const st = SPLASH_STYLES.find((x) => x.id === style) || SPLASH_STYLES[0];
   const sp = SPLASH_SPEEDS.find((x) => x.id === speed) || SPLASH_SPEEDS[1];
-  return { style: st.id, styleName: st.name, speed: sp.id, speedName: sp.name, inMs: sp.inMs, holdMs: sp.holdMs, fadeMs: sp.fadeMs };
+  return { style: st.id, styleName: st.name, speed: sp.id, speedName: sp.name, inMs: sp.inMs, holdMs: sp.holdMs, fadeMs: sp.fadeMs, totalMs: sp.holdMs + sp.fadeMs };
 }
 // 开屏配置的本地同步副本（启动首帧 & hideSplash 都用它，不等 IndexedDB）
 export const SPLASH_LS_KEY = 'pl_splash';

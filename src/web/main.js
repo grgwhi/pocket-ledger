@@ -16,7 +16,7 @@ import { createMainController } from './ui/controllers/mainController.js';
 /* ---------- 开屏（棱镜聚光，< 1 秒） ---------- */
 const SPLASH_HTML = '<div class="sp-ink"></div><div class="sp-wave"></div><div class="sp-ring"></div><div class="sp-beam"></div><div class="sp-glow"></div><div class="sp-logo">¥</div><div class="sp-name">口袋账本</div><div class="sp-sub">POCKET LEDGER</div>';
 const SPLASH_T0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-const SPLASH_MS = { fast: { inMs: 400, holdMs: 400, fadeMs: 220 }, normal: { inMs: 560, holdMs: 560, fadeMs: 320 }, slow: { inMs: 820, holdMs: 820, fadeMs: 420 } };
+const SPLASH_FALLBACK = { holdMs: 1800, fadeMs: 340 };
 function splashDisabled() {
   try {
     if (document.body && document.body.classList.contains('smooth')) return true;
@@ -24,11 +24,15 @@ function splashDisabled() {
   } catch (e) {}
   return false;
 }
+// 时长统一从 CSS 变量读（html.spd-* 决定），避免 JS 与样式两头各写一套导致「选了没效果」
 function splashTiming() {
-  let cfg = (typeof window !== 'undefined' && window.__splashCfg) || null;
-  if (!cfg && typeof localStorage !== 'undefined') { try { cfg = JSON.parse(localStorage.getItem('pl_splash') || 'null'); } catch (e) { cfg = null; } }
-  const sp = SPLASH_MS[(cfg && cfg.speed) || 'normal'] || SPLASH_MS.normal;
-  return sp;
+  try {
+    const cs = getComputedStyle(document.documentElement);
+    const h = parseFloat(cs.getPropertyValue('--sp-hold'));
+    const f = parseFloat(cs.getPropertyValue('--sp-fade'));
+    if (isFinite(h) && h > 0) return { holdMs: h, fadeMs: isFinite(f) && f > 0 ? f : SPLASH_FALLBACK.fadeMs };
+  } catch (e) {}
+  return SPLASH_FALLBACK;
 }
 // 收起开屏：驻留 = 入场动画时长，随后按档位淡出（快 0.62s / 标准 0.88s / 舒缓 1.24s）
 function hideSplash() {

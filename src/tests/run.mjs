@@ -1,5 +1,7 @@
 // 单元 + 集成测试（Node，无 IndexedDB：用内存 Fake Repository）
 import assert from 'node:assert';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import { toCents, fmt, fmtC, evalKeypad } from '../web/domain/money.js';
 import { mk, td, shiftMonth, weekRange, daysInMonth, normDate, isYmd } from '../web/domain/date.js';
 import { validate, normalize, dedupeKey } from '../web/domain/records/records.js';
@@ -10,7 +12,7 @@ import { matchRecord, emptyAdv, activeChips } from '../web/domain/query/query.js
 import { guessCat, parseNotice } from '../web/domain/autoimport/autoimport.js';
 import { recordsToCsv, parseCsvLine, rowsToRecords } from '../web/domain/import/import.js';
 import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/backup.js';
-import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, UI_STYLE_IDS, SPLASH_STYLES, SPLASH_SPEED_IDS, splashMeta, splashLocalConfig } from '../web/domain/appearance/appearance.js';
+import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, UI_STYLE_IDS, SPLASH_STYLES, SPLASH_SPEED_IDS, SPLASH_SPEEDS, splashMeta, splashLocalConfig } from '../web/domain/appearance/appearance.js';
 import { settingsView } from '../web/ui/views/settingsView.js';
 import { updateView } from '../web/ui/views/updateView.js';
 import { statsView } from '../web/ui/views/listView.js';
@@ -134,18 +136,56 @@ t('index.html 带开屏容器；splash.css 具备 <1s 时长与减弱动态降�
   assert.ok(html.includes('id="splash"') && html.includes('class="sp-logo"'));
   const css = fs.readFileSync(new URL('../web/ui/theme/splash.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.splash.is-gone') && css.includes('prefers-reduced-motion'));
-  assert.ok(/560ms/.test(css) && /320ms/.test(css));
+  assert.ok(/--sp-hold:/.test(css) && /--sp-fade:/.test(css));
 });
 t('开屏 4 款风格 × 3 档时长', () => {
   assert.deepEqual(SPLASH_STYLES.map((x) => x.id), ['prism', 'ink', 'seal', 'wave']);
   assert.deepEqual(SPLASH_SPEED_IDS, ['fast', 'normal', 'slow']);
   const m = splashMeta('seal', 'slow');
   assert.equal(m.styleName, '印章落款'); assert.equal(m.speedName, '舒缓');
-  assert.ok(m.inMs + m.fadeMs > 1000 && m.inMs + m.fadeMs < 1400);
+  assert.ok(m.holdMs + m.fadeMs > 2000 && m.holdMs + m.fadeMs < 4000, '舒缓档总时长应在 2~4 秒');
   assert.equal(splashMeta('bogus', '').style, 'prism');
   assert.equal(splashMeta('ink', '').speed, 'normal');
   assert.deepEqual(splashLocalConfig({ splashStyle: 'wave', splashSpeed: 'fast' }), { style: 'wave', speed: 'fast' });
   assert.deepEqual(splashLocalConfig({}), { style: 'prism', speed: 'normal' });
+});
+t('开屏时长三档都已拉长，且 JS 读 CSS 变量（选了就会生效）', () => {
+  const sp = SPLASH_SPEEDS.reduce((m, x) => { m[x.id] = x; return m; }, {});
+  assert.ok(sp.fast.holdMs >= 900 && sp.normal.holdMs >= 1500 && sp.slow.holdMs >= 2400, '三档驻留时长都要拉长到秒级');
+  assert.ok(sp.fast.holdMs < sp.normal.holdMs && sp.normal.holdMs < sp.slow.holdMs);
+  const css = fs.readFileSync(new URL('../web/ui/theme/splash.css', import.meta.url), 'utf8');
+  ['fast', 'normal', 'slow'].forEach((k) => {
+    const re = new RegExp('html\\.spd-' + k + '\\{ --sp-in:(\\d+)ms; --sp-hold:(\\d+)ms; --sp-fade:(\\d+)ms');
+    const m = css.match(re);
+    assert.ok(m, '缺少 spd-' + k + ' 变量');
+    assert.equal(Number(m[2]), sp[k].holdMs, k + ' holdMs 与 JS 不一致');
+    assert.equal(Number(m[3]), sp[k].fadeMs, k + ' fadeMs 与 JS 不一致');
+  });
+  const js = fs.readFileSync(new URL('../web/main.js', import.meta.url), 'utf8');
+  assert.ok(js.includes("getPropertyValue('--sp-hold')"), 'hideSplash 必须读 CSS 变量');
+  assert.ok(!js.includes('SPLASH_MS'), '不再另存一套写死的时长表');
+});
+t('更新日志页由 CHANGELOG 自动生成（不再手抄）', () => {
+  const { readChangelog, render } = require('../scripts/changelog_html.js');
+  const list = readChangelog();
+  assert.ok(list.length >= 98, '应包含全部历史版本，实际 ' + list.length);
+  const html = render(list);
+  assert.ok(html.includes('共 ' + list.length + ' 个版本'));
+  assert.ok(html.includes('v' + list[0].v));
+  assert.ok(html.includes('当前版本'));
+  assert.equal((html.match(/class="about-card cl-card"/g) || []).length, list.length);
+  ['v103.0', 'v100.0', 'v87.0', 'v85.0'].forEach((v) => assert.ok(html.includes('>' + v + '<'), '缺少 ' + v));
+  const tpl = fs.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(tpl.includes('/*__CHANGELOG__*/'), 'index.html 应保留占位符由构建注入');
+  assert.ok(fs.readFileSync(new URL('../scripts/build.js', import.meta.url), 'utf8').includes('changelog_html.js'));
+});
+t('滚动不串层：overlay 打开时锁底层 + 内部容器限制滚动链', () => {
+  const css = fs.readFileSync(new URL('../web/ui/theme/components.css', import.meta.url), 'utf8');
+  ['.mask{ overscroll-behavior: contain; }', '.sheet{ overscroll-behavior: contain;', '.about-scroll{ overscroll-behavior: contain;', 'body.scroll-lock{ overflow: hidden !important;'].forEach((k) => assert.ok(css.includes(k), k));
+  const js = fs.readFileSync(new URL('../web/ui/controllers/mainController.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('function syncScrollLock()'));
+  assert.ok(js.includes("document.body.classList.add('scroll-lock')"));
+  assert.ok(js.includes('syncScrollLock();'));
 });
 t('设置页渲染开屏风格与时长选择（4 + 3）', () => {
   const html = settingsView({ settings: { uiStyle: 'classic', splashStyle: 'seal', splashSpeed: 'fast' }, themes: [], appIcon: 0, appName: 0 });

@@ -283,10 +283,14 @@ export function createMainController({ services, bus, clock }) {
     const m = splashMeta(style, speed);
     const d = (SPLASH_STYLES.find((x) => x.id === m.style) || SPLASH_STYLES[0]).desc;
     const descEl = $('splashDesc');
-    if (descEl) descEl.textContent = '当前：' + m.styleName + ' · ' + m.speedName + '（约 ' + ((m.inMs + m.fadeMs) / 1000).toFixed(2) + ' 秒）— ' + d;
+    if (descEl) descEl.textContent = '当前：' + m.styleName + ' · ' + m.speedName + '（约 ' + ((m.holdMs + m.fadeMs) / 1000).toFixed(2) + ' 秒）— ' + d;
     quietRender = true;
-    try { const r = await S.appearance.setSplash(style, speed); if (r && r.ok === false) toast((r.error && r.error.message) || '切换失败'); }
-    finally { quietRender = false; }
+    try {
+      const r = await S.appearance.setSplash(style, speed);
+      if (r && r.ok === false) { toast((r.error && r.error.message) || '切换失败'); return; }
+    } finally { quietRender = false; }
+    // 选完立即重播一次，直接看到这套风格与时长
+    if (window.__replaySplash) window.__replaySplash();
   }
 
   // 应用图标与名称：走原生 activity-alias 切换（仅安装版可用）
@@ -479,6 +483,24 @@ export function createMainController({ services, bus, clock }) {
   }
   function syncBack() {
     try { const np = S.nativePort; if (np && np.setBackIntercept) np.setBackIntercept(backNeeded()); } catch (e) {}
+    syncScrollLock();
+  }
+  // 有弹层 / 全屏页盖在上面时锁住底层页面，滑动只作用在上层，不再带动底层
+  let _lockY = 0;
+  function syncScrollLock() {
+    try {
+      const on = !!document.querySelector('.mask.on, .about-page.on, .first-run.on, .pin-lock.on');
+      const locked = document.body.classList.contains('scroll-lock');
+      if (on && !locked) {
+        _lockY = window.scrollY || 0;
+        document.body.classList.add('scroll-lock');
+        document.documentElement.style.overflow = 'hidden';
+      } else if (!on && locked) {
+        document.body.classList.remove('scroll-lock');
+        document.documentElement.style.overflow = '';
+        if (_lockY) window.scrollTo(0, _lockY);
+      }
+    } catch (e) {}
   }
   function handleBack() {
     const $ = (id) => document.getElementById(id);
