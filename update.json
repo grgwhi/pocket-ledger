@@ -1,19 +1,18 @@
 {
-  "versionCode": 98,
-  "versionName": "98.0",
+  "versionCode": 99,
+  "versionName": "99.0",
   "date": "2026-12-30",
-  "size": 12071945,
-  "sha256": "a8875009cbf17482b1b4cebbafeb4688ab90795b639c6857a9b5b0b275c8de6c",
-  "file": "pocket-ledger-v98.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v98.0/pocket-ledger-v98.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v98.0/pocket-ledger-v98.0.apk",
+  "size": 12076041,
+  "sha256": "7c4bad6697e4bd760d5016d1bcb8192f76a660e9a400cdeaae848fcf3b383751",
+  "file": "pocket-ledger-v99.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v99.0/pocket-ledger-v99.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v99.0/pocket-ledger-v99.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】总览卡与 10 宫格功能中心改为只在「流水」页显示；切到「统计」「设置」后直接看到各自内容，不再重复占首屏",
-    "【新增】新增「界面风格」选择（我的 → 外观）：经典卡片 / 液态玻璃 / 极简线框 / 数据瓷砖 4 款，只换布局材质不改配色，与 8 套主题自由组合",
-    "【界面】液态玻璃：四极柔光底场 + 清透玻璃卡（顶左镜面亮棱、彩色焦散底影、同心圆角）+ 只有总览卡内部透彩光的二八配色；浅色主题自动换成清透白玻璃",
-    "【界面】极简线框：无阴影无渐变，1px 细线框 + 紧凑圆角，主按钮改正文色实心；数据瓷砖：实底瓷砖卡 + 顶部强调条 + 大号结余数字 + 支出/收入色条"
+    "【新增】界面风格新增 6 款（共 10 款）：柔光拟物 / 硬边投影 / 胶囊圆角 / 紧凑高密 / 方格手账 / 等宽终端，设置 → 外观 → 界面风格可切换",
+    "【界面】已有 4 款适配控件层：液态玻璃/极简线框/数据瓷砖的开关、输入框、数字键盘、分类格、提示条都跟随各自风格（之前只改了卡片）",
+    "【优化】去掉「透明玻璃效果」开关：透明材质改由「液态玻璃」界面风格承担，设置页壁纸与效果区只保留 隐藏金额 / 流畅模式"
   ]
 }
