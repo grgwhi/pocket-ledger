@@ -1,276 +1,147 @@
-# 口袋账本 · 设计流程 / 模块连接 / 框架与接口对照（草稿 v1）
+# ① 口袋账本 · 完整架构说明（第一阶段整理成果 · v84.0）
 
-> 适用源码：`/workspace/记账本.html`（v83.0，约 630 KB 单文件）+ `/workspace/ledger_apk`（Android 壳）
-> 状态：草稿框架，用于把「设计流程 → 模块 → 接口」拢成一张图；接口名全部对照现有源码，未改名、未改行为。
-> 当前构建：本地已构建并安装 **v83.0**；GitHub / Gitee 远端最新发行仍是 **v82.0**（v83 待发布）。
+> 范围声明：本阶段**只梳理、只整合接口、只做运行优化**，不打碎、不重置架构。
+> 事实校正（与需求描述的差异）：现有实现是 **localStorage（非 IndexedDB）** 单键存储 `pocket_ledger_v2`；原工程**没有** AI 分析模块，本阶段新增了 `AI` 客户端（对接 llama-server，默认关闭）。其余描述与源码一致。
 
 ---
 
-## 一、总览：五层一张图
+## 1. 分层总览
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│  L5 发布层   build.sh → out/口袋账本vNN.apk + update.json            │
-│              → GitHub grgwhi/pocket-ledger / Gitee kak007/pocket-ledger│
-├──────────────────────────────────────────────────────────────────────┤
-│  L4 样式层   41 个 <style id>，按「旧→新」覆盖；末尾 6 套主题层        │
-│   rd-v76 / rd-v81 / rd-v82-cool / rd-v75-light / rd-v83-nebula|-aurora|-steel │
-├──────────────────────────────────────────────────────────────────────┤
-│  L3 应用层   index.html = 记账本.html（HTML 结构 + 1 个大 <script>）   │
-│   页面: page-list / page-stats / page-tool（+ 全屏页 about/changelog/update/donate）│
-│   面板: sheet 家族（记一笔/目标/预算/筛选…）+ fMask 功能中心（9 宫格）  │
-│   渲染: renderAll() 按 page 分发 → renderList / renderStats / renderSettings │
-├──────────────────────────────────────────────────────────────────────┤
-│  L2 桥接层   window.LedgerNative（@JavascriptInterface，26 个方法）     │
-│   回调: window.__autoImport / __photoOCRResult / __updateCheck …        │
-├──────────────────────────────────────────────────────────────────────┤
-│  L1 原生层   MainActivity（WebView + 全部桥）                          │
-│   PayNotificationListener（通知监听 → 自动记账）                       │
-│   WidgetProvider（桌面小组件摘要）   FileProvider（APK 安装）          │
-├──────────────────────────────────────────────────────────────────────┤
-│  L0 存储层   WebView localStorage（6 个键）+ 应用私有文件（备份/快照）  │
-└──────────────────────────────────────────────────────────────────────┘
+L5 发布层   build.sh → out/口袋账本vNN.apk + update.json → GitHub grgwhi/pocket-ledger / Gitee kak007/pocket-ledger
+L4 样式层   41 个 <style id>，按出现顺序层叠覆盖；主角是 rd-v76(暗底) + 7 套主题层
+L3 应用层   记账本.html = HTML 结构 + 单个 <script>（179 个函数 + v84 新增 Store / AI）
+            页面 3 个（page-list / page-stats / page-tool）+ 4 个全屏页 + 18 个弹层 + 功能中心 fMask
+L2 桥接层   window.LedgerNative（26 个 @JavascriptInterface）+ 9 类 JS 回调（__autoImport 等）
+L1 原生层   MainActivity（WebView 壳 + 全部桥）｜PayNotificationListener（通知监听）｜WidgetProvider（小组件）｜FileProvider（安装）
+L0 存储层   WebView localStorage 6 个键（主数据 / 撤回栈 / 快照 / 回滚备份 / 壁纸图 / 协议标记）
 ```
 
----
-
-## 二、文件职责（现状）
-
-| 位置 | 角色 | 说明 |
-| --- | --- | --- |
-| `/workspace/记账本.html` | 唯一前端源 | 所有 HTML / CSS / JS 都在里面；`build.sh` 拷成 `assets/index.html` |
-| `ledger_apk/src/.../MainActivity.java` | WebView 壳 + 桥 | 加载 `file:///android_asset/index.html`，提供 `LedgerNative` 全部方法 |
-| `ledger_apk/src/.../PayNotificationListener.java` | 通知监听服务 | 解析微信/支付宝等支付通知 → 写 pending → `window.__autoImport()` |
-| `ledger_apk/src/.../WidgetProvider.java` | 桌面小组件 | 读 `setSummary(json)` 写入的摘要 |
-| `ledger_apk/AndroidManifest.xml` | 版本单一来源 | `versionCode / versionName`；权限仅 INTERNET + REQUEST_INSTALL_PACKAGES |
-| `ledger_apk/build.sh` | 构建脚本 | 同步 APP_VERSION 与关于页版本 → aapt2/javac/d8/apksigner → `mkupdate.py` → 交付到 `/sdcard/ai/01-口袋账本/` |
-| `ledger_release/` | 文档与镜像 | `README.md / CHANGELOG.md / gen_changelog.py / donate/`；CHANGELOG 由 `记账本.html` 内 `CHANGELOG` 数组生成 |
-| `/sdcard/ai/06-液态玻璃底栏/` | 另一条线（Expo/RN） | 独立组件 `LiquidGlassFloatingTabBar.tsx`，未并入本安卓工程 |
-
----
-
-## 三、设计流程（一条账从进入到显示）
+## 2. 文件结构（现状）
 
 ```
-① 打开 App
-   MainActivity.onCreate → WebView.loadUrl(file:///android_asset/index.html)
-   → 记账本.html <script> 载入：读 localStorage['pocket_ledger_v2'] → S
-   → applySettings()（写主题类 / 壁纸 / 毛玻璃类）
-   → hasAgreed()? 否 → showFirstRun()；有 PIN → showPinLock()
-   → renderAll() → 按 page 分发 → pushSummaryToNative()/updateAutoStatus()
-
-② 记一笔（手工）
-   #addBtn → openSheet()（或编辑：点 .item → openSheet(r)）
-   → kpadPress() 更新 kBuf → 选分类/账户/日期/标签
-   → saveBtn → pushUndo(prev)（撤回栈）→ S.records.unshift(normRec) → save() → renderAll()
-
-③ 记一笔（自动记账）
-   微信/支付宝通知 → PayNotificationListener.onNotificationPosted → handle()
-   → 过滤 + 金额/商户解析 + 分类规则 → 存 pending
-   → MainActivity.consumePending() → __autoImport()（JS）
-   → autoCatLookup() 套用已学分类 → 写记录 → save() → renderAll()
-
-④ 记一笔（照片/长截图）
-   照片识账 fcell → openPhoto() → 选图 → LedgerNative.ocrImage(dataUrl)（ML Kit 离线）
-   → 分片识别（长图切 2000px 片 / 90px 重叠）→ __photoOCRResult(text)
-   → parseBillText() / parseBillRecords() → showPhotoMulti() → importPhotoRecs()
-
-⑤ 统计
-   page-stats → renderStats() → renderChart(环形) / renderHeat(热力) / renderTrend / renderPeriodBudget / renderInsights / renderAccountsStat
-   → setOdo() 数字滚轮、donut 扇区联动
-
-⑥ 设置与外观
-   page-tool → renderSettings() → 主题 / 自定义壁纸 / 毛玻璃 / 边缘模糊 / 流畅模式 / PIN / 自动记账 / 导入导出 / 快照 / 撤销
-
-⑦ 数据安全
-   每次写入前 pushUndo(prevStr, label) → localStorage['pocket_ledger_undo_v1']（最多 20 步）
-   每天首开 takeDailySnapshot() → ['pocket_ledger_snaps_v1']（保留 7 天）
-   localStorage 满 → handleStorageFull()
-
-⑧ 检查更新
-   checkUpdate() → LedgerNative.checkUpdate(url)（GitHub→Gitee 双源）
-   → __updateCheck(json) → 比较 versionCode → 下载 downloadUpdate → installUpdate（FileProvider）
+/workspace/
+├─ 记账本.html                     唯一前端源（约 640 KB）：结构 + 41 个样式块 + 1 个主脚本
+├─ ledger_apk/
+│  ├─ AndroidManifest.xml          版本号唯一来源（versionCode/versionName）；权限仅 INTERNET、REQUEST_INSTALL_PACKAGES
+│  ├─ build.sh                     同步版本 → aapt2/javac/d8/apksigner → mkupdate.py → 交付 /sdcard/ai/01-口袋账本/
+│  ├─ mkupdate.py                  生成 update.json（含 sha256/双源下载地址/notes）
+│  ├─ assets/index.html            build 时由 记账本.html 拷贝并替换 OWNER/REPO 占位符
+│  ├─ assets/img/                  捐赠码等图片
+│  ├─ res/, lib/                   图标、xml、ML Kit so
+│  └─ src/com/daji/ledger/
+│     ├─ MainActivity.java         WebView + LedgerNative 桥（26 个方法）+ 更新/OCR/外观/小组件摘要
+│     ├─ PayNotificationListener.java  通知监听 → 支付通知解析 → pending / debug
+│     └─ WidgetProvider.java       桌面小组件（读 setSummary 写入的摘要）
+├─ ledger_release/                 README / CHANGELOG / gen_changelog.py / donate 图
+├─ sdk/ keys/ mlk/                 Android 构建 SDK、签名 keystore、ML Kit 依赖
+└─ mounts/ai/01-口袋账本/          交付目录（APK、更新清单.json、说明.txt、本轮 4 份文档）
+/sdcard/ai/06-液态玻璃底栏/        另一条线：Expo/RN 独立组件，与本安卓工程无依赖
 ```
 
----
+## 3. JS 模块划分（M1–M15）与依赖
 
-## 四、模块清单与连接关系
-
-### 4.1 前端 JS 模块（按职责分组，函数名与源码一致）
-
-| 模块 | 代表函数 | 连接的上下游 |
-| --- | --- | --- |
-| M1 工具层 | `$` `esc` `fmt` `fmtC` `toCents` `uid` `mk` `td` `shiftMonth` `daysLeft` `normDate` `parseYmd` `addDays` | 被所有模块调用，无依赖 |
-| M2 状态与持久化 | `S` `KEY='pocket_ledger_v2'` `serializeS` `save` `saveNow` `handleStorageFull` | 读：M1；写：localStorage；被 M3~M9 调用 |
-| M3 撤回与快照 | `pushUndo` `describeChange` `undoTo` `undoLastChange` `readSnaps` `writeSnaps` `takeDailySnapshot` `restoreSnapshot` | 写 `pocket_ledger_undo_v1` / `pocket_ledger_snaps_v1` |
-| M4 数据查询 | `monthStats` `inBook` `catOf` `allCats` `syncCustomCats` `bookName` `advActiveCount` `matchAdv` | 读 S；供 M5/M6 |
-| M5 渲染 | `renderAll` `renderList` `renderStats` `renderSettings` `renderChart` `renderHeat` `renderTrend` `renderPeriodBudget` `renderCatBudget` `renderInsights` `renderAccountsStat` `renderWarnings` `setOdo` `renderAppearance` `renderChangelog` | 读 S + M4；写 DOM |
-| M6 记账弹层 | `openSheet` `kpadRender` `kpadPress` `renderCats` `renderQuick` `setType` `renderAccounts` `renderTagPick` | 写：M2 + M3 |
-| M7 功能中心 | `openF` `closeF` `panelBooks/Cats/Budget/Tpl/Recur/CatBudget/Reimb/Debt/Tags` `runRecurring` | 入口：`#fGrid .fcell[data-f]` |
-| M8 导入导出 | `exportCsv` `csvOf` `parseCsvLine` `importRows` `parseXlsxRows` `colIndex` `importPaste` | 桥：`saveCsv/backupCsv` |
-| M9 照片识别 | `openPhoto` `applyOcrText` `parseBillText` `parseBillRecords` `showPhotoMulti` `importPhotoRecs` `doPhotoParse` | 桥：`ocrImage` / 回调 `__photoOCRResult` |
-| M10 自动记账前端 | `autoCatKey/Learn/Lookup` `updateAutoStatus` `renderAutoDebug` `pushAppsToNative` | 桥：`hasNotificationAccess` `isAutoListenerAlive` `getAutoDebug` `clearAutoDebug` `openAutoStart` `openNotificationAccess` `setAutoApps` / 回调 `__autoImport` |
-| M11 更新与关于 | `checkUpdate` `updRender` `updDownload` `updInstall` `openUpdate` `openDonate` `renderAboutVersion` `appVersion` | 桥：`checkUpdate/downloadUpdate/installUpdate/openUrl/getVersionName/getVersionCode` |
-| M12 弹层基础设施 | `askConfirm` `askAlert` `askPrompt` `closeConfirm` `closePrompt` `openPicker` `enhanceAllSelects` `syncAllSelects` | 替代系统 confirm/prompt/select（file:// 下系统框异常） |
-| M13 导航与返回 | `showPage` `anyMaskOpen` `syncBackIntercept` `window.__handleBack` | 桥：`setBackIntercept` |
-| M14 外观与主题 | `applySettings` `applyAppearance` `setGlassStyle` `onEbChange` `renderSettings`(外观段) | 写 body class + 内联背景；读 `pocket_ledger_wallimg` |
-| M15 安全 | `encPin` `decPin` `setPin` `getPin` `showPinLock` `unlockPin` | PIN 存 `S.settings.pin`（混淆） |
-
-### 4.2 页面 / 弹层（DOM 模块）
-
-| 容器 | 触发 | 关闭方式 |
-| --- | --- | --- |
-| `#page-list` `.page` | `.nav button[data-p=list]` | `showPage()` |
-| `#page-stats` | `data-p=stats` | 同上 |
-| `#page-tool` | `data-p=tool` | 同上（body.page-tool-on 隐藏顶栏/总览） |
-| `#mask` 记一笔 sheet | `#addBtn` / 点 `.item` | 取消 / 保存 / 返回键 |
-| `#goalMask` `#catBudgetMask` `#filterMask` `#budgetMask` `#pbdMask` | 各卡片编辑按钮 | 取消 / 应用 |
-| `#fMask` 功能中心 | `#fGrid .fcell[data-f]` | `closeF()` / 返回 |
-| `#photoMask` | 照片识账 | 返回 |
-| `#pickMask` `#promptMask` `#cfmMask` | `openPicker/askPrompt/askConfirm` | `closePrompt/closeConfirm` |
-| `#aboutPage` `#changelogPage` `#updatePage` `#donatePage` | 设置页列表行 | 顶部返回 |
-| `#pinLock` `#firstRun` `#storageWarn` | 启动 / 保存失败 | 输入 PIN / 同意 / 确认 |
-
-`anyMaskOpen()` 的优先级顺序：`pickMask → promptMask → cfmMask → fMask → photoMask → pbdMask → budgetMask → goalMask → catBudgetMask → filterMask → mask → storageWarn`（返回键按此顺序关最上层）。
-
-### 4.3 原生模块
-
-| 类 | 入口 | 出口 |
-| --- | --- | --- |
-| `MainActivity` | `onCreate` → WebView；`onBackPressed`/`onBackInvoked` → `__handleBack` | `LedgerNative.*`（26 个 @JavascriptInterface）；`evaluateJavascript` 回调 |
-| `PayNotificationListener` | 系统通知使用权 | `consumePending()` 取 pending；`setAutoApps(json)` 过滤应用；debug 记录 |
-| `WidgetProvider` | 桌面小组件 update | 读 `setSummary(json)` 的摘要 |
-| `FileProvider`（manifest） | `installUpdate(path)` | 系统安装器 |
-
----
-
-## 五、接口对照表
-
-### 5.1 JS → 原生（`window.LedgerNative`）
-
-| 方法 | 入参 | Java 行为 | 回流 JS | 主要调用方 |
+| 模块 | 职责 | 主要函数 | 依赖 | 被谁调用 |
 | --- | --- | --- | --- | --- |
-| `saveCsv(name, content)` | 文件名、CSV 文本 | 写文件 + Toast | — | `exportCsv` |
-| `backupCsv(name, content)` | 文件名、CSV | 写自动备份目录 | — | `autoNativeBackup` |
-| `toast(msg)` | 文本 | 系统 Toast | — | `toast()` 兜底 |
-| `setBackIntercept(on)` | bool | 是否拦截返回键 | — | `syncBackIntercept` |
-| `quitApp()` | — | `finishAndRemoveTask` | — | 退出 |
-| `getVersionName()` / `getVersionCode()` | — | 读包信息 | — | `appVersion` |
-| `getAppearance()` / `setAppearance(iconIdx, nameIdx)` | 索引 | 切换图标/应用名 | — | `applyAppearance` |
-| `checkUpdate(url)` | 清单 URL | HTTP GET 清单 | `__updateCheck(json)` / `__updateFail(msg)` | `checkUpdate` |
-| `downloadUpdate(url, fileName)` | APK URL / 名 | 下载 | `__updateProgress(percent)` / `__updateReady(path)` / `__updateFail` | `updDownload` |
-| `installUpdate(path)` | 本地路径 | FileProvider 安装 | `__updateInstallState(state)` | `updInstall` |
-| `openUrl(url)` | URL | 外部浏览器 | — | `openDonate`、更新页「打开发布页」 |
-| `ocrImage(dataUrl)` | base64 图 | ML Kit 文字识别（分片） | `__photoOCRResult(text)` / `__photoOCRFail(msg)` | `openPhoto` |
-| `getClipboard()` | — | 读剪贴板 | — | `tryReadClipboard` |
-| `setAutoApps(json)` | 启用应用表 | 写入监听过滤 | — | `pushAppsToNative` |
-| `hasNotificationAccess()` / `isAutoListenerAlive()` | — | 查权限/服务 | — | `updateAutoStatus` |
-| `openNotificationAccess()` / `openAutoStart()` | — | 跳系统设置页 | — | 设置页按钮 |
-| `getAutoDebug()` / `clearAutoDebug()` | — | 读/清捕获记录 | — | `renderAutoDebug` |
-| `consumePending()` | — | 取并清 pending 记录 | JS 调 `__autoImport()` | 启动/定时 |
-| `setSummary(json)` | 摘要 JSON | 写小组件摘要 | — | `pushSummaryToNative` |
-| `printLedger(...)` | 打印参数 | 生成/打印报表 | — | 设置页打印 |
+| M1 工具 | 基础函数 | `$` `esc` `fmt` `fmtC` `toCents` `uid` `mk` `td` `shiftMonth` `parseYmd` `addDays` `normDate` | 无 | 全部 |
+| M2 状态/持久化 | 全局 `S` 与落盘 | `KEY` `serializeS` `save`(120ms 防抖) `saveNow` `handleStorageFull` | M1 | M3–M15 |
+| M3 撤回/快照 | 撤销栈 + 每日快照 | `pushUndo` `describeChange` `undoTo` `undoLastChange` `takeDailySnapshot` `restoreSnapshot` `readSnaps/writeSnaps` | M2 | M6、M7、设置页 |
+| M4 查询 | 月度/分类/筛选 | `monthStats` `inBook` `catOf` `allCats` `advActiveCount` `matchAdv` `pbd*` | M1、M2 | M5、M9 |
+| M5 渲染 | 三个页面渲染 | `renderAll` `renderList` `renderStats` `renderSettings` `renderChart` `renderHeat` `renderTrend` `renderPeriodBudget` `renderInsights` `setOdo` | M4、M14 | 入口/事件 |
+| M6 记账弹层 | 记一笔/编辑 | `openSheet` `kpadPress` `kpadSync` `renderCats` `renderQuick` `renderAccounts` `setType` | M2、M3 | 首页 ＋ / 点击条目 |
+| M7 功能中心 | 9 宫格面板 | `openF` `closeF` `panelBooks/Cats/Budget/Tpl/Recur/Reimb/Debt/Tags` `runRecurring` | M2、M3 | `#fGrid .fcell[data-f]` |
+| M8 导入导出 | CSV/XLSX/备份码 | `exportCsv` `csvOf` `parseCsvLine` `importRows` `parseXlsxRows` `colIndex` | M2、桥 `saveCsv/backupCsv` | 设置页 |
+| M9 照片识别 | 长截图/账单图 | `openPhoto` `applyOcrText` `parseBillText` `parseBillRecords` `showPhotoMulti` `importPhotoRecs` | 桥 `ocrImage` + 回调 | 功能中心 |
+| M10 自动记账前端 | 通知记账前端 | `autoCatKey/Learn/Lookup` `updateAutoStatus` `renderAutoDebug` `pushAppsToNative` | 桥 7 个方法 + 回调 `__autoImport` | 启动/回前台 |
+| M11 更新/关于/捐赠 | 检查更新链路 | `checkUpdate` `updRender` `updDownload` `updInstall` `openDonate` `renderChangelog` | 桥 5 个方法 + 5 个回调 | 设置页 |
+| M12 弹层基础 | 替代系统框 | `askConfirm` `askAlert` `askPrompt` `openPicker` `enhanceAllSelects` `syncAllSelects` | M1 | 全局 |
+| M13 导航/返回 | 页面与返回键 | `showPage` `anyMaskOpen` `syncBackIntercept` `__handleBack` | 桥 `setBackIntercept` | 全局 |
+| M14 外观/主题 | 6 套主题 + 自定义壁纸 | `applySettings` `applyAppearance` `setGlassStyle` `onEbChange` | M2、`pocket_ledger_wallimg` | 设置页/启动 |
+| M15 安全 | PIN 锁 | `encPin` `decPin` `setPin` `getPin` `showPinLock` `unlockPin` | M2 | 启动/设置 |
+| **M16（v84 新增）** | **统一数据仓库** | `Store.records.{list,get,add,update,remove,bulkAdd,validate}` `Store.settings.*` `Store.budget.*` `Store.books.*` `Store.raw.*` `Store.dump/flush` | M1、M2、M3 | 新代码 / 可逐步把旧调用点迁入 |
+| **M17（v84 新增）** | **AI 客户端** | `AI.config/setConfig/enabled/chat/analyzeMonth/localSummary/buildPrompt` | M4、M2、`fetch` | 新代码；失败自动回落本地摘要 |
 
-> 注：表中 26 个方法来自对 `记账本.html` 的 `LedgerNative.<name>` 扫描；Java 端 `MainActivity` 的 `@JavascriptInterface` 声明与之一一对应（多出的内部方法不在 JS 调用面）。
+### 依赖方向（→ 表示「调用」）
 
-### 5.2 原生 → JS（回调）
+```
+M1 ──► 所有模块
+M2 ──► 所有写入方（M3/M6/M7/M8/M9/M10/M12/M14/M15/M16/M17）
+M4 ──► M5（渲染）、M9（导入去重）、M17（AI 提示词/降级）
+M6/M7 ──► M3（写前 pushUndo）──► M2
+M5 ──► M14（读主题/壁纸设置）
+M10/M11/M9 ──► L2 桥 ──► L1 原生 ──► 回调进 JS（__autoImport / __photoOCRResult / __updateCheck…）
+M16 ──► M2（save/saveNow）+ M3（pushUndo）
+M17 ──► M4（monthStats）+ 外部 llama-server（可离线降级）
+```
 
-| 回调 | 触发 | JS 处理 |
-| --- | --- | --- |
-| `__autoImport()` | `consumePending()` 有数据 | 逐条规范化 + `autoCatLookup` 分类 + 入账 + `renderAll` |
-| `__photoOCRResult(text)` / `__photoOCRFail(msg)` | `ocrImage` 完成/失败 | `parseBillText` / `parseBillRecords` / 提示 |
-| `__updateCheck(json)` / `__updateProgress(p)` / `__updateReady(path)` / `__updateInstallState(s)` / `__updateFail(m)` | 更新链路各阶段 | `updRender` 更新界面 |
-| `__handleBack()` | 物理/手势返回 | 按 `anyMaskOpen()` → 全屏页 → page → 筛选 顺序消费 |
-| `__nativeAction(...)` | 通知/快捷动作 | 分发到对应面板 |
-| `__listPage` `__lastFiltered` `__ocrToken` 等 | 状态变量（非回调） | 分页/筛选/OCR 会话 token |
+## 4. 数据表（localStorage 6 键）
 
-### 5.3 存储键（localStorage）
+| 键 | 结构 | 写入者 | 说明 |
+| --- | --- | --- | --- |
+| `pocket_ledger_v2` | 见下方 `S` | `saveNow()` / `Store.flush()` | 唯一业务主表 |
+| `pocket_ledger_undo_v1` | `[{t,d,label}]` ≤20 步、总量 ≤1.2MB | `pushUndo()` | 撤回栈 |
+| `pocket_ledger_snaps_v1` | `{日期: {data,…}}` 保留 7 天 | `takeDailySnapshot()` | 每日快照 |
+| `pocket_ledger_before_restore` | 回滚前备份串 | `restoreSnapshot()` | 保护性备份 |
+| `pocket_ledger_wallimg` | dataURL 字符串 | `#wallFile` 压缩后 | 自定义壁纸图片 |
+| `pocket_ledger_agreed_v1` | `'1'` | `markAgreed()` | 首次免责声明同意标记 |
+| （v84 自检）`pocket_ledger_v2_corrupt_<ts>` | 原始坏数据 | 启动自检 | 损坏时备份，不丢原数据 |
 
-| 键 | 内容 | 写入方 |
-| --- | --- | --- |
-| `pocket_ledger_v2` | 全量 `S`：records / budget / catBudget / goal / accounts / books / curBook / customCats / templates / recurring / debts / tags / autoCat / settings | `saveNow()` |
-| `pocket_ledger_undo_v1` | 撤回栈（≤20 步，`{label, t, data}`） | `pushUndo()` |
-| `pocket_ledger_snaps_v1` | 每日快照（保留 7 天） | `takeDailySnapshot()` |
-| `pocket_ledger_before_restore` | 回滚前保护性备份 | `restoreSnapshot()` |
-| `pocket_ledger_wallimg` | 自定义壁纸图片 dataURL（自动压缩） | `#wallFile onchange` |
-| `pocket_ledger_agreed_v1` | 首次免责声明已同意标记 | `markAgreed()` |
-
-### 5.4 数据模型（S）
+### 主表 `S` 字段
 
 ```
 S = {
-  records:[{ id, type:'expense'|'income', cat, amount(整数分), date:'YYYY-MM-DD', ts,
-             note, account, member, aa, refunded, reimb, tag, auto, catLearned, book }],
-  budget:{ 'YYYY-MM': 分 }, catBudget:{ 'YYYY-MM': { catId: 分 } }, goal:{ 'YYYY-MM': 分 },
-  recent:[], accounts:['现金','微信','支付宝','银行卡'], books:[{id,name}], curBook,
-  customCats:{ expense:[], income:[] }, templates:[], recurring:[], debts:[], tags:[],
-  autoCat:{ [noteKey]: {expense:catId, income:catId} },
+  records: [{ id, type:'expense'|'income', cat, cents(整数分), amount(元,=cents/100),
+              date:'YYYY-MM-DD', ts, note, account, member, aa, refunded, reimb, tag,
+              auto, catLearned, book }],
+  budget:{ 'YYYY-MM': 分 }, catBudget:{ 'YYYY-MM': {catId:分} }, goal:{ 'YYYY-MM': 分 },
+  recent:[最近支付方式], accounts:[4 个默认账户], books:[{id,name}], curBook,
+  customCats:{expense:[],income:[]}, templates:[], recurring:[], debts:[], tags:[],
+  autoCat:{ noteKey: {expense:catId, income:catId} },          // 自动分类学习
   settings:{ theme, wallpaper, glass, clearglass, smooth, edgeblur, eb:{blur,alpha,size},
-             hide, member, defType, member2, pin, updSrc, updAuto, updGh, updGitee,
-             apps:{wechat,alipay,qq,unionpay,sms,other} }
+             hide, member, defType, member2, pin(混淆), updSrc, updAuto, updGh, updGitee,
+             apps:{wechat,alipay,qq,unionpay,sms,other}, ai:{enabled,baseUrl,model,timeoutMs,temperature,maxTokens} }
 }
 ```
 
-持久化规则：金额一律整数「分」；用户输入显示前经 `esc()`；`normRec()` 兜底旧数据字段。
+## 5. 模块耦合点（现状，按风险从高到低）
 
-### 5.5 更新清单（`update.json`）字段
+| # | 耦合点 | 位置 | 风险 | 说明 |
+| --- | --- | --- | --- | --- |
+| C1 | 全局可变状态 `S` 被 60+ 处直接读写 | 全文件 | 高 | 没有 setter，任何函数都能改；只有 `save()` 负责落盘与失效缓存 |
+| C2 | 直接 `localStorage` 调用散落 | 主数据/撤回/快照/壁纸/协议 | 中 | v84 起新增 `Store.raw` 作为出口，但旧代码仍直连（本阶段不动） |
+| C3 | 渲染函数互相调用、无批量调度 | `renderAll` → 各 render*；`renderList` 内再调 `monthStats` 多次 | 中 | 一次操作可能触发 2–3 次全量重绘（如 save→renderAll→renderList） |
+| C4 | 主题 CSS 靠「后置覆盖」而非变量 | 7 套主题层各约 30 KB，共约 220 KB CSS | 中 | 新增主题需复制整层；v84 未改（属下一阶段重构） |
+| C5 | 原生桥 26 个方法平铺在 `MainActivity`，无版本号/能力表 | `LedgerNative` | 中 | JS 端靠 `typeof` 判空降级 |
+| C6 | 自动记账链路跨进程：通知服务 → pending → `__autoImport` | `PayNotificationListener` ↔ JS | 中 | 依赖 `consumePending` 时机（启动、回前台、设置页开关） |
+| C7 | 弹层与返回键耦合在 `anyMaskOpen()` 硬编码数组 | `anyMaskOpen` | 低 | 新增弹层必须手工入组，否则返回键直接退出 App |
+| C8 | 主题与 `body.noglass/.clearglass/.smooth` 的高权重规则相互覆盖 | 样式层 | 低 | 已用同权重覆写解决，但每次加主题都要重复处理 |
+| C9 | `monthStats` 被多处重复调用（列表、热力、环形、预算） | M4 | 低 | v84 已加内存索引缓存（写入即失效） |
+| C10 | 更新/OCR 通过全局回调函数回传 | `window.__*` | 低 | 单一入口，暂无需改 |
 
-```
-{ versionCode, versionName, date, size, sha256, file,
-  apk, apkGitee, page, updateGitee, pageGitee, notes:[…] }
-```
-来源：`mkupdate.py` 生成；仓库 `main/update.json` 与 Release 附件各一份。
+## 6. 原生 ↔ JS 通道
 
----
+- **JS → 原生**：`window.LedgerNative.*`（26 个，见《②接口清单》）
+- **原生 → JS**：`evaluateJavascript` 注入全局函数调用：`__autoImport()` `__photoOCRResult(text)` `__photoOCRFail(msg)` `__updateCheck(json)` `__updateProgress(p)` `__updateReady(path)` `__updateInstallState(s)` `__updateFail(m)` `__handleBack()` `__nativeAction(...)`
+- **返回键协议**：`setBackIntercept(bool)` → Java 侧决定是否拦截；拦截时调 `__handleBack()`，JS 侧按 `anyMaskOpen()` 顺序消费。
 
-## 六、样式 / 主题框架
+## 7. 主题体系（样式层叠）
 
-样式块**按出现顺序层叠**，越靠后优先级越高（同权重时）。
+| 顺序 | style id | 作用域 |
+| --- | --- | --- |
+| 1–30 | 历史基线（tech-ui … undo-ui-v50 等） | 全局 |
+| 31–33 | dawn-v74 / dawn-v73 / acp-v71 | 全局（微交互与手感） |
+| 34 | rd-v76 | `body:not(.theme-paper)` 暗色底 |
+| 35 | rd-v81 | `body:not(.theme-paper)` 三色·深色（默认） |
+| 36 | rd-v82-cool | `body.theme-cool` |
+| 37 | rd-v83-nebula | `body.theme-nebula` |
+| 38 | rd-v83-aurora | `body.theme-aurora` |
+| 39 | rd-v83-steel | `body.theme-steel` |
+| 40–41 | rd-v75-light | `body.theme-paper` |
 
-| 层 | style id | 作用域 | 说明 |
-| --- | --- | --- | --- |
-| 旧基线 | tech-ui / layout-v2 / polish-v32 / …（共 30 块） | 全局 | 历史累积 |
-| DawnUI | `dawn-v74` `dawn-v73` `acp-v71` | 全局 | 数字滚轮/环形联动/拉伸开关/潮汐进度/液态手感 |
-| 暗色基础 | `rd-v76` | `body:not(.theme-paper)` | DawnUI 暗黑底 |
-| 三色深色 | `rd-v81` | `body:not(.theme-paper)` | 岩石灰 #696660 主 / 勃艮第红 #651f2b 次 / 暗金 #967130 辅 |
-| 雾蓝 | `rd-v82-cool` | `body.theme-cool` | 板岩蓝灰 / 靛蓝 #2b3c8f / 冰蓝 #3f7fd0 |
-| 梦境星云 | `rd-v83-nebula` | `body.theme-nebula` | #4361EE / #7209B7 / #F72585 |
-| 极光深海 | `rd-v83-aurora` | `body.theme-aurora` | #00C2FF / #3A86FF / #7B2CBF |
-| 冷银·曜石红 | `rd-v83-steel` | `body.theme-steel` | #B5B8BB / #181617 / #C51E2A |
-| 纸本浅色 | `rd-v75-light` | `body.theme-paper` | 暖白纸面 + 墨黑总览卡 |
+主题值：`rock | paper | cool | nebula | aurora | steel`，`applySettings()` 写 `body.theme-*`，`rock` 不加类。
 
-主题切换：`S.settings.theme` ∈ `rock | paper | cool | nebula | aurora | steel`；`applySettings()` 写 `body.theme-*`（rock 不写类），`_APPLY_CLASSES` 统一清理。
+## 8. 已知边界（如实记录）
 
----
-
-## 七、约定与已踩过的坑（接口层必须遵守）
-
-1. **`!important` 权重**：旧样式里 `body.noglass/.clearglass/.smooth` 这类 (0,2,1)!important 会盖过 (0,1,0) 新规则——手机上毛玻璃默认关（`body.noglass`），新主题必须用同权重覆写。
-2. **动态色不要用 `!important`**：`.heat-cell` 用内联 `background:heatColor(ratio)`，`.bar i` 用内联色（目标绿/临近橙）——主题里给它们写 `background:…!important` 会压死内联色。
-3. **金额单位**：全链路整数分；显示 `fmt()` / `fmtC()`。
-4. **返回键**：所有新弹层必须进 `anyMaskOpen()` 数组，否则返回键会直接退 App。
-5. **版本号**：只改 `AndroidManifest.xml`，`build.sh` 自动同步 `APP_VERSION` 与关于页两处。
-6. **CHANGELOG**：写在 `记账本.html` 的 `CHANGELOG` 数组（最新条 `cur:true`），`gen_changelog.py` 生成 md；**禁止写真实商户/金额/账号**。
-7. **原生桥**：新增桥方法必须同时改 `MainActivity` 的 `@JavascriptInterface` 与 JS 调用点，并在本文档 5.1 表补行。
-
----
-
-## 八、发布流程（L5）
-
-```
-改 记账本.html → 改 AndroidManifest versionCode/Name → bash ledger_apk/build.sh
-  → out/口袋账本vNN.apk + out/update.json → 交付 /sdcard/ai/01-口袋账本/
-  → gen_changelog.py → 更新 README.md
-  → publish_vNN.py（直连 GitHub + Gitee API：update.json / CHANGELOG / README / Release / 附件）
-  → adb pm install -r 装机 → 真机截图核对
-```
-
----
-
-## 九、草稿待定项（下一轮可拆）
-
-- [ ] 单文件拆分：`styles/`（按主题分文件）+ `js/`（M1~M15 模块）+ `index.html` 拼装，接口名保持不变（构建期合并，APK 仍是单 html）。
-- [ ] 主题 token 抽象成 `--t-*` 一套变量，6 套主题只改变量、不复制 30KB CSS。
-- [ ] 补齐 `MainActivity` 中未被 JS 调用的方法与本文档的差异核对表。
-- [ ] 把 `/sdcard/ai/06-液态玻璃底栏`（Expo 组件）与本安卓工程的关系单独出一页接口说明（两者目前互不依赖）。
-- [ ] 导出文档到 `ledger_release/ARCHITECTURE.md` 随仓库发布。
+- 本阶段未引入 IndexedDB（现有 localStorage 满足 180 笔量级；>2000 笔建议下一阶段迁移）。
+- AI 客户端已写好但未加设置页 UI 入口，默认 `enabled:false`；需在 `S.settings.ai` 里配置后调用 `AI.analyzeMonth()`。
+- 旧调用点仍主要使用原函数（`S.records.push(...) + save()`），`Store` 为新增统一入口，二者并存，未强制替换。
