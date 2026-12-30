@@ -24,16 +24,19 @@ export function createFilterController({ services: S, ctrl }) {
       <div class="fld" style="margin-top:0">金额范围（元）</div>
       <div style="display:flex;gap:8px"><input type="number" inputmode="decimal" id="fMin" placeholder="最低" value="${esc(draft.min)}"><input type="number" inputmode="decimal" id="fMax" placeholder="最高" value="${esc(draft.max)}"></div>
       <div class="fld">日期范围</div>
-      <div style="display:flex;gap:8px"><input type="date" id="fStart" value="${esc(draft.start)}"><input type="date" id="fEnd" value="${esc(draft.end)}"></div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="sel-btn" data-sel-date="fStart"><span class="sel-txt">${esc(draft.start || '开始日期')}</span><i>▾</i></button><input type="hidden" id="fStart" value="${esc(draft.start)}">
+        <button type="button" class="sel-btn" data-sel-date="fEnd"><span class="sel-txt">${esc(draft.end || '结束日期')}</span><i>▾</i></button><input type="hidden" id="fEnd" value="${esc(draft.end)}">
+      </div>
       <div class="fld">分类（可多选，不选=全部）</div>
       <div class="cats" id="fCats">${cats.map((c) => `<button class="cat${draft.cats.indexOf(c.id) >= 0 ? ' sel' : ''}" data-fcat="${esc(c.id)}"><span class="e">${esc(c.emo)}</span>${esc(c.name)}</button>`).join('')}</div>
       <div class="fld">记账人 / 账户</div>
       <div style="display:flex;gap:8px">
-        <select id="fMember"><option value="">全部</option><option value="我"${draft.member === '我' ? ' selected' : ''}>我</option><option value="TA"${draft.member === 'TA' ? ' selected' : ''}>TA</option></select>
-        <select id="fAcc"><option value="">全部</option>${accounts.map((a) => `<option${draft.acc === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
+        <button type="button" class="sel-btn" data-sel="fMember" data-sel-title="记账人" data-sel-opts="全部|我|TA"><span class="sel-txt">${esc(draft.member || '全部')}</span><i>▾</i></button><input type="hidden" id="fMember" value="${esc(draft.member || '')}">
+        <button type="button" class="sel-btn" data-sel="fAcc" data-sel-title="账户" data-sel-opts="全部|${esc(accounts.join('|'))}"><span class="sel-txt">${esc(draft.acc || '全部')}</span><i>▾</i></button><input type="hidden" id="fAcc" value="${esc(draft.acc || '')}">
       </div>
       <div class="fld">标签</div>
-      <select id="fTag"><option value="">全部</option>${tags.map((t) => `<option${draft.tag === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+      <button type="button" class="sel-btn" data-sel="fTag" data-sel-title="标签" data-sel-opts="全部|${esc(tags.join('|'))}"><span class="sel-txt">${esc(draft.tag || '全部')}</span><i>▾</i></button><input type="hidden" id="fTag" value="${esc(draft.tag || '')}">
       <div class="fld">其他</div>
       <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">
         ${[['auto', '仅自动记账'], ['big', '仅大额（≥100）'], ['refund', '仅已退款'], ['reimb', '仅可报销']].map(([k, l]) => `<button class="chip${draft[k] ? ' on' : ''}" data-fflag="${k}">${l}</button>`).join('')}

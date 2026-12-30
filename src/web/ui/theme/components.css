@@ -237,3 +237,28 @@ html, body{ overscroll-behavior-y: none; }
 .first-run .body{ overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .trend-scroll{ overscroll-behavior: contain; }
 body.scroll-lock{ overflow: hidden !important; overscroll-behavior: none; }
+
+/* ---------- 应用内选择器（替代系统白底单选 / 系统日历） ---------- */
+.sel-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--t-line);background:var(--t-card2);color:var(--t-text);font-size:14px;font-weight:600;text-align:left;flex:1 1 0}
+.sel-btn .sel-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-btn i{flex:none;font-style:normal;color:var(--t-sub);font-size:12px;line-height:1}
+.sel-btn:active{opacity:.85}
+.pk-sheet{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.pk-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.pk-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--t-line);background:var(--t-card2);color:var(--t-text);font-size:14.5px;font-weight:700;text-align:left}
+.pk-item i{font-style:normal;font-size:15px;font-weight:800;color:var(--t-accent2);width:18px;text-align:center}
+.pk-item.on{border-color:var(--t-accent2);background:rgba(150,113,48,.18)}
+.pk-datehead{font-size:13px;color:var(--t-sub);font-weight:700;text-align:center;margin-bottom:2px}
+.pk-datebig{font-size:22px;font-weight:800;text-align:center;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.pk-cal{border:1px solid var(--t-line);border-radius:16px;padding:10px 8px 8px;background:var(--t-card2)}
+.pk-calbar{display:flex;align-items:center;justify-content:space-between;padding:0 6px 8px;font-size:14px}
+.pk-nav{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--t-text);font-size:20px;line-height:1}
+.pk-wd{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--t-sub);text-align:center;padding-bottom:4px}
+.pk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.pk-day{height:36px;border:0;border-radius:10px;background:transparent;color:var(--t-text);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pk-day.blank{visibility:hidden}
+.pk-day.today{box-shadow:inset 0 0 0 1px var(--t-accent2);color:var(--t-accent2)}
+.pk-day.sel{background:linear-gradient(135deg,var(--t-primary2),var(--t-primary));color:var(--t-ink-on-primary);box-shadow:none}
+.pk-acts{position:static;margin-top:10px;padding:0;background:transparent;box-shadow:none}
+.pk-acts .btn{flex:1}
+.pk-sheet{max-height:88vh;overflow-y:auto}

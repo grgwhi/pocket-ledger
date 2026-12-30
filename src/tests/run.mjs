@@ -17,6 +17,7 @@ import { settingsView } from '../web/ui/views/settingsView.js';
 import { updateView } from '../web/ui/views/updateView.js';
 import { statsView } from '../web/ui/views/listView.js';
 import { buildPrompt, localSummary } from '../web/domain/ai/ai.js';
+import { pickList, pickDate, closePicker } from '../web/ui/components/picker.js';
 import { createBus } from '../web/app/bus.js';
 import { createRecordService } from '../web/app/services/RecordService.js';
 import { createBackupService } from '../web/app/services/MoreServices.js';
@@ -229,6 +230,20 @@ t('切换界面风格：快路径（不整页重绘）+ 180ms 过渡层', () => 
   assert.ok(g.includes('.ui-desc{'));
   assert.ok(g.includes('@media (max-height: 560px)'));
 });
+t('应用内选择器：出口齐全且界面里不再有系统 select / 日期输入', () => {
+  ['pickList', 'pickDate', 'closePicker'].forEach((k) => assert.equal(typeof { pickList, pickDate, closePicker }[k], 'function', k));
+  const files = ['../web/ui/views/settingsView.js', '../web/ui/controllers/funcController.js', '../web/ui/controllers/filterController.js'];
+  files.forEach((f) => {
+    const src = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.ok(!/<select/.test(src), f + ' 不应再有 <select>');
+    assert.ok(!/type="date"/.test(src), f + ' 不应再有系统日期输入');
+  });
+  const ev = fs.readFileSync(new URL('../web/ui/views/settingsView.js', import.meta.url), 'utf8');
+  assert.ok(ev.includes('data-sel="accSel"') && ev.includes('data-sel="memberSel"') && ev.includes('data-sel-date="dateIn"'));
+  const css = fs.readFileSync(new URL('../web/ui/theme/components.css', import.meta.url), 'utf8');
+  ['.sel-btn', '.pk-item', '.pk-grid', '.pk-day.sel'].forEach((k) => assert.ok(css.includes(k), '缺少样式 ' + k));
+});
+
 t('全屏页（关于/捐赠/更新日志）不再透明（修复穿帮）', () => {
   const css = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
   assert.ok(!/body\.ui-(glass|soft|grid) \.about-page[^{]*\{\s*background:\s*transparent/.test(css));

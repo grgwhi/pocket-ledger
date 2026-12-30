@@ -7,6 +7,7 @@ import { monthRange } from '../../domain/analytics/aggregate.js';
 import { EVENTS } from '../../app/bus.js';
 import { APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, SPLASH_STYLES, SPLASH_SPEEDS, splashMeta } from '../../domain/appearance/appearance.js';
 import { promptDialog, confirmDialog, closeDialog } from '../components/dialog.js';
+import { pickList, pickDate, closePicker } from '../components/picker.js';
 
 export function createMainController({ services, bus, clock }) {
   const S = services;
@@ -328,9 +329,39 @@ export function createMainController({ services, bus, clock }) {
   /* 事件委托 */
   function bind() {
     document.addEventListener('click', async (ev) => {
-      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname],[data-clr],[data-uistyle],[data-splash],[data-splashspeed]');
+      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname],[data-clr],[data-uistyle],[data-splash],[data-splashspeed],[data-sel],[data-sel-date]');
       if (!t) return;
       const act = t.dataset.act;
+      // 应用内选择器：替代系统白底单选对话框 / 系统日历
+      if (t.dataset.sel) {
+        const key = t.dataset.sel;
+        const raw = String(t.dataset.selOpts || '');
+        const pairs = raw.split('|').filter(Boolean).map((it) => { const i = it.indexOf(':'); return i > 0 ? [it.slice(0, i), it.slice(i + 1)] : [it, it]; });
+        const labels = pairs.map((p) => p[1]);
+        const curEl = $(key);
+        const curLabel = t.querySelector('.sel-txt') ? t.querySelector('.sel-txt').textContent : '';
+        const picked = await pickList(t.dataset.selTitle || '请选择', labels, curLabel);
+        if (picked == null) return;
+        const pair = pairs.find((p) => p[1] === picked) || [picked, picked];
+        const val = picked === '全部' ? '' : pair[0];
+        if (curEl) curEl.value = val;
+        const lbl = t.querySelector('.sel-txt'); if (lbl) lbl.textContent = picked;
+        if (key === 'accSel') state.entry.account = val;
+        else if (key === 'memberSel') state.entry.member = val;
+        else if (key === 'fMember' && window.__filter) { /* 筛选草稿在 collect() 时读取 */ }
+        return;
+      }
+      if (t.dataset.selDate) {
+        const key = t.dataset.selDate;
+        const curEl = $(key);
+        const cur = curEl ? curEl.value : '';
+        const picked = await pickDate(cur || clock.today());
+        if (picked == null) return;
+        if (curEl) curEl.value = picked;
+        const lbl = t.querySelector('.sel-txt'); if (lbl) lbl.textContent = picked || '选择日期';
+        if (key === 'dateIn') state.entry.date = picked || clock.today();
+        return;
+      }
       if (t.dataset.close) { const ce = $(t.dataset.close); if (ce) ce.classList.remove('on'); syncBack(); return; }
       if (t.dataset.clr) {
         const k = t.dataset.clr;
@@ -507,6 +538,8 @@ export function createMainController({ services, bus, clock }) {
     // 1) 应用内弹层（优先，含输入/确认框）
     const dlg = $('dlgMask');
     if (dlg && dlg.classList.contains('on')) { closeDialog(); syncBack(); return true; }
+    const pk = $('pkMask');
+    if (pk && pk.classList.contains('on')) { closePicker(); syncBack(); return true; }
     const masks = [...document.querySelectorAll('.mask.on')];
     if (masks.length) {
       const top = masks[masks.length - 1];
