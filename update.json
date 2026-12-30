@@ -1,22 +1,18 @@
 {
-  "versionCode": 88,
-  "versionName": "88.0",
+  "versionCode": 90,
+  "versionName": "90.0",
   "date": "2026-12-30",
-  "size": 12055561,
-  "sha256": "60586e8ee724237bd3ef74713b5f0d0b34b674485a24d5d00779889ae1e36cd2",
-  "file": "pocket-ledger-v88.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v88.0/pocket-ledger-v88.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v88.0/pocket-ledger-v88.0.apk",
+  "size": 12059657,
+  "sha256": "095e34af61945b0563a4ec4859421068e504f57ecd72cbdc4074f428cc6cda78",
+  "file": "pocket-ledger-v90.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v90.0/pocket-ledger-v90.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v90.0/pocket-ledger-v90.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复切到「奶霜 · 暖白」后无法再切换到其他主题：清理 body 主题类时漏了 theme-cream（改为按主题清单动态清理，8 套主题都覆盖）",
-    "【修复】重写返回键逻辑：应用内弹层 / 关于·更新日志·捐赠页 / 非流水页 / 筛选条件 逐级返回；首次免责声明与隐私锁界面返回不退出；状态变化自动同步原生返回键拦截开关",
-    "【修复】恢复总览卡「每日预算」「每周预算」两格（与月预算、存钱目标共 4 格，点击任意一格可设置）",
-    "【修复】修复热力图点了没反应：点某天跳转到流水页并按当天筛选（再次点击或返回可取消，选中格高亮）；近 12 月趋势柱可点击跳转到对应月份",
-    "【界面】恢复「关于软件」完整内容：项目信息卡、版权、7 条免责声明；恢复「捐赠」页收款码（微信 / 支付宝）与说明",
-    "【界面】新增第 8 套主题「液态玻璃 · 极光」（四极柔光底场 + 玻璃亮棱，App Craft Pro / UI 技能整合）",
-    "【界面】更新日志页内容更新到 v88"
+    "【修复】修复总览卡结余旁「眼睛」按钮点了没反应：按钮补上点击事件（切换 设置.隐藏金额 并刷新）",
+    "【界面】眼睛按钮改用线性 SVG 图标（显示 = 睁眼，隐藏 = 带斜线闭眼），玻璃圆形底、按下缩放反馈；隐藏后图标变暗并带开闭状态",
+    "【界面】隐藏金额范围扩大到全界面：总览卡结余 / 较上月 / 支出 / 4 格预算、本月收支两卡、明细每日合计与每条金额、统计页环形图中心 / 排行 / 洞察 / 热力格 / 预算卡统一显示 ****"
   ]
 }
