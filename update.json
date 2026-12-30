@@ -1,21 +1,18 @@
 {
-  "versionCode": 77,
-  "versionName": "77.0",
+  "versionCode": 78,
+  "versionName": "78.0",
   "date": "2026-12-30",
   "size": 12137481,
-  "sha256": "4c7bf4683ca9ee5eee89f86ae43a6b6aba7febbab40120a7d58100639619b31f",
-  "file": "pocket-ledger-v77.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v77.0/pocket-ledger-v77.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v77.0/pocket-ledger-v77.0.apk",
+  "sha256": "b10a581109596776c0bce6d5f545e50ab277d0f4f7b5125ee40b815e5893a390",
+  "file": "pocket-ledger-v78.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v78.0/pocket-ledger-v78.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v78.0/pocket-ledger-v78.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】整体改为「黑金」配色：墨黑画布加暖金微光，卡片为深金黑（描金细边），主色统一为流金渐变（#f8e7ae → #e3c063 → #b8892f），文字为暖象牙白 / 暗金灰",
-    "【界面】主按钮、＋ 号、开关、分段下划线、选中胶囊、搜索框聚焦描边、分类选中、键盘确认键、Toast、开屏与隐私锁统一换成金；支出红、收入青绿仅作数据语义色保留",
-    "【界面】热力图色阶由红改为金色阶；预算 / 目标进度条、环形图与图例、趋势柱、设置页滑块、壁纸缩略图同步换金",
-    "【界面】底部导航换成「液态玻璃」质感：高模糊 + 高饱和提亮玻璃体，顶部镜面亮棱 + 底部折射暗边 + 内发光，表面有一道缓慢扫过的流动高光",
-    "【界面】导航选中指示改为液态玻璃水滴：顶部高光 + 描边 + 投影，在三个标签间弹性滑移并带过冲回弹；选中标签转为墨金深色文字",
-    "【界面】右下 ＋ 号改为黑金液态球（左上高光、右下暗金阴影的球面渐变），按下更亮"
+    "【修复】修复统计页「账单热力图」看不到颜色：主题样式给热力格加了强制底色，把按金额深浅着色盖掉了；现已恢复按当日消费占比的金色深浅着色，占比高的格子文字改深色更清楚",
+    "【修复】热力图图例色块由红色改为金色阶（与格子一致）",
+    "【修复】修复存钱目标进度条（绿）与临近预算进度条（橙）被统一金色盖掉的问题，二者恢复各自颜色，普通预算条仍为流金"
   ]
 }
