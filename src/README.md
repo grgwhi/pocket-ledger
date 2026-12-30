@@ -4,8 +4,8 @@
 
 ```
 node scripts/build.js                 # 打包 web/ → web/dist/index.html
-bash scripts/build_apk.sh             # 调用 android 工程打包 APK（需 /workspace/ledger_apk）
-node tests/run.mjs                    # 单元 + 集成测试（68+ 项）
+bash scripts/build_apk.sh             # 调用 android 工程打包 APK
+node tests/run.mjs                    # 单元 + 集成测试（69 项）
 ```
 
 - 存储：IndexedDB `pocket_ledger_db`（12 个 object store），首次启动自动从旧 localStorage 迁移

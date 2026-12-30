@@ -19,6 +19,8 @@ import { createLlamaClient } from '../web/infra/ai/llamaClient.js';
 import { createPlanService } from '../web/app/services/PlanService.js';
 import { createNativePort } from '../web/infra/native/nativePort.js';
 import { createAutoImportService, createAppearanceService, createUpdateService } from '../web/app/services/MoreServices.js';
+import { xlsxToRows } from '../web/domain/import/xlsx.js';
+import zlib from 'node:zlib';
 
 let P = 0, F = 0;
 const t = (name, fn) => { try { fn(); P++; console.log('  ✔ ' + name); } catch (e) { F++; console.log('  ✘ ' + name + ' :: ' + e.message); } };
@@ -290,6 +292,51 @@ console.log('— update: 双源回退 / 缓存 / 下载镜像 —');
     assert.ok(calls.includes('dl:https://gh/apk')); assert.ok(calls.includes('dl:https://gitee/apk'));
   });
 }
+
+console.log('— xlsx: 合成工作簿解析 —');
+function makeZip(entries) {
+  // entries: [{name, data:Buffer}] 使用 deflate-raw 压缩，生成最小可解析 zip
+  const chunks = []; const central = []; let offset = 0;
+  for (const e of entries) {
+    const nameBuf = Buffer.from(e.name, 'utf8');
+    const comp = zlib.deflateRawSync(e.data);
+    const crc = zlib.crc32 ? zlib.crc32(e.data) : 0;
+    const local = Buffer.alloc(30 + nameBuf.length);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(0, 6);
+    local.writeUInt16LE(8, 8); local.writeUInt32LE(crc >>> 0, 14);
+    local.writeUInt32LE(comp.length, 18); local.writeUInt32LE(e.data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26); local.writeUInt16LE(0, 28);
+    nameBuf.copy(local, 30);
+    chunks.push(local, comp);
+    const cen = Buffer.alloc(46 + nameBuf.length);
+    cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6);
+    cen.writeUInt16LE(8, 10); cen.writeUInt32LE(crc >>> 0, 16);
+    cen.writeUInt32LE(comp.length, 20); cen.writeUInt32LE(e.data.length, 24);
+    cen.writeUInt16LE(nameBuf.length, 28); cen.writeUInt32LE(offset, 42);
+    nameBuf.copy(cen, 46);
+    central.push(cen);
+    offset += local.length + comp.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...chunks, cd, end]);
+}
+const shared = '<?xml version="1.0"?><sst><si><t>交易时间</t></si><si><t>交易类型</t></si><si><t>交易对方</t></si><si><t>商品</t></si><si><t>收/支</t></si><si><t>金额(元)</t></si><si><t>当前状态</t></si><si><t>美团</t></si><si><t>午餐</t></si><si><t>支出</t></si></sst>';
+const sheet = '<?xml version="1.0"?><worksheet><sheetData>' +
+  '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c><c r="E1" t="s"><v>4</v></c><c r="F1" t="s"><v>5</v></c><c r="G1" t="s"><v>6</v></c></row>' +
+  '<row r="2"><c r="A2"><v>2026-12-01 10:00:00</v></c><c r="B2"><v>商户消费</v></c><c r="C2" t="s"><v>7</v></c><c r="D2" t="s"><v>8</v></c><c r="E2" t="s"><v>9</v></c><c r="F2"><v>23.50</v></c><c r="G2"><v>支付成功</v></c></row>' +
+  '</sheetData></worksheet>';
+const zip = makeZip([{ name: 'xl/sharedStrings.xml', data: Buffer.from(shared, 'utf8') }, { name: 'xl/worksheets/sheet1.xml', data: Buffer.from(sheet, 'utf8') }]);
+await ta('xlsxToRows 解析合成表（含共享字符串）', async () => {
+  if (typeof DecompressionStream === 'undefined') { console.log('    (跳过：本机 Node 无 DecompressionStream)'); return; }
+  const rows = await xlsxToRows(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0][0], '交易时间');
+  assert.equal(rows[1][2], '美团');
+  assert.equal(rows[1][5], '23.50');
+});
 
 console.log(`\n结果：通过 ${P}，失败 ${F}`);
 process.exit(F ? 1 : 0);
