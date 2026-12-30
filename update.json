@@ -1,22 +1,21 @@
 {
-  "versionCode": 76,
-  "versionName": "76.0",
+  "versionCode": 77,
+  "versionName": "77.0",
   "date": "2026-12-30",
-  "size": 12133385,
-  "sha256": "61eb66096fc51b8bbe9bb3f36231c51e4beb74e5184ccfc430acb4cfd79f702b",
-  "file": "pocket-ledger-v76.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v76.0/pocket-ledger-v76.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v76.0/pocket-ledger-v76.0.apk",
+  "size": 12137481,
+  "sha256": "4c7bf4683ca9ee5eee89f86ae43a6b6aba7febbab40120a7d58100639619b31f",
+  "file": "pocket-ledger-v77.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v77.0/pocket-ledger-v77.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v77.0/pocket-ledger-v77.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】按 DawnUI 组件库（最新安装的技能）重新设计整体界面，新主题「暗夜仪表」：墨黑画布 #0a0a0a + 深灰仪表卡片（细内描边），白字高对比，去掉全部彩色光晕与渐变玻璃",
-    "【界面】「用色有意图」：全界面只在选中态与数据上出颜色——选中块/主按钮为纯白，支出红、收入绿，预算超标橙/红，其余一律黑白灰",
-    "【界面】底部导航改用 DawnUI Gooey Tab Bar：白色指示胶囊在三个标签间弹性滑移（弹簧曲线），选中标签转为墨字；右下 ＋ 改为纯白实心圆按钮",
-    "【界面】统计页「支出分析 / 收入分析」改用 DawnUI Underline Tabs：底部白色下划线带弹簧滑移并贴合当前项，选中文字转亮",
-    "【界面】筛选胶囊改用 DawnUI Chip Select：选中时白色对勾从 0 宽滑入展开；搜索框改用 Rubber Search：聚焦时右侧「筛选」按钮宽度收缩让位、搜索框描边点亮",
-    "【界面】开屏、隐私锁、首次启动、关于/捐赠/更新日志页全部换成暗色；壁纸预设改为 5 套暗色配色，图片壁纸自动压暗以搭配暗色卡片",
-    "【界面】沿用 DawnUI 的 Odometer 数字滚轮、Spending Donut 环形联动、Stretch Toggle 拉伸开关、Tide Progress 潮汐进度、Toast Stack 堆叠提示"
+    "【界面】整体改为「黑金」配色：墨黑画布加暖金微光，卡片为深金黑（描金细边），主色统一为流金渐变（#f8e7ae → #e3c063 → #b8892f），文字为暖象牙白 / 暗金灰",
+    "【界面】主按钮、＋ 号、开关、分段下划线、选中胶囊、搜索框聚焦描边、分类选中、键盘确认键、Toast、开屏与隐私锁统一换成金；支出红、收入青绿仅作数据语义色保留",
+    "【界面】热力图色阶由红改为金色阶；预算 / 目标进度条、环形图与图例、趋势柱、设置页滑块、壁纸缩略图同步换金",
+    "【界面】底部导航换成「液态玻璃」质感：高模糊 + 高饱和提亮玻璃体，顶部镜面亮棱 + 底部折射暗边 + 内发光，表面有一道缓慢扫过的流动高光",
+    "【界面】导航选中指示改为液态玻璃水滴：顶部高光 + 描边 + 投影，在三个标签间弹性滑移并带过冲回弹；选中标签转为墨金深色文字",
+    "【界面】右下 ＋ 号改为黑金液态球（左上高光、右下暗金阴影的球面渐变），按下更亮"
   ]
 }
