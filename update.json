@@ -1,19 +1,19 @@
 {
-  "versionCode": 93,
-  "versionName": "93.0",
+  "versionCode": 94,
+  "versionName": "94.0",
   "date": "2026-12-30",
-  "size": 12063753,
-  "sha256": "d5b98cb84f0183e2dbf1c130ab632268ef73987056579611ec8b17f4e615592b",
-  "file": "pocket-ledger-v93.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v93.0/pocket-ledger-v93.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v93.0/pocket-ledger-v93.0.apk",
+  "size": 12071945,
+  "sha256": "6f0c50e4b5744e7a2a6c97b443a7fc9f4bcfcd1dd628f324286d923c2125df8b",
+  "file": "pocket-ledger-v94.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v94.0/pocket-ledger-v94.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v94.0/pocket-ledger-v94.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
-  "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
+  "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【新增】恢复「软件更新」独立页面：我的 → 检查更新 点进去可看 当前版本 / 最新版本 / 更新来源，独立「检查更新」「打开发布页」按钮，有新版时列出更新要点并下载安装",
-    "【新增】更新源可在页面内切换 GitHub 主仓库 / Gitee 国内镜像，所选源连不上时自动换另一个源再试；新增「启动时自动检查更新」开关与自定义更新清单地址（高级）",
-    "【修复】修正 Gitee 默认更新清单地址分支（main → master），之前国内镜像源读到的是旧版本清单",
-    "【界面】更新页进度条实时显示下载百分比，下载完成后出现「立即安装」，安装结果与权限提示直接显示在页内"
+    "【修复】修复「照片识账」：重做账单文本解析（domain/photo/bill.js），支持微信支付聊天列表长截图多笔识别、支付详情页单笔识别，不再把整张截图只当成一行金额",
+    "【优化】用 4 张真机截图训练识别规则：微信支付「周一 12:18」周时间条、账单详情「支付时间 2026年12月29日 11:42:16 / -5.00」、拼多多先用后付卡片（状态说明不污染商户名）、卡片内「下单时间」补日期、顶部状态栏时钟不再被当成消费时间",
+    "【优化】分类与账户自动带出：杭州深度求索 → 娱乐（AI 订阅）、中国移动 → 缴费、土家酱香饼 → 餐饮、拼多多 → 购物；微信账单自动选「微信」账户",
+    "【界面】照片识账面板重做：选图 / 读取剪贴板文字 / 粘贴文本三种入口；识别到多笔显示可勾选清单与合计后一次记入，单笔直接打开记账弹层预填金额·日期·备注·分类"
   ]
 }
