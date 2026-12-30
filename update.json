@@ -1,18 +1,18 @@
 {
-  "versionCode": 90,
-  "versionName": "90.0",
+  "versionCode": 91,
+  "versionName": "91.0",
   "date": "2026-12-30",
   "size": 12059657,
-  "sha256": "095e34af61945b0563a4ec4859421068e504f57ecd72cbdc4074f428cc6cda78",
-  "file": "pocket-ledger-v90.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v90.0/pocket-ledger-v90.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v90.0/pocket-ledger-v90.0.apk",
+  "sha256": "05a5cf413b70284bb872d5368c318f273350063a0cc0a9838ffd8894ff7cbbf7",
+  "file": "pocket-ledger-v91.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v91.0/pocket-ledger-v91.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v91.0/pocket-ledger-v91.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复总览卡结余旁「眼睛」按钮点了没反应：按钮补上点击事件（切换 设置.隐藏金额 并刷新）",
-    "【界面】眼睛按钮改用线性 SVG 图标（显示 = 睁眼，隐藏 = 带斜线闭眼），玻璃圆形底、按下缩放反馈；隐藏后图标变暗并带开闭状态",
-    "【界面】隐藏金额范围扩大到全界面：总览卡结余 / 较上月 / 支出 / 4 格预算、本月收支两卡、明细每日合计与每条金额、统计页环形图中心 / 排行 / 洞察 / 热力格 / 预算卡统一显示 ****"
+    "【修复】修复点击「检查更新」报 ReferenceError: checkUpdate is not defined（v89 引入的防重复标记变量未声明）",
+    "【界面】主题色板与旧版逐值对齐：三色/雾蓝的文字色、次文字色、卡片底色、弹层底色等 token 校正到旧版精确色值（#ece7dc / #a6a096 / #7c776f / #201e1c 等）",
+    "【优化】新增功能真机逐项验收：筛选弹层、CSV/XLSX 导入、OCR 照片识账、自动记账、债务/模板/周期等面板验证通过"
   ]
 }
