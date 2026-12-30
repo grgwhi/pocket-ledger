@@ -107,9 +107,9 @@ export function statsView(s) {
   const heatHtml = `<div class="heat-grid">${['日', '一', '二', '三', '四', '五', '六'].map((w) => `<div class="heat-h">${w}</div>`).join('')}${blanks}${cells}</div><div class="guide-bar"><span class="gd">提示</span>点某天跳到当天明细</div>`;
   const trend = st.trend || [];
   const maxT = Math.max(1, ...trend.map((t) => Math.max(t.expCents, t.incCents)));
-  const bars = trend.map((t) => `<div class="tcol" data-trend="${esc(t.key)}" title="${esc(t.key)}"><div class="tb"><i style="height:${Math.max(2, t.expCents / maxT * 100)}%"></i></div><div class="tl">${esc(t.key.slice(-2))}</div></div>`).join('') || '<div class="empty">暂无趋势</div>';
+  const bars = trend.map((t) => `<div class="tcol${t.key === s.month ? ' sel' : ''}" data-trend="${esc(t.key)}" title="${esc(t.key)}"><div class="tb"><i style="height:${t.expCents ? Math.max(2, t.expCents / maxT * 100) : 0}%"></i></div><div class="tl">${esc(t.key.slice(-2))}</div></div>`).join('') || '<div class="empty">暂无趋势</div>';
   const trendHtml = `<div class="trend-scroll" id="trendScroll"><div class="trend">${bars}</div></div>`;
-  const trendHint = '<div class="guide-bar"><span class="gd">提示</span>左右滑动查看 12 个月，点柱子跳到对应月份</div>';
+  const trendHint = '<div class="guide-bar"><span class="gd">提示</span>左右滑动查看近 12 个月，点柱子切到对应月份</div>';
   const ins = (st.insights || []).map((x) => `<div class="ins"><div class="k">${esc(x.title)}</div><div class="v">${esc((hide && (x.key === 'avgDay' || x.key === 'maxRec')) ? '****' : x.value)}</div><div class="s">${esc(x.sub)}</div></div>`).join('');
   const bud = st.budget;
   const budgetHtml = bud ? `<div class="card"><h3>预算与目标</h3>

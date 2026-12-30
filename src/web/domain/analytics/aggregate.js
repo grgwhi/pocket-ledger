@@ -67,6 +67,26 @@ export function trend(list, from, to, granularity) {
   return Object.keys(buckets).sort().map((k) => buckets[k]);
 }
 
+// 逐月枚举 fromYm..toYm（含两端）
+export function monthRange(fromYm, toYm) {
+  const out = [];
+  let y = Number(String(fromYm).slice(0, 4)), m = Number(String(fromYm).slice(5, 7));
+  const ey = Number(String(toYm).slice(0, 4)), em = Number(String(toYm).slice(5, 7));
+  let guard = 0;
+  while ((y < ey || (y === ey && m <= em)) && guard++ < 120) {
+    out.push(y + '-' + String(m).padStart(2, '0'));
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
+// 趋势按月补零：没有记录的月份也占一列，保证图表固定 12 列、可左右滑动
+export function monthSeries(list, fromYm, toYm) {
+  const by = {};
+  trend(list, fromYm + '-01', toYm + '-31', 'month').forEach((b) => { by[b.key] = b; });
+  return monthRange(fromYm, toYm).map((k) => by[k] || { key: k, expCents: 0, incCents: 0 });
+}
+
 export function accountStats(list, month, accounts) {
   const m = {};
   (accounts || []).forEach((a) => { m[a] = { account: a, expCents: 0, incCents: 0, n: 0 }; });

@@ -13,6 +13,7 @@ import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/b
 import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance } from '../web/domain/appearance/appearance.js';
 import { settingsView } from '../web/ui/views/settingsView.js';
 import { updateView } from '../web/ui/views/updateView.js';
+import { statsView } from '../web/ui/views/listView.js';
 import { buildPrompt, localSummary } from '../web/domain/ai/ai.js';
 import { createBus } from '../web/app/bus.js';
 import { createRecordService } from '../web/app/services/RecordService.js';
@@ -481,6 +482,29 @@ t('单笔解析：+99.00 带加号 → 收入', () => {
 t('多笔解析：记账日报卡片被忽略', () => {
   const r = parseBillRecords('12:00\n微信记账本\n昨日支出 ¥30.00\n13:00\n美团\n¥20.00', { now: P_NOW, accounts: P_ACC });
   assert.equal(r.length, 1); assert.equal(r[0].merchant, '美团'); assert.equal(r[0].cents, 2000);
+});
+
+console.log('— trend 窗口补零与选中列 —');
+t('monthRange 跨年枚举 12 个月', () => { const r = agg.monthRange('2025-03', '2026-02'); assert.equal(r.length, 12); assert.equal(r[0], '2025-03'); assert.equal(r[11], '2026-02'); });
+t('monthSeries 逐月补零（无记录月份补 0）', () => {
+  const list = [
+    { date: '2026-12-02', ym: '2026-12', type: 'expense', cents: 500, refunded: false },
+    { date: '2026-10-08', ym: '2026-10', type: 'expense', cents: 900, refunded: false },
+    { date: '2026-10-09', ym: '2026-10', type: 'income', cents: 100, refunded: false },
+  ];
+  const s = agg.monthSeries(list, '2026-01', '2026-12');
+  assert.equal(s.length, 12); assert.equal(s[0].key, '2026-01'); assert.equal(s[11].key, '2026-12');
+  assert.equal(s[11].expCents, 500); assert.equal(s[9].expCents, 900); assert.equal(s[9].incCents, 100);
+  assert.equal(s[5].expCents, 0); assert.equal(s[5].incCents, 0);
+});
+t('statsView 趋势固定 12 列并高亮选中月', () => {
+  const trend = agg.monthRange('2026-01', '2026-12').map((k) => ({ key: k, expCents: k === '2026-08' ? 1000 : 0, incCents: 0 }));
+  const st = { month: '2026-08', hideAmount: false, query: {},
+    stats: { cats: [], heat: { firstWeekday: 0, days: [], activeDays: 0 }, insights: [], trend, budget: null } };
+  const html = statsView(st);
+  assert.equal((html.match(/class="tcol/g) || []).length, 12);
+  assert.ok(/class="tcol sel" data-trend="2026-08"/.test(html));
+  assert.equal((html.match(/class="tcol sel"/g) || []).length, 1);
 });
 
 console.log('— xlsx: 合成工作簿解析 —');

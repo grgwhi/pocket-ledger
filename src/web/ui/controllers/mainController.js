@@ -3,6 +3,7 @@ import { settingsView, entrySheetView } from '../views/settingsView.js';
 import { updateView } from '../views/updateView.js';
 import { toCents, evalKeypad } from '../../domain/money.js';
 import { ymdOf, mk, shiftMonth } from '../../domain/date.js';
+import { monthRange } from '../../domain/analytics/aggregate.js';
 import { EVENTS } from '../../app/bus.js';
 import { APP_ICONS, APP_NAMES, parseAppearance } from '../../domain/appearance/appearance.js';
 import { promptDialog, confirmDialog, closeDialog } from '../components/dialog.js';
@@ -94,11 +95,20 @@ export function createMainController({ services, bus, clock }) {
 
   async function refreshStats() {
     const ym = state.month;
+    // 趋势窗口固定以「最近的一个月」收尾（选看老月份时窗口不跟着跑，右边始终能划到最新月）；
+    // 12 个月逐月补零，没有记录的月份也占一列，保证图表永远 12 列、可滑动
+    const curYm = clock.today().slice(0, 7);
+    const endYm = ym > curYm ? ym : curYm;
+    const startYm = shiftMonth(endYm, -11);
+    const rawTrend = (await S.analytics.trend(startYm + '-01', endYm + '-31', 'month')).data || [];
+    const byKey = {}; rawTrend.forEach((x) => { byKey[x.key] = x; });
+    const trend = monthRange(startYm, endYm).map((k) => byKey[k] || { key: k, expCents: 0, incCents: 0 });
     state.stats = {
       cats: (await S.analytics.byCategory(ym, 'expense', catOf)).data,
       heat: (await S.analytics.heat(ym)).data,
       insights: (await S.analytics.insights(ym, catOf)).data,
-      trend: (await S.analytics.trend(shiftMonth(ym, -11) + '-01', ym + '-31', 'month')).data,
+      trend,
+      trendEnd: endYm,
       budget: state.budget,
     };
   }
@@ -106,7 +116,8 @@ export function createMainController({ services, bus, clock }) {
   function render() {
     const top = $('heroWrap'); if (top) top.innerHTML = heroView(state) + ieRowView(state);
     const listEl = $('listWrap'); if (listEl) listEl.innerHTML = listView(state);
-    const statsEl = $('statsWrap'); if (statsEl) statsEl.innerHTML = statsView(state);
+    const statsEl = $('statsWrap');
+    if (statsEl) statsEl.innerHTML = statsView(state);
     const setEl = $('settingsWrap'); if (setEl) setEl.innerHTML = settingsView(state);
     // 软件更新页：仅在打开且用户没在输入地址时重绘（下载进度 / 检查结果都靠这里刷新）
     const upEl = $('updateBody');
@@ -145,8 +156,15 @@ export function createMainController({ services, bus, clock }) {
     ['list', 'stats', 'tool'].forEach((p) => { const el = $('page-' + p); if (el) el.classList.toggle('hidden', p !== state.page); });
     const nav = document.querySelector('.nav'); if (nav) nav.style.setProperty('--ni', String(Math.max(0, ['list', 'stats', 'tool'].indexOf(state.page))));
     const fab = $('fab'); if (fab) fab.classList.toggle('hidden', state.page !== 'list');
+    // 趋势图每次重绘都会重建 DOM（scrollLeft 归零）→ 这里恢复滚动位置：
+    // 窗口（trendEnd）不变就保持用户当前位置，变了或首次进入就滚到最右（最新月）
     const ts = $('trendScroll');
-    if (ts && state._trendMonth !== state.month) { state._trendMonth = state.month; ts.scrollLeft = ts.scrollWidth; }
+    if (ts) {
+      const end = (state.stats && state.stats.trendEnd) || state.month;
+      if (state._trendEnd !== end) { state._trendEnd = end; state._trendLeft = null; }
+      if (state._trendLeft == null) { ts.scrollLeft = ts.scrollWidth; state._trendLeft = ts.scrollLeft; }
+      else ts.scrollLeft = state._trendLeft;
+    }
     syncBack();
   }
 
@@ -361,6 +379,9 @@ export function createMainController({ services, bus, clock }) {
         const sc = $('updateBody'); if (sc) sc.scrollTop = 0;
       }
     });
+    document.addEventListener('scroll', (ev) => {
+      if (ev.target && ev.target.id === 'trendScroll') state._trendLeft = ev.target.scrollLeft;
+    }, true);
     document.addEventListener('input', async (ev) => {
       if (ev.target.id === 'searchInput') { state.query.q = ev.target.value.trim(); state.pageNo = 1; await refreshList(false); scheduleRender(); }
       if (ev.target.id === 'wallColor') { await S.appearance.setWallpaper('custom:' + ev.target.value); await reload(false); }
