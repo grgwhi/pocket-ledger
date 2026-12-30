@@ -25,6 +25,7 @@ import { createAutoImportService, createAppearanceService, createUpdateService }
 import { xlsxToRows } from '../web/domain/import/xlsx.js';
 import { parsePhotoText, parseBillText, parseBillRecords, billTimeAt } from '../web/domain/photo/bill.js';
 import zlib from 'node:zlib';
+import fs from 'node:fs';
 
 let P = 0, F = 0;
 const t = (name, fn) => { try { fn(); P++; console.log('  ✔ ' + name); } catch (e) { F++; console.log('  ✘ ' + name + ' :: ' + e.message); } };
@@ -122,6 +123,28 @@ t('settingsView 渲染界面风格选择器（10 款 + 选中态）', () => {
   assert.equal((html.match(/data-uistyle=/g) || []).length, 10);
   assert.ok(/class="chip on" data-uistyle="tile"/.test(html));
   assert.ok(html.includes('当前：实底瓷砖卡'));
+});
+t('设置页有「重播开屏动画」按钮', () => {
+  const html = settingsView({ settings: { uiStyle: 'classic' }, themes: [], appIcon: 0, appName: 0 });
+  assert.ok(html.includes('data-act="replaySplash"'));
+  assert.ok(html.includes('重播开屏动画'));
+});
+t('index.html 带开屏容器；splash.css 具备 <1s 时长与减弱动态降级', () => {
+  const html = fs.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="splash"') && html.includes('class="sp-logo"'));
+  const css = fs.readFileSync(new URL('../web/ui/theme/splash.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.splash.is-gone') && css.includes('prefers-reduced-motion'));
+  assert.ok(/560ms/.test(css) && /320ms/.test(css));
+});
+t('全局适配层覆盖 9 个非经典风格', () => {
+  const css = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
+  ['glass','line','tile','soft','brutal','pill','tight','grid','mono'].forEach((id) => {
+    assert.ok(css.includes('body.ui-' + id), '缺少 ' + id);
+  });
+  // 关键二级界面都在覆盖范围里
+  ['about-page','about-hero','sheet-actions','type-toggle','month-switch','guide-bar','kpad .kb.ok','cat.sel','toast'].forEach((sel) => {
+    assert.ok(css.includes(sel), '缺少选择器 ' + sel);
+  });
 });
 t('设置页不再有「透明玻璃效果」开关', () => {
   const html = settingsView({ settings: { uiStyle: 'classic' }, themes: [], appIcon: 0, appName: 0 });

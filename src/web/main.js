@@ -13,6 +13,44 @@ import { createFuncController } from './ui/controllers/funcController.js';
 import { createFilterController } from './ui/controllers/filterController.js';
 import { createMainController } from './ui/controllers/mainController.js';
 
+/* ---------- 开屏（棱镜聚光，< 1 秒） ---------- */
+const SPLASH_HTML = '<div class="sp-beam"></div><div class="sp-glow"></div><div class="sp-logo">¥</div><div class="sp-name">口袋账本</div><div class="sp-sub">POCKET LEDGER</div>';
+const SPLASH_T0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+function splashDisabled() {
+  try {
+    if (document.body && document.body.classList.contains('smooth')) return true;
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  } catch (e) {}
+  return false;
+}
+// 收起开屏：驻留 + 消散总时长控制在 1 秒内
+function hideSplash() {
+  const s = document.getElementById('splash');
+  if (!s) return;
+  if (splashDisabled()) { if (s.parentNode) s.parentNode.removeChild(s); return; }
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const wait = Math.max(0, 560 - (now - SPLASH_T0));
+  setTimeout(() => {
+    s.classList.add('is-gone');
+    setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 320);
+  }, wait);
+}
+function replaySplash() {
+  const old = document.getElementById('splash');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  if (splashDisabled()) return;
+  const el = document.createElement('div');
+  el.id = 'splash'; el.className = 'splash'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = SPLASH_HTML;
+  document.body.appendChild(el);
+  void el.offsetWidth;
+  setTimeout(() => {
+    el.classList.add('is-gone');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }, 560);
+}
+if (typeof window !== 'undefined') window.__replaySplash = replaySplash;
+
 async function boot() {
   const clock = { now: () => Date.now(), today: () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); } };
   const bus = createBus();
@@ -79,6 +117,7 @@ async function boot() {
   // 周期规则到期自动生成（每天首次打开执行一次，幂等）
   plans.runDue().then((r) => { if (r.ok && r.data.generated) { ctrl.toast('周期记账已生成 ' + r.data.generated + ' 笔'); ctrl.reload(false); } }).catch(() => {});
   await ctrl.start();
+  hideSplash();
   autoImport.consumePending().then((r) => { if (r.ok && r.data && r.data.applied) { ctrl.toast('自动记账 ' + r.data.applied + ' 笔'); ctrl.reload(false); } }).catch(() => {});
   try { backup.takeSnapshot(false); } catch (e) {}
   update.version().then((r) => {

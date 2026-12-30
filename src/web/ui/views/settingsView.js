@@ -24,6 +24,7 @@ export function settingsView(s) {
   <div class="card"><h3>界面风格 <span class="hint">不改配色，只换布局与材质</span></h3>
     <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${uiStyles}</div>
     <div class="sub2" style="margin-top:10px">当前：${esc(curUiDesc)}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn mini ghost" data-act="replaySplash">重播开屏动画</button></div>
   </div>
   <div class="card"><h3>主题配色</h3><div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${themes}</div></div>
   <div class="card"><h3>壁纸与效果</h3>

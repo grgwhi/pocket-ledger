@@ -1,0 +1,253 @@
+/* ============================================================
+   v100 · 界面风格全局适配层
+   把每个风格的材质 / 圆角 / 描边 / 影子补到「所有二级界面」，
+   避免切换风格后某些组件还是旧样式（冲突感）。
+   覆盖：关于/更新/捐赠/更新日志页、首启、PIN 锁、
+        输入弹层、筛选弹层、记一笔弹层、功能面板、
+        分段开关、月切换器、品牌标、底栏操作条、提示条、
+        热力图、进度条、开关、键盘、分类格、芯片语义色、Toast
+   ============================================================ */
+
+/* 背景柔光/点阵铺在视口上，全屏页透明后不会跟着滚动错位 */
+body[class*="ui-"]{ background-attachment: fixed; }
+
+/* ---------- A. 全屏页 / 锁页：透明，让底层光场 / 点阵透出来 ---------- */
+body.ui-glass .about-page, body.ui-glass .first-run, body.ui-glass .pin-lock,
+body.ui-soft .about-page, body.ui-soft .first-run, body.ui-soft .pin-lock,
+body.ui-grid .about-page, body.ui-grid .first-run, body.ui-grid .pin-lock{
+  background: transparent;
+}
+body.ui-line .about-page, body.ui-line .first-run, body.ui-line .pin-lock,
+body.ui-tile .about-page, body.ui-tile .first-run, body.ui-tile .pin-lock,
+body.ui-mono .about-page, body.ui-mono .first-run, body.ui-mono .pin-lock{
+  background: var(--t-bg);
+}
+
+/* ---------- B. 关于 / 捐赠头卡（about-hero）与内部文字 ---------- */
+body.ui-line .about-hero{
+  background: var(--t-bg2); background-image: none; color: var(--t-text);
+  border: 1px solid var(--t-line); border-radius: 12px; box-shadow: none;
+}
+body.ui-grid .about-hero{
+  background: var(--t-bg2); background-image: none; color: var(--t-text);
+  border: 1.4px dashed var(--t-line); border-radius: 12px; box-shadow: none;
+}
+body.ui-mono .about-hero{
+  background: var(--t-bg2); background-image: none; color: var(--t-text);
+  border: 1px solid var(--t-line); border-left: 3px solid var(--t-accent2); border-radius: 4px; box-shadow: none;
+}
+body.ui-soft .about-hero{
+  background: var(--t-bg2); background-image: none; color: var(--t-text);
+  border: 1px solid transparent; border-radius: 24px;
+  box-shadow: inset 6px 6px 14px rgba(0,0,0,.42), inset -5px -5px 12px rgba(255,255,255,.05);
+}
+body.ui-brutal .about-hero{
+  background: var(--t-bg2); background-image: none; color: var(--t-text);
+  border: 2px solid var(--t-text); border-radius: 10px; box-shadow: 6px 6px 0 rgba(150,113,48,.65);
+}
+body.ui-soft.theme-paper .about-hero, body.ui-soft.theme-cream .about-hero{
+  box-shadow: inset 6px 6px 14px rgba(160,148,128,.28), inset -5px -5px 12px rgba(255,255,255,.9);
+}
+/* 头卡变浅底后，原本的白色系文字要回到正文色，否则读不清 */
+body.ui-line .ah-name, body.ui-grid .ah-name, body.ui-mono .ah-name, body.ui-soft .ah-name, body.ui-brutal .ah-name{ color: var(--t-text); }
+body.ui-line .ah-ver, body.ui-grid .ah-ver, body.ui-mono .ah-ver, body.ui-soft .ah-ver, body.ui-brutal .ah-ver{
+  background: transparent; border-color: var(--t-line); color: var(--t-sub);
+}
+body.ui-line .ah-tags span, body.ui-grid .ah-tags span, body.ui-mono .ah-tags span, body.ui-soft .ah-tags span, body.ui-brutal .ah-tags span{
+  background: transparent; border-color: var(--t-line); color: var(--t-sub);
+}
+body.ui-line .dn-badges span, body.ui-grid .dn-badges span, body.ui-mono .dn-badges span, body.ui-soft .dn-badges span, body.ui-brutal .dn-badges span{
+  background: transparent; border-color: var(--t-line);
+}
+body.ui-line .dn-badges b, body.ui-grid .dn-badges b, body.ui-mono .dn-badges b, body.ui-soft .dn-badges b, body.ui-brutal .dn-badges b{ color: var(--t-mut); }
+body.ui-line .dn-badges em, body.ui-grid .dn-badges em, body.ui-mono .dn-badges em, body.ui-soft .dn-badges em, body.ui-brutal .dn-badges em{ color: var(--t-text); }
+
+/* 头卡图标方块 */
+body.ui-line .ah-logo{ background: transparent; color: var(--t-text); border: 1px solid var(--t-line); border-radius: 12px; box-shadow: none; }
+body.ui-grid .ah-logo{ background: transparent; color: var(--t-text); border: 1.4px dashed var(--t-line); border-radius: 50%; box-shadow: none; }
+body.ui-mono .ah-logo{ background: transparent; color: var(--t-text); border: 1px solid var(--t-line); border-radius: 4px; box-shadow: none; }
+body.ui-soft .ah-logo{ background: var(--t-bg2); color: var(--t-text); border: 0; border-radius: 20px;
+  box-shadow: 6px 6px 14px rgba(0,0,0,.4), -5px -5px 12px rgba(255,255,255,.05); }
+body.ui-soft.theme-paper .ah-logo, body.ui-soft.theme-cream .ah-logo{
+  box-shadow: 6px 6px 14px rgba(160,148,128,.3), -5px -5px 12px rgba(255,255,255,.95); }
+body.ui-brutal .ah-logo{ background: var(--t-accent2); color: #1a1408; border: 2px solid var(--t-text); border-radius: 10px;
+  box-shadow: 4px 4px 0 rgba(150,113,48,.65); }
+body.ui-tile .about-hero{ border-radius: 14px; }
+body.ui-pill .about-hero{ border-radius: 34px; }
+
+/* 免责条款序号 + 小节竖条 */
+body.ui-line .term .n, body.ui-grid .term .n, body.ui-mono .term .n{
+  background: transparent; background-image: none; color: var(--t-text); border: 1px solid var(--t-line);
+}
+body.ui-mono .term .n{ border-radius: 3px; }
+body.ui-soft .term .n{ background: var(--t-bg2); color: var(--t-text); box-shadow: inset 2px 2px 5px rgba(0,0,0,.35); }
+body.ui-brutal .term .n{ background: var(--t-accent2); color: #1a1408; border: 2px solid var(--t-text); border-radius: 6px; }
+body.ui-line .about-sec-h .bar, body.ui-grid .about-sec-h .bar, body.ui-mono .about-sec-h .bar, body.ui-soft .about-sec-h .bar{
+  background: var(--t-text);
+}
+body.ui-mono .about-sec-h .bar{ width: 3px; border-radius: 0; }
+body.ui-line .about-bar .btn, body.ui-grid .about-bar .btn, body.ui-mono .about-bar .btn,
+body.ui-brutal .about-bar .btn{ background: var(--t-bg2); border: 1px solid var(--t-line); color: var(--t-text); }
+
+/* ---------- C. 底栏操作条（弹层里吸底那一排） ---------- */
+body.ui-glass .sheet-actions{ background: linear-gradient(180deg, rgba(24,26,34,0), rgba(18,20,26,.94) 45%); box-shadow: none; }
+body.ui-glass.theme-paper .sheet-actions, body.ui-glass.theme-cream .sheet-actions{
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(247,250,255,.96) 45%); box-shadow: none;
+}
+body.ui-line .sheet-actions, body.ui-grid .sheet-actions, body.ui-mono .sheet-actions, body.ui-brutal .sheet-actions,
+body.ui-tile .sheet-actions, body.ui-soft .sheet-actions{ box-shadow: none; }
+
+/* ---------- D. 通道：分段开关（收入 / 支出） ---------- */
+body.ui-line .type-toggle button{ background: transparent; border-color: var(--t-line); color: var(--t-sub); border-radius: 8px; }
+body.ui-line .type-toggle button.on.exp{ background: var(--t-exp); border-color: var(--t-exp); color: #fff; }
+body.ui-line .type-toggle button.on.inc{ background: var(--t-inc); border-color: var(--t-inc); color: #0c1a10; }
+body.ui-grid .type-toggle button{ border-style: dashed; border-radius: 8px; background: var(--t-bg2); }
+body.ui-grid .type-toggle button.on{ border-style: solid; }
+body.ui-mono .type-toggle button{ border-radius: 3px; background: var(--t-bg2); }
+body.ui-brutal .type-toggle button{ border: 2px solid var(--t-text); border-radius: 6px; background: var(--t-bg2); color: var(--t-text); }
+body.ui-brutal .type-toggle button.on.exp{ background: var(--t-exp); color: #fff; border-color: var(--t-text); }
+body.ui-brutal .type-toggle button.on.inc{ background: var(--t-inc); color: #0c1a10; border-color: var(--t-text); }
+body.ui-pill .type-toggle button{ border-radius: 999px; }
+body.ui-soft .type-toggle button{ background: var(--t-bg2); border-color: transparent; box-shadow: inset 3px 3px 6px rgba(0,0,0,.35); }
+body.ui-tile .type-toggle button{ border-radius: 10px; }
+
+/* ---------- E. 键盘确认键 / 选中分类（避免被 .kpad .kb / .cat 通配盖掉） ---------- */
+body.ui-tile .kpad .kb.ok{ background: linear-gradient(135deg, var(--t-primary2), var(--t-primary)); color: var(--t-ink-on-primary); border-color: transparent; }
+body.ui-brutal .kpad .kb.ok{ background: var(--t-accent2); color: #1a1408; border: 2px solid var(--t-text); box-shadow: 3px 3px 0 rgba(150,113,48,.65); }
+body.ui-grid .kpad .kb.ok{ background: var(--t-text); color: var(--t-bg); border-style: solid; }
+body.ui-mono .kpad .kb.ok{ background: var(--t-accent2); color: #1a1408; border-color: var(--t-accent2); }
+body.ui-brutal .kpad .kb.ok:active{ transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(150,113,48,.65); }
+
+body.ui-line .cat.sel{ background: transparent; border-color: var(--t-text); color: var(--t-text); }
+body.ui-tile .cat.sel{ background: rgba(150,113,48,.22); border-color: var(--t-accent2); color: var(--t-text); }
+body.ui-brutal .cat.sel{ background: var(--t-text); color: var(--t-bg); border-color: var(--t-text); }
+body.ui-grid .cat.sel{ background: rgba(150,113,48,.16); border-style: solid; border-color: var(--t-accent2); color: var(--t-text); }
+body.ui-mono .cat.sel{ background: rgba(150,113,48,.16); border-color: var(--t-accent2); color: var(--t-text); }
+body.ui-soft .cat{ background: var(--t-bg2); box-shadow: inset 2px 2px 5px rgba(0,0,0,.32); }
+body.ui-soft .cat.sel{ background: var(--t-bg2); border-color: var(--t-accent2); }
+
+/* 芯片语义色：只看支出 / 只看收入，不被风格主色盖掉 */
+body.ui-line .chip.on{ background: var(--t-text); color: var(--t-bg); border-color: transparent; }
+body.ui-line .chip.on.exp{ background: var(--t-exp); color: #fff; }
+body.ui-line .chip.on.inc{ background: var(--t-inc); color: #0c1a10; }
+body.ui-brutal .chip.on.exp{ background: var(--t-exp); color: #fff; }
+body.ui-brutal .chip.on.inc{ background: var(--t-inc); color: #0c1a10; }
+body.ui-grid .chip.on.exp{ border-color: var(--t-exp); }
+body.ui-grid .chip.on.inc{ border-color: var(--t-inc); }
+body.ui-mono .chip.on.exp{ border-color: var(--t-exp); }
+body.ui-mono .chip.on.inc{ border-color: var(--t-inc); }
+body.ui-tile .chip.on.exp{ background: var(--t-exp); color: #fff; border-color: transparent; }
+body.ui-tile .chip.on.inc{ background: var(--t-inc); color: #0c1a10; border-color: transparent; }
+
+/* ---------- F. 顶部：品牌标 + 月份切换器 ---------- */
+body.ui-line .brand .logo{ background: transparent; color: var(--t-text); border: 1px solid var(--t-line); border-radius: 10px; }
+body.ui-grid .brand .logo{ background: transparent; color: var(--t-text); border: 1.4px dashed var(--t-line); border-radius: 50%; }
+body.ui-mono .brand .logo{ background: var(--t-bg2); color: var(--t-accent2); border: 1px solid var(--t-line); border-radius: 4px; }
+body.ui-soft .brand .logo{ background: var(--t-bg2); color: var(--t-text); border: 0; border-radius: 12px;
+  box-shadow: 4px 4px 9px rgba(0,0,0,.4), -3px -3px 8px rgba(255,255,255,.05); }
+body.ui-soft.theme-paper .brand .logo, body.ui-soft.theme-cream .brand .logo{
+  box-shadow: 4px 4px 9px rgba(160,148,128,.3), -3px -3px 8px rgba(255,255,255,.95); }
+body.ui-brutal .brand .logo{ background: var(--t-accent2); color: #1a1408; border: 2px solid var(--t-text); border-radius: 8px;
+  box-shadow: 3px 3px 0 rgba(150,113,48,.65); }
+body.ui-pill .brand .logo{ border-radius: 50%; }
+body.ui-tile .brand .logo{ border-radius: 8px; }
+body.ui-tight .brand .logo{ width: 32px; height: 32px; }
+
+body.ui-line .month-switch{ background: transparent; border-color: var(--t-line); border-radius: 10px; }
+body.ui-grid .month-switch{ background: var(--t-bg2); border-style: dashed; border-radius: 10px; }
+body.ui-mono .month-switch{ background: var(--t-bg2); border-color: var(--t-line); border-radius: 3px; }
+body.ui-brutal .month-switch{ background: var(--t-bg2); border: 2px solid var(--t-text); border-radius: 6px; box-shadow: 3px 3px 0 rgba(150,113,48,.65); }
+body.ui-soft .month-switch{ background: var(--t-bg2); border-color: transparent; box-shadow: inset 2px 2px 6px rgba(0,0,0,.35); }
+body.ui-tile .month-switch{ border-radius: 8px; }
+body.ui-tight .month-switch button{ width: 26px; height: 26px; }
+body.ui-tight .month-switch .cur{ min-width: 80px; font-size: 12px; }
+
+/* ---------- G. 输入框 / 开关 / 搜索框 ---------- */
+body.ui-grid input[type=text], body.ui-grid input[type=number], body.ui-grid input[type=date],
+body.ui-grid input[type=password], body.ui-grid input[type=search], body.ui-grid select, body.ui-grid textarea{
+  border-style: dashed; border-radius: 8px; background: var(--t-bg2);
+}
+body.ui-mono input[type=text], body.ui-mono input[type=number], body.ui-mono input[type=date],
+body.ui-mono input[type=password], body.ui-mono input[type=search], body.ui-mono select, body.ui-mono textarea{
+  border-radius: 3px; background: var(--t-bg2);
+}
+body.ui-line input[type=text], body.ui-line input[type=number], body.ui-line input[type=date],
+body.ui-line input[type=password], body.ui-line input[type=search], body.ui-line select, body.ui-line textarea{
+  background: transparent; border-radius: 8px;
+}
+body.ui-soft input[type=text], body.ui-soft input[type=number], body.ui-soft input[type=date],
+body.ui-soft input[type=password], body.ui-soft input[type=search], body.ui-soft select, body.ui-soft textarea{
+  background: var(--t-bg2); border-color: transparent;
+  box-shadow: inset 2px 2px 6px rgba(0,0,0,.35);
+}
+body.ui-soft.theme-paper input, body.ui-soft.theme-cream input,
+body.ui-soft.theme-paper select, body.ui-soft.theme-cream select,
+body.ui-soft.theme-paper textarea, body.ui-soft.theme-cream textarea{
+  box-shadow: inset 2px 2px 6px rgba(160,148,128,.28);
+}
+body.ui-grid .switch{ background: var(--t-bg2); border: 1px dashed var(--t-line); }
+body.ui-brutal .switch.on{ background: var(--t-accent2); }
+body.ui-brutal .switch.on:after{ background: var(--t-text); }
+
+/* ---------- H. 提示条 / 引导条 / 进度条 / 徽标 ---------- */
+body.ui-line .guide-bar{ background: transparent; border-color: var(--t-line); border-radius: 8px; }
+body.ui-grid .guide-bar{ background: var(--t-bg2); border-style: dashed; border-radius: 8px; }
+body.ui-mono .guide-bar{ background: var(--t-bg2); border-radius: 3px; }
+body.ui-soft .guide-bar{ background: var(--t-bg2); border-color: transparent; border-radius: 14px;
+  box-shadow: inset 2px 2px 6px rgba(0,0,0,.3); }
+body.ui-brutal .guide-bar{ background: var(--t-bg2); border: 1.5px solid var(--t-text); border-radius: 6px; }
+body.ui-line .guide-bar .gd, body.ui-grid .guide-bar .gd, body.ui-mono .guide-bar .gd{ background: transparent; border: 1px solid var(--t-line); color: var(--t-text); }
+body.ui-brutal .guide-bar .gd{ background: var(--t-accent2); color: #1a1408; border-radius: 4px; }
+body.ui-pill .guide-bar{ border-radius: 999px; padding: 8px 14px; }
+
+body.ui-line .hp .bar i, body.ui-mono .hp .bar i, body.ui-grid .hp .bar i{ background: var(--t-text); }
+body.ui-mono .hp .bar i{ border-radius: 0; }
+body.ui-line .rank .rb, body.ui-grid .rank .rb, body.ui-mono .rank .rb{ background: transparent; border: 1px solid var(--t-line); }
+body.ui-mono .rank .rb, body.ui-mono .rank .rb i{ border-radius: 0; }
+body.ui-line .rank .rb i, body.ui-mono .rank .rb i{ background: var(--t-text) !important; }
+body.ui-line .upd-bar, body.ui-grid .upd-bar, body.ui-mono .upd-bar{ background: transparent; border: 1px solid var(--t-line); }
+body.ui-mono .upd-bar, body.ui-mono .upd-bar i{ border-radius: 0; }
+body.ui-line .upd-bar i{ background: var(--t-text); }
+body.ui-grid .heat-cell, body.ui-grid .heat-cell.sel{ border-radius: 6px; }
+body.ui-mono .heat-cell{ border-radius: 2px; }
+body.ui-line .badge, body.ui-grid .badge, body.ui-mono .badge{ background: transparent; border: 1px solid var(--t-line); color: var(--t-text); }
+body.ui-mono .badge{ border-radius: 3px; }
+body.ui-brutal .badge{ background: var(--t-accent2); color: #1a1408; border-radius: 4px; border: 1px solid var(--t-text); }
+body.ui-pill .badge{ border-radius: 999px; }
+
+/* ---------- I. Toast（紧凑 / 手账 / 框线补上各自的形） ---------- */
+body.ui-tight .toast{ border-radius: 10px; font-size: 12px; padding: 7px 13px; }
+body.ui-grid .toast{ border-radius: 8px; border: 1.4px dashed var(--t-line); }
+body.ui-line .toast{ background: var(--t-bg2); color: var(--t-text); border: 1px solid var(--t-line); }
+
+/* ---------- J. 液态玻璃：底部导航 / 悬浮按钮统一成玻璃（含浅色） ---------- */
+body.ui-glass .fab{
+  background: radial-gradient(120% 120% at 32% 22%, var(--t-accent2) 0%, var(--t-accent) 58%, var(--t-primary-d) 100%);
+  border: 1px solid rgba(255,255,255,.28);
+  box-shadow: inset 0 1.4px 0 rgba(255,255,255,.34), 0 18px 36px -12px rgba(3,10,26,.7);
+}
+body.ui-glass .card h3{ letter-spacing: .2px; }
+body.ui-glass .chip:not(.on){ background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); color: var(--t-text); }
+body.ui-glass.theme-paper .chip:not(.on), body.ui-glass.theme-cream .chip:not(.on){ background: rgba(255,255,255,.7); border-color: rgba(22,23,27,.1); }
+body.ui-glass .chip.on{ box-shadow: inset 0 1.2px 0 rgba(255,255,255,.3), 0 8px 18px -10px rgba(0,0,0,.55); }
+
+/* ---------- K. 柔光拟物：全屏页卡片式按钮深色底也要成立 ---------- */
+body.ui-soft .about-bar .btn{ background: var(--t-bg2); border: 0; color: var(--t-text);
+  box-shadow: 5px 5px 10px rgba(0,0,0,.35), -4px -4px 9px rgba(255,255,255,.05); }
+body.ui-soft.theme-paper .about-bar .btn, body.ui-soft.theme-cream .about-bar .btn{
+  box-shadow: 5px 5px 11px rgba(160,148,128,.3), -4px -4px 9px rgba(255,255,255,.95); }
+body.ui-soft .panel-title, body.ui-soft .sheet h2{ letter-spacing: .3px; }
+
+/* ---------- L. 直方条 / 热力图在深色下不被线框吃掉 ---------- */
+body.ui-line .heat-cell.sel{ outline: 2px solid var(--t-text); outline-offset: -2px; }
+body.ui-line .tcol.sel .tb i{ box-shadow: 0 0 0 2px var(--t-line); }
+
+/* 关闭所有非玻璃风格的背景模糊（性能） */
+body.ui-soft .nav, body.ui-soft .sheet, body.ui-pill .nav, body.ui-pill .sheet,
+body.ui-tight .nav, body.ui-tight .sheet{
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce){
+  body[class*="ui-"] *{ transition: none !important; animation: none !important; }
+}

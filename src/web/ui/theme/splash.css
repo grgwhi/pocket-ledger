@@ -1,0 +1,73 @@
+/* ============ 开屏 · 棱镜聚光（App Craft Pro 规则 10：< 1 秒仪式感开屏） ============
+   不转圈、不阻塞：560ms 聚光 + 320ms 消散，总计约 0.88s
+   叠在最上层（含首启与 PIN 锁之上），由 main.js 在启动完成后收起
+   ============================================================================ */
+.splash{
+  position: fixed; inset: 0; z-index: 900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  overflow: hidden; isolation: isolate;
+  background: radial-gradient(125% 100% at 50% 40%, #2b1319 0%, #17110f 56%, #0b0a09 100%);
+  transition: opacity 300ms var(--ease-out), transform 320ms var(--ease-out);
+  will-change: opacity, transform;
+}
+.splash.is-gone{ opacity: 0; transform: scale(1.04); pointer-events: none; }
+
+/* 棱镜扫光：一道斜向光束从左扫到右 */
+.splash .sp-beam{
+  position: absolute; top: -40%; left: -20%; width: 46%; height: 180%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.05) 34%, rgba(199,155,82,.26) 50%, rgba(255,255,255,.06) 66%, transparent 100%);
+  filter: blur(2px);
+  transform: rotate(16deg) translateX(-30vw);
+  animation: spBeam 560ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes spBeam{
+  from{ transform: rotate(16deg) translateX(-30vw); opacity: 0; }
+  35%{ opacity: 1; }
+  to{ transform: rotate(16deg) translateX(150vw); opacity: 0; }
+}
+
+/* 中心聚光光晕 */
+.splash .sp-glow{
+  position: absolute; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(199,155,82,.30) 0%, rgba(199,155,82,.08) 42%, transparent 68%);
+  animation: spGlow 620ms ease-out both;
+}
+@keyframes spGlow{
+  from{ opacity: 0; transform: scale(.5); }
+  40%{ opacity: 1; }
+  to{ opacity: .5; transform: scale(1.12); }
+}
+
+/* 印章 */
+.splash .sp-logo{
+  position: relative; width: 86px; height: 86px; border-radius: 26px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; font-weight: 800; color: #f5e9d2;
+  background: linear-gradient(135deg, #8a3545, #651f2b);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 22px 48px -16px rgba(0,0,0,.8), 0 0 40px -8px rgba(199,155,82,.45), inset 0 1.4px 0 rgba(255,255,255,.30);
+  animation: spPop 520ms cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes spPop{
+  from{ opacity: 0; transform: scale(.6) translateY(10px); }
+  to{ opacity: 1; transform: none; }
+}
+.splash .sp-name{
+  position: relative; font-size: 18px; font-weight: 800; letter-spacing: 3px; color: #ece7dc;
+  animation: spRise 520ms cubic-bezier(.22,1,.36,1) 100ms both;
+}
+.splash .sp-sub{
+  position: relative; font-size: 10.5px; font-weight: 700; letter-spacing: 2.6px; color: #a6a096;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  animation: spRise 520ms cubic-bezier(.22,1,.36,1) 180ms both;
+}
+@keyframes spRise{
+  from{ opacity: 0; transform: translateY(8px); }
+  to{ opacity: 1; transform: none; }
+}
+
+/* 无障碍：减弱动态时直接不显示开屏 */
+@media (prefers-reduced-motion: reduce){
+  .splash{ display: none !important; }
+}

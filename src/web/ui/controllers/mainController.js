@@ -348,6 +348,7 @@ export function createMainController({ services, bus, clock }) {
       if (act === 'openAbout') { openPage('aboutPage', true); return; }
       if (act === 'openChangelog') { openPage('changelogPage', true); return; }
       if (act === 'openDonate') { openPage('donatePage', true); return; }
+      if (act === 'replaySplash') { if (window.__replaySplash) window.__replaySplash(); return; }
       if (act === 'openUpdate') return openUpdate();
       if (act === 'checkUpdate') return openUpdate();
       if (act === 'updCheck') return updCheck();
