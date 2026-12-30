@@ -1,22 +1,18 @@
 {
-  "versionCode": 85,
-  "versionName": "85.0",
+  "versionCode": 86,
+  "versionName": "86.0",
   "date": "2026-12-30",
   "size": 12051465,
-  "sha256": "0d5a1045600803851bef4738c3ba0bf239c06c1790452ddfa382606e745f4e7f",
-  "file": "pocket-ledger-v85.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v85.0/pocket-ledger-v85.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v85.0/pocket-ledger-v85.0.apk",
+  "sha256": "968f5ed269d84c331bc33d5c032be8e0481c3c3db3083a7089d19b0e1d9374de",
+  "file": "pocket-ledger-v86.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v86.0/pocket-ledger-v86.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v86.0/pocket-ledger-v86.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】全新 v2 架构重写：分层 UI / 应用服务 / 领域纯函数 / 基础设施，界面按 token 重建",
-    "【新增】存储改为 IndexedDB（12 张表 + 7 个索引），首次启动自动从旧 localStorage 迁移，迁移前后校验条数与金额，旧数据保留可回滚",
-    "【新增】功能中心补全：账本、分类、预算、快记模板、周期分期、报销、应收应付、标签、照片识账（OCR）、自动记账设置",
-    "【新增】筛选弹层、导入账单（CSV / XLSX 文件与粘贴文本）、备份码合并、快照查看与恢复",
-    "【界面】新增第 7 套主题「奶霜 · 暖白」，主题共 7 套（三色 / 纸本 / 雾蓝 / 星云 / 极光 / 冷银 / 奶霜）",
-    "【界面】导航改为滑动指示胶囊 + 线性 SVG 图标，数字滚轮、弹层原位缩放、按压反馈统一 120–240ms",
-    "【新增】本地 AI 分析（llama-server）接入统计页与设置页，失败自动降级为本地摘要"
+    "【优化】启动时自动执行周期规则到期生成（每天首次打开执行一次，同一规则同一期只生成一笔，幂等）",
+    "【优化】新增 PlanService 集成测试（模板校验、周期幂等、债务还款结清），单元/集成测试 51 项",
+    "【优化】仓库整理：新架构源码打包 pocket-ledger-v2-src.tar.gz 随仓库发布，旧单文件版归档到 legacy/"
   ]
 }
