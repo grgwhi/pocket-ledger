@@ -1,19 +1,17 @@
 {
-  "versionCode": 102,
-  "versionName": "102.0",
+  "versionCode": 103,
+  "versionName": "103.0",
   "date": "2026-12-31",
   "size": 12084233,
-  "sha256": "f2dbc78951a59f3a736b2434e70b6245d91b2efe5ed92b3303e3b0814598ee83",
-  "file": "pocket-ledger-v102.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v102.0/pocket-ledger-v102.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v102.0/pocket-ledger-v102.0.apk",
+  "sha256": "e63c4ee6c9353a4a3c70e51a3fa3736554872fdd6b5d5671cd4d78dd995e8895",
+  "file": "pocket-ledger-v103.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v103.0/pocket-ledger-v103.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v103.0/pocket-ledger-v103.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【优化】切换界面风格不再整页重绘闪一下：直接换 body 类 + 只更新选中芯片与说明文字，滚动位置不跳，并加 180ms 颜色/描边/阴影过渡",
-    "【修复】底部导航栏（引导栏）的选中块动画：从 320ms 弹簧位移（会冲过头、弹出色块）改为 220ms ease-out 平顺滑移；指示块几何改由 --nav-in / --nav-in-radius 变量控制，胶囊/紧凑/硬边投影/手账/等宽终端等风格各按自己的圆角和颜色显示",
-    "【修复】风格里的「当前：…」说明文字不再被单行省略号截断（改为可换行，行高放宽）",
-    "【界面】横屏 / 矮视口（高度 ≤ 560px）收紧顶部、卡片与底栏尺寸，底栏不再压住一多半内容"
+    "【优化】底部导航（引导栏）指示块恢复回弹手感：改用轻弹簧缓动（300ms，回弹幅度收小），滑动时能感觉到轻轻弹一下，比纯 ease-out 更有灵气",
+    "【修复】同时给导航栏加 overflow 裁剪：回弹过冲被限制在导航条内部，不再弹出容器压到旁边内容；流畅模式下不做过渡"
   ]
 }
