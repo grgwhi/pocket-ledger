@@ -1,18 +1,19 @@
 {
-  "versionCode": 92,
-  "versionName": "92.0",
+  "versionCode": 93,
+  "versionName": "93.0",
   "date": "2026-12-30",
-  "size": 12059657,
-  "sha256": "18f2ba8f8273d40c4b4fc91f28e4bdd0f57d50ca3d8743d9ac4e7ed644290509",
-  "file": "pocket-ledger-v92.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v92.0/pocket-ledger-v92.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v92.0/pocket-ledger-v92.0.apk",
+  "size": 12063753,
+  "sha256": "d5b98cb84f0183e2dbf1c130ab632268ef73987056579611ec8b17f4e615592b",
+  "file": "pocket-ledger-v93.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v93.0/pocket-ledger-v93.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v93.0/pocket-ledger-v93.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【新增】恢复「应用图标与名称」设置：我的 → 外观 顶部可切换 6 种图标样式（原图/紫蓝/暖橙/青绿/猫咪记账/猫咪耳机）× 4 个应用名称（口袋账本/记账本/小账本/每日记账）",
-    "【界面】图标选择改为网格缩略图卡片（选中金色描边高亮），名称用芯片按钮；卡片底部实时显示当前「名称 · 图标」",
-    "【修复】第二阶段重构时遗漏的原生切换入口重新接回：读取原生已存图标/名称并回显选中态，点击调用 activity-alias 切换并同步保存"
+    "【新增】恢复「软件更新」独立页面：我的 → 检查更新 点进去可看 当前版本 / 最新版本 / 更新来源，独立「检查更新」「打开发布页」按钮，有新版时列出更新要点并下载安装",
+    "【新增】更新源可在页面内切换 GitHub 主仓库 / Gitee 国内镜像，所选源连不上时自动换另一个源再试；新增「启动时自动检查更新」开关与自定义更新清单地址（高级）",
+    "【修复】修正 Gitee 默认更新清单地址分支（main → master），之前国内镜像源读到的是旧版本清单",
+    "【界面】更新页进度条实时显示下载百分比，下载完成后出现「立即安装」，安装结果与权限提示直接显示在页内"
   ]
 }
