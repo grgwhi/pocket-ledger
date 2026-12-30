@@ -14,8 +14,9 @@ import { createFilterController } from './ui/controllers/filterController.js';
 import { createMainController } from './ui/controllers/mainController.js';
 
 /* ---------- 开屏（棱镜聚光，< 1 秒） ---------- */
-const SPLASH_HTML = '<div class="sp-beam"></div><div class="sp-glow"></div><div class="sp-logo">¥</div><div class="sp-name">口袋账本</div><div class="sp-sub">POCKET LEDGER</div>';
+const SPLASH_HTML = '<div class="sp-ink"></div><div class="sp-wave"></div><div class="sp-ring"></div><div class="sp-beam"></div><div class="sp-glow"></div><div class="sp-logo">¥</div><div class="sp-name">口袋账本</div><div class="sp-sub">POCKET LEDGER</div>';
 const SPLASH_T0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+const SPLASH_MS = { fast: { inMs: 400, holdMs: 400, fadeMs: 220 }, normal: { inMs: 560, holdMs: 560, fadeMs: 320 }, slow: { inMs: 820, holdMs: 820, fadeMs: 420 } };
 function splashDisabled() {
   try {
     if (document.body && document.body.classList.contains('smooth')) return true;
@@ -23,16 +24,23 @@ function splashDisabled() {
   } catch (e) {}
   return false;
 }
-// 收起开屏：驻留 + 消散总时长控制在 1 秒内
+function splashTiming() {
+  let cfg = (typeof window !== 'undefined' && window.__splashCfg) || null;
+  if (!cfg && typeof localStorage !== 'undefined') { try { cfg = JSON.parse(localStorage.getItem('pl_splash') || 'null'); } catch (e) { cfg = null; } }
+  const sp = SPLASH_MS[(cfg && cfg.speed) || 'normal'] || SPLASH_MS.normal;
+  return sp;
+}
+// 收起开屏：驻留 = 入场动画时长，随后按档位淡出（快 0.62s / 标准 0.88s / 舒缓 1.24s）
 function hideSplash() {
   const s = document.getElementById('splash');
   if (!s) return;
   if (splashDisabled()) { if (s.parentNode) s.parentNode.removeChild(s); return; }
+  const t = splashTiming();
   const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  const wait = Math.max(0, 560 - (now - SPLASH_T0));
+  const wait = Math.max(0, t.holdMs - (now - SPLASH_T0));
   setTimeout(() => {
     s.classList.add('is-gone');
-    setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 320);
+    setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, t.fadeMs);
   }, wait);
 }
 function replaySplash() {
@@ -44,10 +52,11 @@ function replaySplash() {
   el.innerHTML = SPLASH_HTML;
   document.body.appendChild(el);
   void el.offsetWidth;
+  const t = splashTiming();
   setTimeout(() => {
     el.classList.add('is-gone');
-    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
-  }, 560);
+    setTimeout(() => { if (el.parentNode && el.parentNode) el.parentNode.removeChild(el); }, t.fadeMs);
+  }, t.holdMs);
 }
 if (typeof window !== 'undefined') window.__replaySplash = replaySplash;
 

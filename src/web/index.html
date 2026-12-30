@@ -8,11 +8,13 @@
 <script>
 window.onerror=function(m,src,l,c,e){try{var d=document.getElementById('errBox')||document.createElement('pre');d.id='errBox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#700;color:#fff;font-size:11px;padding:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.textContent='ERR: '+m+' @'+(src||'').split('/').pop()+':'+l+':'+c+'\n'+((e&&e.stack)||'');document.body.appendChild(d);}catch(x){}};
 window.addEventListener('unhandledrejection',function(ev){window.onerror('unhandledrejection: '+(ev.reason&&(ev.reason.stack||ev.reason.message||ev.reason)),'promise',0,0);});
+/* 开屏动画配置：首帧就按用户所选风格/时长显示 */
+(function(){try{var c=JSON.parse(localStorage.getItem('pl_splash')||'{}');var st=c.style||'prism',spd=c.speed||'normal';var h=document.documentElement;h.classList.add('sp-'+st);h.classList.add('spd-'+spd);}catch(e){document.documentElement.classList.add('sp-prism');document.documentElement.classList.add('spd-normal');}})();
 </script>
 <style>/*__CSS__*/</style>
 </head>
 <body>
-<div class="splash" id="splash" aria-hidden="true"><div class="sp-beam"></div><div class="sp-glow"></div><div class="sp-logo">¥</div><div class="sp-name">口袋账本</div><div class="sp-sub">POCKET LEDGER</div></div>
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-ink"></div><div class="sp-wave"></div><div class="sp-ring"></div><div class="sp-beam"></div><div class="sp-glow"></div><div class="sp-logo">¥</div><div class="sp-name">口袋账本</div><div class="sp-sub">POCKET LEDGER</div></div>
 <div class="topbar">
   <div class="brand"><div class="logo">¥</div><div><h1>口袋账本</h1><small id="verLine">v2</small></div></div>
   <div class="month-switch"><button id="prevM" aria-label="上个月">‹</button><span class="cur" id="curMonth">本月</span><button id="nextM" aria-label="下个月">›</button></div>

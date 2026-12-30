@@ -3,7 +3,7 @@ import { EVENTS } from '../bus.js';
 import { encodeBackup, decodeBackup, mergeRecords } from '../../domain/backup/backup.js';
 import { dedupeKey, normalize } from '../../domain/records/records.js';
 import { recordsToCsv, draftFromText } from '../../domain/import/import.js';
-import { bodyClasses, wallpaperCss, THEMES, THEME_IDS, UI_STYLES, UI_STYLE_IDS } from '../../domain/appearance/appearance.js';
+import { bodyClasses, wallpaperCss, THEMES, THEME_IDS, UI_STYLES, UI_STYLE_IDS, SPLASH_STYLES, SPLASH_STYLE_IDS, SPLASH_SPEEDS, SPLASH_SPEED_IDS, splashLocalConfig, SPLASH_LS_KEY } from '../../domain/appearance/appearance.js';
 import { buildPrompt, localSummary, cleanAnswer } from '../../domain/ai/ai.js';
 
 /* ---------------- 备份 / 快照 ---------------- */
@@ -64,6 +64,22 @@ export function createBackupService({ records, backupRepo, settings, clock, bus,
 }
 
 /* ---------------- 外观 / 隐私 ---------------- */
+// 开屏风格/时长落到 html 类，并写一份 localStorage 给启动首帧用
+function applySplash(style, speed) {
+  try {
+    const cfg = splashLocalConfig({ splashStyle: style, splashSpeed: speed });
+    const h = document.documentElement;
+    if (h) {
+      SPLASH_STYLE_IDS.forEach((id) => h.classList.remove('sp-' + id));
+      SPLASH_SPEED_IDS.forEach((id) => h.classList.remove('spd-' + id));
+      h.classList.add('sp-' + cfg.style);
+      h.classList.add('spd-' + cfg.speed);
+    }
+    if (typeof localStorage !== 'undefined') localStorage.setItem(SPLASH_LS_KEY, JSON.stringify(cfg));
+    if (typeof window !== 'undefined') window.__splashCfg = cfg;
+  } catch (e) {}
+}
+
 export function createAppearanceService({ settings, bus, clock }) {
   return {
     themes: () => ok(THEMES),
@@ -80,7 +96,17 @@ export function createAppearanceService({ settings, bus, clock }) {
       if (r.ok) bus.emit(EVENTS.THEME, { uiStyle: id });
       return r;
     },
+    splashStyles: () => ok(SPLASH_STYLES),
+    splashSpeeds: () => ok(SPLASH_SPEEDS),
+    async setSplash(style, speed) {
+      if (SPLASH_STYLE_IDS.indexOf(style) < 0) return err('INVALID_ARG', '未知的开屏风格');
+      if (SPLASH_SPEED_IDS.indexOf(speed) < 0) return err('INVALID_ARG', '未知的开屏时长');
+      const r = await settings.patch({ splashStyle: style, splashSpeed: speed });
+      if (r.ok) { applySplash(style, speed); bus.emit(EVENTS.THEME, { splashStyle: style, splashSpeed: speed }); }
+      return r;
+    },
     applyToBody(st, doc) {
+      applySplash(st && st.splashStyle, st && st.splashSpeed);
       const body = (doc || (typeof document !== 'undefined' ? document.body : null));
       if (!body) return;
       THEME_IDS.forEach((id) => body.classList.remove('theme-' + id));

@@ -283,7 +283,7 @@ export function createMainController({ services, bus, clock }) {
   /* 事件委托 */
   function bind() {
     document.addEventListener('click', async (ev) => {
-      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname],[data-clr],[data-uistyle]');
+      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname],[data-clr],[data-uistyle],[data-splash],[data-splashspeed]');
       if (!t) return;
       const act = t.dataset.act;
       if (t.dataset.close) { const ce = $(t.dataset.close); if (ce) ce.classList.remove('on'); syncBack(); return; }
@@ -314,6 +314,8 @@ export function createMainController({ services, bus, clock }) {
       if (t.dataset.flag) { state.entry[t.dataset.flag] = !state.entry[t.dataset.flag]; $('entryBody').innerHTML = entrySheetView(state); return; }
       if (t.dataset.theme) { await svcToast(await S.appearance.setTheme(t.dataset.theme)); await reload(false); return; }
       if (t.dataset.uistyle) { await svcToast(await S.appearance.setUiStyle(t.dataset.uistyle)); await reload(false); return; }
+      if (t.dataset.splash) { await svcToast(await S.appearance.setSplash(t.dataset.splash, state.settings.splashSpeed || 'normal')); await reload(false); return; }
+      if (t.dataset.splashspeed) { await svcToast(await S.appearance.setSplash(state.settings.splashStyle || 'prism', t.dataset.splashspeed)); await reload(false); return; }
       if (t.dataset.appicon !== undefined) return applyAppearance(Number(t.dataset.appicon) || 0, state.appName);
       if (t.dataset.appname !== undefined) return applyAppearance(state.appIcon, Number(t.dataset.appname) || 0);
       if (t.dataset.toggle) { await toggleSetting(t.dataset.toggle, !t.classList.contains('on')); return; }

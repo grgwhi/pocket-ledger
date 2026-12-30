@@ -1,6 +1,6 @@
 import { esc } from './listView.js';
 import { fmtC } from '../../domain/money.js';
-import { APP_ICONS, APP_NAMES, UI_STYLES } from '../../domain/appearance/appearance.js';
+import { APP_ICONS, APP_NAMES, UI_STYLES, SPLASH_STYLES, SPLASH_SPEEDS, splashMeta } from '../../domain/appearance/appearance.js';
 
 export function settingsView(s) {
   const st = s.settings;
@@ -8,6 +8,8 @@ export function settingsView(s) {
   const curUi = st.uiStyle || 'classic';
   const uiStyles = UI_STYLES.map((u) => `<button class="chip${curUi === u.id ? ' on' : ''}" data-uistyle="${u.id}">${esc(u.name)}</button>`).join('');
   const curUiDesc = (UI_STYLES.find((u) => u.id === curUi) || UI_STYLES[0]).desc;
+  const sm = splashMeta(st.splashStyle, st.splashSpeed);
+  const smDesc = (SPLASH_STYLES.find((x) => x.id === sm.style) || SPLASH_STYLES[0]).desc;
   const appIcon = Number(s.appIcon) || 0;
   const appName = Number(s.appName) || 0;
   const iconOpts = APP_ICONS.map((o) => `<button class="icon-opt${o.id === appIcon ? ' on' : ''}" data-appicon="${o.id}"><img src="${o.src}" alt=""><span>${esc(o.name)}</span></button>`).join('');
@@ -24,6 +26,13 @@ export function settingsView(s) {
   <div class="card"><h3>界面风格 <span class="hint">不改配色，只换布局与材质</span></h3>
     <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${uiStyles}</div>
     <div class="sub2" style="margin-top:10px">当前：${esc(curUiDesc)}</div>
+  </div>
+  <div class="card"><h3>开屏动画 <span class="hint">启动时播放，约 1 秒内自动消散</span></h3>
+    <div class="fld" style="margin-top:0">动画风格</div>
+    <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${SPLASH_STYLES.map((x) => `<button class="chip${(st.splashStyle || 'prism') === x.id ? ' on' : ''}" data-splash="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="fld">动画时长</div>
+    <div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${SPLASH_SPEEDS.map((x) => `<button class="chip${(st.splashSpeed || 'normal') === x.id ? ' on' : ''}" data-splashspeed="${x.id}">${esc(x.name)} · ${(x.inMs + x.fadeMs) / 1000}s</button>`).join('')}</div>
+    <div class="sub2" style="margin-top:10px">当前：${esc(sm.styleName)} · ${esc(sm.speedName)}（约 ${((sm.inMs + sm.fadeMs) / 1000).toFixed(2)} 秒）— ${esc(smDesc)}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn mini ghost" data-act="replaySplash">重播开屏动画</button></div>
   </div>
   <div class="card"><h3>主题配色</h3><div class="chips" style="margin:0;flex-wrap:wrap;overflow:visible">${themes}</div></div>

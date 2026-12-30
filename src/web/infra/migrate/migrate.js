@@ -8,7 +8,8 @@ function lsGet(k) { try { return typeof localStorage !== 'undefined' ? localStor
 function lsSet(k, v) { try { if (typeof localStorage !== 'undefined') localStorage.setItem(k, v); } catch (e) {} }
 
 const DEFAULT_SETTINGS = {
-  theme: 'rock', wallpaper: 'w0', glass: true, clearglass: false, smooth: false, edgeblur: true,
+  theme: 'rock', wallpaper: 'w0', glass: true, smooth: false, edgeblur: true,
+  uiStyle: 'classic', splashStyle: 'prism', splashSpeed: 'normal',
   eb: { blur: 18, alpha: 0, size: 170 }, hide: false, member: true, defType: 'expense', member2: 'TA', pin: '',
   updSrc: 'gh', updAuto: false, updGh: '', updGitee: '',
   apps: { wechat: true, alipay: true, qq: false, unionpay: false, sms: false, other: true },

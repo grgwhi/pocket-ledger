@@ -10,7 +10,7 @@ import { matchRecord, emptyAdv, activeChips } from '../web/domain/query/query.js
 import { guessCat, parseNotice } from '../web/domain/autoimport/autoimport.js';
 import { recordsToCsv, parseCsvLine, rowsToRecords } from '../web/domain/import/import.js';
 import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/backup.js';
-import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, UI_STYLE_IDS } from '../web/domain/appearance/appearance.js';
+import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, UI_STYLE_IDS, SPLASH_STYLES, SPLASH_SPEED_IDS, splashMeta, splashLocalConfig } from '../web/domain/appearance/appearance.js';
 import { settingsView } from '../web/ui/views/settingsView.js';
 import { updateView } from '../web/ui/views/updateView.js';
 import { statsView } from '../web/ui/views/listView.js';
@@ -135,6 +135,41 @@ t('index.html 带开屏容器；splash.css 具备 <1s 时长与减弱动态降�
   const css = fs.readFileSync(new URL('../web/ui/theme/splash.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.splash.is-gone') && css.includes('prefers-reduced-motion'));
   assert.ok(/560ms/.test(css) && /320ms/.test(css));
+});
+t('开屏 4 款风格 × 3 档时长', () => {
+  assert.deepEqual(SPLASH_STYLES.map((x) => x.id), ['prism', 'ink', 'seal', 'wave']);
+  assert.deepEqual(SPLASH_SPEED_IDS, ['fast', 'normal', 'slow']);
+  const m = splashMeta('seal', 'slow');
+  assert.equal(m.styleName, '印章落款'); assert.equal(m.speedName, '舒缓');
+  assert.ok(m.inMs + m.fadeMs > 1000 && m.inMs + m.fadeMs < 1400);
+  assert.equal(splashMeta('bogus', '').style, 'prism');
+  assert.equal(splashMeta('ink', '').speed, 'normal');
+  assert.deepEqual(splashLocalConfig({ splashStyle: 'wave', splashSpeed: 'fast' }), { style: 'wave', speed: 'fast' });
+  assert.deepEqual(splashLocalConfig({}), { style: 'prism', speed: 'normal' });
+});
+t('设置页渲染开屏风格与时长选择（4 + 3）', () => {
+  const html = settingsView({ settings: { uiStyle: 'classic', splashStyle: 'seal', splashSpeed: 'fast' }, themes: [], appIcon: 0, appName: 0 });
+  assert.ok(html.includes('开屏动画'));
+  assert.equal((html.match(/data-splash=/g) || []).length, 4);
+  assert.equal((html.match(/data-splashspeed=/g) || []).length, 3);
+  assert.ok(/class="chip on" data-splash="seal"/.test(html));
+  assert.ok(/class="chip on" data-splashspeed="fast"/.test(html));
+  assert.ok(html.includes('印章落款') && html.includes('较快'));
+  assert.ok(html.includes('data-act="replaySplash"'));
+});
+t('splash.css 含 4 款风格与 3 档时长变量', () => {
+  const css = fs.readFileSync(new URL('../web/ui/theme/splash.css', import.meta.url), 'utf8');
+  ['sp-prism', 'sp-ink', 'sp-seal', 'sp-wave', 'spd-fast', 'spd-normal', 'spd-slow'].forEach((k) => assert.ok(css.includes(k), k));
+  const html = fs.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('pl_splash') && html.includes("classList.add('sp-'"));
+  assert.ok(html.includes('class="sp-ink"') && html.includes('class="sp-wave"') && html.includes('class="sp-ring"'));
+});
+t('全屏页（关于/捐赠/更新日志）不再透明（修复穿帮）', () => {
+  const css = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
+  assert.ok(!/body\.ui-(glass|soft|grid) \.about-page[^{]*\{\s*background:\s*transparent/.test(css));
+  const i = css.indexOf('body.ui-glass .about-page, body.ui-glass .first-run, body.ui-glass .pin-lock{');
+  assert.ok(i >= 0 && css.slice(i, i + 160).includes('background-color: var(--t-bg)'));
+  assert.ok(css.includes('body.ui-grid .about-page') && css.includes('background-size: 16px 16px'));
 });
 t('全局适配层覆盖 9 个非经典风格', () => {
   const css = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');

@@ -11,16 +11,49 @@
 /* 背景柔光/点阵铺在视口上，全屏页透明后不会跟着滚动错位 */
 body[class*="ui-"]{ background-attachment: fixed; }
 
-/* ---------- A. 全屏页 / 锁页：透明，让底层光场 / 点阵透出来 ---------- */
-body.ui-glass .about-page, body.ui-glass .first-run, body.ui-glass .pin-lock,
-body.ui-soft .about-page, body.ui-soft .first-run, body.ui-soft .pin-lock,
+/* ---------- A. 全屏页 / 锁页：必须不透明（否则会透出底下的首页内容） ----------
+   v101 修正：以前写 transparent，结果捐赠 / 更新日志 / 软件更新页把首页盖不住，
+   图层叠在一起糊成一片。现在改成「实色底 + 自己的柔光/点阵」，既保留风格又不穿帮 */
+body.ui-glass .about-page, body.ui-glass .first-run, body.ui-glass .pin-lock{
+  background-color: var(--t-bg);
+  background-image:
+    radial-gradient(58% 60% at 16% 18%, rgba(56,152,255,.20), transparent 62%),
+    radial-gradient(54% 56% at 86% 20%, rgba(255,166,108,.16), transparent 62%),
+    radial-gradient(60% 58% at 50% 88%, rgba(36,200,150,.18), transparent 64%),
+    radial-gradient(46% 50% at 90% 84%, rgba(138,122,248,.12), transparent 60%);
+  background-attachment: fixed;
+}
+body.ui-glass.theme-paper .about-page, body.ui-glass.theme-paper .first-run, body.ui-glass.theme-paper .pin-lock,
+body.ui-glass.theme-cream .about-page, body.ui-glass.theme-cream .first-run, body.ui-glass.theme-cream .pin-lock{
+  background-image:
+    radial-gradient(58% 60% at 16% 18%, rgba(56,152,255,.28), transparent 62%),
+    radial-gradient(54% 56% at 86% 20%, rgba(255,166,108,.24), transparent 62%),
+    radial-gradient(60% 58% at 50% 88%, rgba(36,200,150,.26), transparent 64%),
+    radial-gradient(46% 50% at 90% 84%, rgba(138,122,248,.14), transparent 60%);
+}
+body.ui-soft .about-page, body.ui-soft .first-run, body.ui-soft .pin-lock{
+  background-color: var(--t-bg);
+  background-image: radial-gradient(80% 46% at 50% -10%, rgba(105,102,96,.30), transparent 64%);
+  background-attachment: fixed;
+}
+body.ui-soft.theme-paper .about-page, body.ui-soft.theme-paper .first-run, body.ui-soft.theme-paper .pin-lock,
+body.ui-soft.theme-cream .about-page, body.ui-soft.theme-cream .first-run, body.ui-soft.theme-cream .pin-lock{
+  background-image: radial-gradient(80% 46% at 50% -10%, rgba(160,148,128,.20), transparent 64%);
+}
 body.ui-grid .about-page, body.ui-grid .first-run, body.ui-grid .pin-lock{
-  background: transparent;
+  background-color: var(--t-bg);
+  background-image: radial-gradient(var(--t-line) 1.1px, transparent 1.1px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
 }
 body.ui-line .about-page, body.ui-line .first-run, body.ui-line .pin-lock,
 body.ui-tile .about-page, body.ui-tile .first-run, body.ui-tile .pin-lock,
-body.ui-mono .about-page, body.ui-mono .first-run, body.ui-mono .pin-lock{
+body.ui-mono .about-page, body.ui-mono .first-run, body.ui-mono .pin-lock,
+body.ui-brutal .about-page, body.ui-brutal .first-run, body.ui-brutal .pin-lock,
+body.ui-pill .about-page, body.ui-pill .first-run, body.ui-pill .pin-lock,
+body.ui-tight .about-page, body.ui-tight .first-run, body.ui-tight .pin-lock{
   background: var(--t-bg);
+  background-image: none;
 }
 
 /* ---------- B. 关于 / 捐赠头卡（about-hero）与内部文字 ---------- */

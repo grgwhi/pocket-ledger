@@ -27,6 +27,31 @@ export const UI_STYLES = [
 export const UI_STYLE_IDS = UI_STYLES.map((u) => u.id);
 export function uiStyleMeta(id) { return UI_STYLES.find((u) => u.id === id) || UI_STYLES[0]; }
 
+// 开屏动画风格 / 时长（html 上的 sp-* / spd-* 类，启动瞬间由 localStorage 同步读取）
+export const SPLASH_STYLES = [
+  { id: 'prism', name: '棱镜聚光', desc: '斜向扫光掠过，印章弹入，名称上浮' },
+  { id: 'ink', name: '墨染晕开', desc: '墨色从中心晕开，印章由虚变实' },
+  { id: 'seal', name: '印章落款', desc: '印章盖下回弹，印纹扩散，字距展开' },
+  { id: 'wave', name: '液面升起', desc: '一层波浪自下而上托起印章' },
+];
+export const SPLASH_STYLE_IDS = SPLASH_STYLES.map((x) => x.id);
+export const SPLASH_SPEEDS = [
+  { id: 'fast', name: '较快', inMs: 400, holdMs: 400, fadeMs: 220 },
+  { id: 'normal', name: '标准', inMs: 560, holdMs: 560, fadeMs: 320 },
+  { id: 'slow', name: '舒缓', inMs: 820, holdMs: 820, fadeMs: 420 },
+];
+export const SPLASH_SPEED_IDS = SPLASH_SPEEDS.map((x) => x.id);
+export function splashMeta(style, speed) {
+  const st = SPLASH_STYLES.find((x) => x.id === style) || SPLASH_STYLES[0];
+  const sp = SPLASH_SPEEDS.find((x) => x.id === speed) || SPLASH_SPEEDS[1];
+  return { style: st.id, styleName: st.name, speed: sp.id, speedName: sp.name, inMs: sp.inMs, holdMs: sp.holdMs, fadeMs: sp.fadeMs };
+}
+// 开屏配置的本地同步副本（启动首帧 & hideSplash 都用它，不等 IndexedDB）
+export const SPLASH_LS_KEY = 'pl_splash';
+export function splashLocalConfig(st) {
+  return { style: SPLASH_STYLE_IDS.indexOf(st && st.splashStyle) >= 0 ? st.splashStyle : 'prism', speed: SPLASH_SPEED_IDS.indexOf(st && st.splashSpeed) >= 0 ? st.splashSpeed : 'normal' };
+}
+
 // 外观状态 → body class 列表
 export function bodyClasses(st) {
   const out = [];

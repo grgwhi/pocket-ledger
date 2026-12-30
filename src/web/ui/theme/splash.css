@@ -1,45 +1,27 @@
-/* ============ 开屏 · 棱镜聚光（App Craft Pro 规则 10：< 1 秒仪式感开屏） ============
-   不转圈、不阻塞：560ms 聚光 + 320ms 消散，总计约 0.88s
-   叠在最上层（含首启与 PIN 锁之上），由 main.js 在启动完成后收起
+/* ============ 开屏动画 · 4 款风格 × 3 档时长 ============
+   风格（html 上的类，启动瞬间由 head 内联脚本读 localStorage 设置，首帧即正确）：
+     sp-prism 棱镜聚光（默认） / sp-ink 墨染晕开 / sp-seal 印章落款 / sp-wave 液面升起
+   时长（同样在 html 上）：spd-fast / spd-normal（默认）/ spd-slow
+   JS 收起时机由 main.js hideSplash() 读同一份配置，保证「驻留 + 消散」与所选档位一致
    ============================================================================ */
+:root{ --sp-in:560ms; --sp-hold:560ms; --sp-fade:320ms; }
+html.spd-fast{ --sp-in:400ms; --sp-hold:400ms; --sp-fade:220ms; }
+html.spd-normal{ --sp-in:560ms; --sp-hold:560ms; --sp-fade:320ms; }
+html.spd-slow{ --sp-in:820ms; --sp-hold:820ms; --sp-fade:420ms; }
+
 .splash{
   position: fixed; inset: 0; z-index: 900;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   overflow: hidden; isolation: isolate;
   background: radial-gradient(125% 100% at 50% 40%, #2b1319 0%, #17110f 56%, #0b0a09 100%);
-  transition: opacity 300ms var(--ease-out), transform 320ms var(--ease-out);
+  transition: opacity var(--sp-fade) var(--ease-out), transform var(--sp-fade) var(--ease-out);
   will-change: opacity, transform;
 }
 .splash.is-gone{ opacity: 0; transform: scale(1.04); pointer-events: none; }
 
-/* 棱镜扫光：一道斜向光束从左扫到右 */
-.splash .sp-beam{
-  position: absolute; top: -40%; left: -20%; width: 46%; height: 180%;
-  pointer-events: none;
-  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.05) 34%, rgba(199,155,82,.26) 50%, rgba(255,255,255,.06) 66%, transparent 100%);
-  filter: blur(2px);
-  transform: rotate(16deg) translateX(-30vw);
-  animation: spBeam 560ms cubic-bezier(.22,1,.36,1) both;
-}
-@keyframes spBeam{
-  from{ transform: rotate(16deg) translateX(-30vw); opacity: 0; }
-  35%{ opacity: 1; }
-  to{ transform: rotate(16deg) translateX(150vw); opacity: 0; }
-}
+.splash .sp-beam, .splash .sp-glow, .splash .sp-ink, .splash .sp-ring, .splash .sp-wave{ pointer-events: none; }
 
-/* 中心聚光光晕 */
-.splash .sp-glow{
-  position: absolute; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(199,155,82,.30) 0%, rgba(199,155,82,.08) 42%, transparent 68%);
-  animation: spGlow 620ms ease-out both;
-}
-@keyframes spGlow{
-  from{ opacity: 0; transform: scale(.5); }
-  40%{ opacity: 1; }
-  to{ opacity: .5; transform: scale(1.12); }
-}
-
-/* 印章 */
+/* 印章 + 名称 + 副标（四款风格共用结构，差异在各风格的入场动画里） */
 .splash .sp-logo{
   position: relative; width: 86px; height: 86px; border-radius: 26px;
   display: flex; align-items: center; justify-content: center;
@@ -47,27 +29,139 @@
   background: linear-gradient(135deg, #8a3545, #651f2b);
   border: 1px solid rgba(255,255,255,.16);
   box-shadow: 0 22px 48px -16px rgba(0,0,0,.8), 0 0 40px -8px rgba(199,155,82,.45), inset 0 1.4px 0 rgba(255,255,255,.30);
-  animation: spPop 520ms cubic-bezier(.34,1.56,.64,1) both;
-}
-@keyframes spPop{
-  from{ opacity: 0; transform: scale(.6) translateY(10px); }
-  to{ opacity: 1; transform: none; }
 }
 .splash .sp-name{
   position: relative; font-size: 18px; font-weight: 800; letter-spacing: 3px; color: #ece7dc;
-  animation: spRise 520ms cubic-bezier(.22,1,.36,1) 100ms both;
 }
 .splash .sp-sub{
   position: relative; font-size: 10.5px; font-weight: 700; letter-spacing: 2.6px; color: #a6a096;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  animation: spRise 520ms cubic-bezier(.22,1,.36,1) 180ms both;
 }
+
+/* ============ 1. 棱镜聚光 sp-prism（默认） ============ */
+.splash .sp-beam{
+  position: absolute; top: -40%; left: -20%; width: 46%; height: 180%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.05) 34%, rgba(199,155,82,.26) 50%, rgba(255,255,255,.06) 66%, transparent 100%);
+  filter: blur(2px);
+  transform: rotate(16deg) translateX(-30vw);
+}
+html.sp-prism .splash .sp-beam{ animation: spBeam var(--sp-in) cubic-bezier(.22,1,.36,1) both; }
+@keyframes spBeam{
+  from{ transform: rotate(16deg) translateX(-30vw); opacity: 0; }
+  35%{ opacity: 1; }
+  to{ transform: rotate(16deg) translateX(150vw); opacity: 0; }
+}
+.splash .sp-glow{
+  position: absolute; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(199,155,82,.30) 0%, rgba(199,155,82,.08) 42%, transparent 68%);
+}
+html.sp-prism .splash .sp-glow{ animation: spGlow var(--sp-in) ease-out both; }
+@keyframes spGlow{
+  from{ opacity: 0; transform: scale(.5); }
+  40%{ opacity: 1; }
+  to{ opacity: .5; transform: scale(1.12); }
+}
+html.sp-prism .splash .sp-logo{ animation: spPop var(--sp-in) cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes spPop{
+  from{ opacity: 0; transform: scale(.6) translateY(10px); }
+  to{ opacity: 1; transform: none; }
+}
+html.sp-prism .splash .sp-name{ animation: spRise var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .18) both; }
+html.sp-prism .splash .sp-sub{ animation: spRise var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .32) both; }
 @keyframes spRise{
   from{ opacity: 0; transform: translateY(8px); }
   to{ opacity: 1; transform: none; }
 }
 
-/* 无障碍：减弱动态时直接不显示开屏 */
+/* ============ 2. 墨染晕开 sp-ink ============ */
+html.sp-ink .splash{ background: radial-gradient(120% 100% at 50% 46%, #241014 0%, #120d0c 60%, #0a0908 100%); }
+.splash .sp-ink{
+  position: absolute; width: 620px; height: 620px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(138,53,69,.55) 0%, rgba(101,31,43,.34) 34%, rgba(101,31,43,0) 68%);
+  filter: blur(18px); opacity: 0;
+}
+html.sp-ink .splash .sp-ink{ animation: spInk var(--sp-in) cubic-bezier(.22,1,.36,1) both; }
+@keyframes spInk{
+  from{ opacity: 0; transform: scale(.18); filter: blur(26px); }
+  60%{ opacity: 1; }
+  to{ opacity: .9; transform: scale(1.06); filter: blur(18px); }
+}
+html.sp-ink .splash .sp-logo{
+  animation: spInkLogo var(--sp-in) cubic-bezier(.22,1,.36,1) both;
+  box-shadow: 0 18px 40px -16px rgba(0,0,0,.8), inset 0 1.4px 0 rgba(255,255,255,.28);
+}
+@keyframes spInkLogo{
+  0%{ opacity: 0; transform: scale(1.22); filter: blur(14px); }
+  55%{ opacity: 1; filter: blur(3px); }
+  100%{ opacity: 1; transform: scale(1); filter: blur(0); }
+}
+html.sp-ink .splash .sp-name{ animation: spInkText var(--sp-in) ease-out calc(var(--sp-in) * .28) both; }
+html.sp-ink .splash .sp-sub{ animation: spInkText var(--sp-in) ease-out calc(var(--sp-in) * .44) both; }
+@keyframes spInkText{
+  from{ opacity: 0; letter-spacing: .22em; filter: blur(6px); }
+  to{ opacity: 1; letter-spacing: 3px; filter: blur(0); }
+}
+
+/* ============ 3. 印章落款 sp-seal ============ */
+html.sp-seal .splash{ background: radial-gradient(110% 100% at 50% 50%, #1d1216 0%, #120d0c 62%, #0a0908 100%); }
+.splash .sp-ring{
+  position: absolute; width: 150px; height: 150px; border-radius: 50%;
+  border: 2px solid rgba(199,155,82,.55); opacity: 0;
+}
+html.sp-seal .splash .sp-ring{ animation: spSealRing calc(var(--sp-in) * 1.1) ease-out 40ms both; }
+@keyframes spSealRing{
+  0%{ opacity: .9; transform: scale(.55); }
+  70%{ opacity: .35; }
+  100%{ opacity: 0; transform: scale(2.3); }
+}
+html.sp-seal .splash .sp-logo{
+  border-radius: 22px; color: #f7ead6;
+  animation: spSealStamp var(--sp-in) cubic-bezier(.34,1.4,.64,1) both;
+}
+@keyframes spSealStamp{
+  0%{ opacity: 0; transform: scale(2.4) rotate(-10deg); filter: blur(6px); }
+  55%{ opacity: 1; transform: scale(.92) rotate(2deg); filter: blur(0); }
+  78%{ transform: scale(1.05) rotate(-1deg); }
+  100%{ opacity: 1; transform: scale(1) rotate(0); }
+}
+html.sp-seal .splash .sp-name{
+  letter-spacing: .08em;
+  animation: spSealName var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .34) both;
+}
+html.sp-seal .splash .sp-sub{ animation: spSealName var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .5) both; }
+@keyframes spSealName{
+  from{ opacity: 0; letter-spacing: .5em; }
+  to{ opacity: 1; letter-spacing: .08em; }
+}
+
+/* ============ 4. 液面升起 sp-wave ============ */
+html.sp-wave .splash{ background: radial-gradient(125% 100% at 50% 30%, #1a2438 0%, #10141d 58%, #0a0c11 100%); }
+.splash .sp-wave{
+  position: absolute; left: -30%; bottom: -62%; width: 160%; height: 122%;
+  border-radius: 46% 46% 0 0 / 24% 24% 0 0;
+  background: linear-gradient(180deg, rgba(91,140,255,.24) 0%, rgba(56,152,255,.12) 30%, rgba(10,16,32,0) 100%);
+  transform: translateY(100%);
+}
+html.sp-wave .splash .sp-wave{ animation: spWave var(--sp-in) cubic-bezier(.22,1,.36,1) both; }
+@keyframes spWave{
+  from{ transform: translateY(100%) rotate(-4deg); }
+  60%{ transform: translateY(6%) rotate(2deg); }
+  to{ transform: translateY(0) rotate(0); }
+}
+html.sp-wave .splash .sp-logo{
+  animation: spWaveLogo var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .18) both;
+  border-radius: 28px;
+}
+@keyframes spWaveLogo{
+  from{ opacity: 0; transform: translateY(46px) scale(.86); }
+  70%{ opacity: 1; transform: translateY(-5px) scale(1.03); }
+  to{ opacity: 1; transform: none; }
+}
+html.sp-wave .splash .sp-name{ animation: spRise var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .42) both; }
+html.sp-wave .splash .sp-sub{ animation: spRise var(--sp-in) cubic-bezier(.22,1,.36,1) calc(var(--sp-in) * .56) both; }
+
+/* 无障碍 / 流畅模式：直接不显示开屏 */
 @media (prefers-reduced-motion: reduce){
   .splash{ display: none !important; }
 }
+body.smooth .splash{ display: none !important; }
