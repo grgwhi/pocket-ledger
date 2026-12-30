@@ -1,0 +1,51 @@
+// 统一返回结构：{ ok, data, error }
+export const ok = (data = null) => ({ ok: true, data, error: null });
+export const err = (code, message, detail) => ({ ok: false, data: null, error: { code: String(code || 'UNKNOWN'), message: String(message || '操作失败'), detail } });
+export const fail = (r) => (r && r.ok ? r : { ok: false, data: null, error: (r && r.error) || { code: 'UNKNOWN', message: '操作失败' } });
+
+export const ERROR_TEXT = {
+  INVALID_ARG: '参数不正确',
+  NOT_FOUND: '内容不存在，可能已被删除',
+  CONFLICT: '数据冲突，请刷新后重试',
+  UNSUPPORTED: '当前环境不支持该操作',
+  UNKNOWN: '操作失败，请重试',
+  INVALID_TYPE: '类型必须是支出或收入',
+  INVALID_AMOUNT: '金额必须大于 0，最多两位小数',
+  INVALID_DATE: '日期格式应为 YYYY-MM-DD',
+  INVALID_MONTH: '月份格式应为 YYYY-MM',
+  INVALID_RECORD: '记录格式不正确',
+  DB_OPEN_FAIL: '本地数据库不可用，已进入保护模式',
+  DB_BLOCKED: '数据库被其他页面占用，请关闭后重试',
+  DB_READ_FAIL: '读取数据失败',
+  DB_WRITE_FAIL: '保存失败，请重试',
+  DB_QUOTA: '存储空间不足，请导出备份后清理',
+  MIGRATE_FAIL: '数据迁移失败，仍使用旧数据',
+  MIGRATE_CORRUPT: '旧账本数据损坏，已备份原始数据',
+  MIGRATE_VERIFY: '数据迁移校验不一致，已回滚',
+  NATIVE_UNAVAILABLE: '当前环境不支持该功能',
+  NATIVE_TIMEOUT: '系统响应超时，请重试',
+  NATIVE_DENIED: '没有权限或验证未通过',
+  OCR_FAIL: '图片识别失败，请重试',
+  OCR_EMPTY: '没有识别到文字，换张清晰的图',
+  OCR_TOO_LARGE: '图片太大，换张小一点的图',
+  IMPORT_PARSE_FAIL: '解析失败，请检查文件格式',
+  IMPORT_EMPTY: '没有识别到账单记录',
+  IMPORT_FORMAT: '暂不支持该账单格式（支持微信 / 支付宝 CSV / XLSX）',
+  BACKUP_INVALID: '备份码不正确或已损坏',
+  BACKUP_VERSION: '备份码来自更新版本，请先升级应用',
+  BACKUP_TOO_LARGE: '备份码太大',
+  AI_DISABLED: '未开启本地 AI 分析',
+  AI_NO_URL: '未配置 llama-server 地址',
+  AI_UNSUPPORTED: '当前环境不支持网络请求',
+  AI_TIMEOUT: 'AI 分析超时，已切换为本地摘要',
+  AI_OFFLINE: '连不上本地 AI 服务（请确认 llama-server 已启动）',
+  AI_HTTP: 'AI 服务返回错误',
+  AI_BAD_RESPONSE: 'AI 返回内容无法解析',
+  AI_UNKNOWN: 'AI 分析失败，已切换为本地摘要',
+  UPDATE_NO_NET: '网络不可用，请稍后重试',
+  UPDATE_BAD_JSON: '更新清单格式不正确',
+  UPDATE_DOWNLOAD_FAIL: '下载更新包失败',
+  UPDATE_INSTALL_FAIL: '安装更新失败',
+};
+
+export const textOf = (code) => ERROR_TEXT[code] || ERROR_TEXT.UNKNOWN;

@@ -1,0 +1,393 @@
+import { esc, heroView, ieRowView, listView, statsView } from '../views/listView.js';
+import { settingsView, entrySheetView } from '../views/settingsView.js';
+import { toCents, evalKeypad } from '../../domain/money.js';
+import { ymdOf, mk, shiftMonth } from '../../domain/date.js';
+import { EVENTS } from '../../app/bus.js';
+import { promptDialog, confirmDialog, closeDialog } from '../components/dialog.js';
+
+export function createMainController({ services, bus, clock }) {
+  const S = services;
+  const state = {
+    page: 'list', month: clock.today().slice(0, 7), dayDiv: 1, monthLabel: '',
+    summary: { expCents: 0, incCents: 0, netCents: 0, expN: 0, incN: 0, totalN: 0, deltaCents: 0, deltaDir: 'none' },
+    budget: null, list: [], listTotal: 0, listHasMore: false, pageNo: 1,
+    query: { type: 'all', q: '', cats: [], min: '', max: '', day: '', start: '', end: '', member: '', acc: '', tag: '', auto: false, big: false, refund: false, reimb: false }, hasFilter: false,
+    stats: null, settings: {}, themes: [], accounts: [], catsForType: [],
+    entry: { type: 'expense', expr: '', cat: 'other', date: clock.today(), note: '', account: '', member: '我', refunded: false, reimb: false, keepOpen: false, id: null },
+    hideAmount: false,
+  };
+  let raf = 0;
+  let updBusy = false;
+  const $ = (id) => document.getElementById(id);
+  function toast(msg) {
+    const el = $('toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1800);
+  }
+  const catOf = (type, id) => S.categoryCache ? S.categoryCache(type, id) : { id, name: id, emo: '📦' };
+
+  function scheduleRender() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+  async function refreshBase() {
+    const s = (await S.settings.get()).data;
+    state.settings = s;
+    state.hideAmount = !!s.hide;
+    state.accounts = s.accounts || [];
+    S.appearance.applyToBody(Object.assign({}, s, { wallImage: s.wallImage }));
+    const th = (await S.appearance.themes()).data; state.themes = th;
+    state.catsForCache = { expense: (await S.category.list('expense')).data, income: (await S.category.list('income')).data };
+    S.categoryCache = (type, id) => {
+      const arr = type === 'income' ? state.catsForCache.income : state.catsForCache.expense;
+      return arr.find((c) => c.id === id) || arr[arr.length - 1];
+    };
+    state.catsForType = state.settings.defType === 'income' && state.page !== 'list' ? state.catsForCache.income : state.catsForCache.expense;
+    state.catOf = (type, id) => { const arr = type === 'income' ? state.catsForCache.income : state.catsForCache.expense; return arr.find((c) => c.id === id) || arr[arr.length - 1]; };
+  }
+
+  async function refreshMonth() {
+    state.monthLabel = state.month.slice(0, 4) + '年' + Number(state.month.slice(5, 7)) + '月';
+    const isCur = state.month === clock.today().slice(0, 7);
+    state.dayDiv = isCur ? new Date().getDate() : new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate();
+    state.summary = (await S.analytics.monthSummary(state.month)).data;
+    state.budget = (await S.budget.progress(state.month, (await S.records.all()).data || [], catOf)).data;
+  }
+
+  async function refreshList(append) {
+    const qa = state.query;
+    const q = { month: state.month, page: append ? state.pageNo + 1 : 1, pageSize: 40 };
+    if (qa.type !== 'all') q.type = qa.type;
+    if (qa.q) q.q = qa.q;
+    if (qa.min !== '' && qa.min != null) q.min = qa.min;
+    if (qa.max !== '' && qa.max != null) q.max = qa.max;
+    if (qa.cats && qa.cats.length) q.cats = qa.cats;
+    if (qa.member) q.member = qa.member;
+    if (qa.acc) q.acc = qa.acc;
+    if (qa.tag) q.tag = qa.tag;
+    if (qa.auto) q.auto = true;
+    if (qa.big) q.big = true;
+    if (qa.refund) q.refund = true;
+    if (qa.reimb) q.reimb = true;
+    if (qa.start) q.start = qa.start;
+    if (qa.end) q.end = qa.end;
+    if (qa.day) { q.start = qa.day; q.end = qa.day; }
+    const r = await S.records.list(q);
+    if (!r.ok) { toast(r.error.message); return; }
+    state.pageNo = r.data.page;
+    state.list = append ? state.list.concat(r.data.items) : r.data.items;
+    state.listTotal = r.data.total;
+    state.listHasMore = r.data.hasMore;
+    state.query.hasFilter = !!(qa.q || qa.type !== 'all' || (qa.cats && qa.cats.length) || (qa.min !== '' && qa.min != null) || (qa.max !== '' && qa.max != null) || qa.day || qa.start || qa.end || qa.member || qa.acc || qa.tag || qa.auto || qa.big || qa.refund || qa.reimb);
+  }
+
+  async function refreshStats() {
+    const ym = state.month;
+    state.stats = {
+      cats: (await S.analytics.byCategory(ym, 'expense', catOf)).data,
+      heat: (await S.analytics.heat(ym)).data,
+      insights: (await S.analytics.insights(ym, catOf)).data,
+      trend: (await S.analytics.trend(shiftMonth(ym, -11) + '-01', ym + '-31', 'month')).data,
+      budget: state.budget,
+    };
+  }
+
+  function render() {
+    const top = $('heroWrap'); if (top) top.innerHTML = heroView(state) + ieRowView(state);
+    const listEl = $('listWrap'); if (listEl) listEl.innerHTML = listView(state);
+    const statsEl = $('statsWrap'); if (statsEl) statsEl.innerHTML = statsView(state);
+    const setEl = $('settingsWrap'); if (setEl) setEl.innerHTML = settingsView(state);
+    const lc = $('listCount'); if (lc) lc.textContent = state.listTotal ? (state.list.length + ' / ' + state.listTotal + ' 笔') : '';
+    const af = $('activeFilters');
+    if (af) {
+      const qa = state.query; const tags = [];
+      if (qa.day) tags.push(['day', '📅 ' + qa.day]);
+      if (qa.min !== '' || qa.max !== '') tags.push(['amt', '金额 ' + (qa.min === '' ? '0' : qa.min) + '–' + (qa.max === '' ? '∞' : qa.max)]);
+      if (qa.start || qa.end) tags.push(['date', (qa.start || '最早') + ' ~ ' + (qa.end || '最新')]);
+      if (qa.cats.length) tags.push(['cats', '分类×' + qa.cats.length]);
+      if (qa.member) tags.push(['member', '记账人 ' + qa.member]);
+      if (qa.acc) tags.push(['acc', '账户 ' + qa.acc]);
+      if (qa.tag) tags.push(['tag', '标签 ' + qa.tag]);
+      if (qa.auto) tags.push(['auto', '仅自动']);
+      if (qa.big) tags.push(['big', '大额']);
+      if (qa.refund) tags.push(['refund', '已退款']);
+      if (qa.reimb) tags.push(['reimb', '可报销']);
+      af.style.display = tags.length ? 'flex' : 'none';
+      af.innerHTML = tags.map(([k, l]) => `<button class="chip on" data-clr="${k}">${esc(l)} ✕</button>`).join('') + (tags.length ? '<button class="chip" data-clr="all">清除全部</button>' : '');
+    }
+    const fb = $('filtBtn'); if (fb) fb.classList.toggle('on', !!state.query.hasFilter);
+    const title = $('curMonth'); if (title) title.textContent = (state.month === clock.today().slice(0, 7) ? '本月 · ' : '') + state.monthLabel;
+    document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', b.dataset.p === state.page));
+    ['list', 'stats', 'tool'].forEach((p) => { const el = $('page-' + p); if (el) el.classList.toggle('hidden', p !== state.page); });
+    const nav = document.querySelector('.nav'); if (nav) nav.style.setProperty('--ni', String(Math.max(0, ['list', 'stats', 'tool'].indexOf(state.page))));
+    const fab = $('fab'); if (fab) fab.classList.toggle('hidden', state.page !== 'list');
+    const ts = $('trendScroll');
+    if (ts && state._trendMonth !== state.month) { state._trendMonth = state.month; ts.scrollLeft = ts.scrollWidth; }
+    syncBack();
+  }
+
+  async function reload(append) {
+    await refreshBase();
+    await refreshMonth();
+    await refreshList(append);
+    if (state.page === 'stats') await refreshStats();
+    scheduleRender();
+  }
+
+  /* ---------- 交互 ---------- */
+  function openSheet(id) { const el = $(id); if (el) el.classList.add('on'); }
+  function closeSheet(id) { const el = $(id); if (el) el.classList.remove('on'); }
+  function openEntry(rec) {
+    const s = state.settings;
+    state.entry = rec ? Object.assign({}, rec, { expr: rec.expr != null ? rec.expr : (rec.cents / 100).toFixed(2), keepOpen: false, id: rec.id || null }) : { type: s.defType || 'expense', expr: '', cat: 'other', date: clock.today(), note: '', account: state.accounts[0] || '', member: '我', refunded: false, reimb: false, keepOpen: false, id: null };
+    state.catsForType = state.catsForCache[state.entry.type];
+    $('entryBody').innerHTML = entrySheetView(state);
+    openSheet('entryMask');
+  }
+
+  async function svcToast(r) { if (r && r.ok === false) toast((r.error && r.error.message) || '操作失败'); return r && r.ok; }
+
+  async function saveEntry() {
+    const e = state.entry;
+    const val = evalKeypad(e.expr);
+    if (!(val > 0)) { toast('请输入正确的金额'); return; }
+    const draft = { type: e.type, cat: e.cat, cents: toCents(val), date: $('dateIn').value || clock.today(), note: $('noteIn').value.trim(), account: $('accSel').value, member: $('memberSel').value, refunded: e.refunded, reimb: e.reimb, aa: 1 };
+    let r;
+    if (e.id) r = await S.records.update(e.id, draft); else r = await S.records.create(draft);
+    if (!r.ok) { toast(r.error.message); return; }
+    if (e.id && e.cat !== undefined) await S.autoImport.learn(draft.note, draft.type, draft.cat).catch(() => {});
+    toast((draft.type === 'expense' ? '支出 ' : '收入 ') + (draft.cents / 100).toFixed(2) + ' 已记录');
+    state.month = draft.date.slice(0, 7);
+    if (e.keepOpen && !e.id) { state.entry.expr = ''; state.entry.note = ''; $('entryBody').innerHTML = entrySheetView(state); }
+    else closeSheet('entryMask');
+    await reload(false);
+    S.backup.takeSnapshot(false).catch(() => {});
+  }
+
+  /* 事件委托 */
+  function bind() {
+    document.addEventListener('click', async (ev) => {
+      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p]');
+      if (!t) return;
+      const act = t.dataset.act;
+      if (t.dataset.close) { const ce = $(t.dataset.close); if (ce) ce.classList.remove('on'); syncBack(); return; }
+      if (t.dataset.clr) {
+        const k = t.dataset.clr;
+        const q0 = state.query;
+        if (k === 'all') { state.query = { type: q0.type, q: q0.q, cats: [], min: '', max: '', day: '', start: '', end: '', member: '', acc: '', tag: '', auto: false, big: false, refund: false, reimb: false }; }
+        else if (k === 'amt') { q0.min = ''; q0.max = ''; }
+        else if (k === 'date') { q0.start = ''; q0.end = ''; }
+        else if (k === 'cats') q0.cats = [];
+        else if (k === 'day') q0.day = '';
+        else q0[k] = (k === 'auto' || k === 'big' || k === 'refund' || k === 'reimb') ? false : '';
+        state.pageNo = 1; await refreshList(false); scheduleRender(); return;
+      }
+      if (act === 'openFilter') { if (window.__filter) window.__filter.open(); return; }
+      if (act === 'toggleHide') {
+        await S.settings.patch({ hide: !state.hideAmount });
+        await reload(false);
+        toast(state.settings.hide ? '金额已隐藏' : '金额已显示');
+        return;
+      }
+      if (act === 'openEntryEmpty') { openEntry(null); return; }
+      if (act === 'clearFilter') { state.query = { type: 'all', q: '', cats: [], min: '', max: '', day: '' }; state.pageNo = 1; await refreshList(false); await refreshMonth(); scheduleRender(); return; }
+      if (t.dataset.p) { state.page = t.dataset.p; await reload(false); window.scrollTo({ top: 0 }); return; }
+      if (t.dataset.key) { kpad(t.dataset.key); return; }
+      if (t.dataset.entryType) { state.entry.type = t.dataset.entryType; state.catsForType = state.catsForCache[state.entry.type]; state.entry.cat = state.catsForType[state.catsForType.length - 1].id; $('entryBody').innerHTML = entrySheetView(state); return; }
+      if (t.dataset.cat) { state.entry.cat = t.dataset.cat; $('entryBody').innerHTML = entrySheetView(state); return; }
+      if (t.dataset.flag) { state.entry[t.dataset.flag] = !state.entry[t.dataset.flag]; $('entryBody').innerHTML = entrySheetView(state); return; }
+      if (t.dataset.theme) { await svcToast(await S.appearance.setTheme(t.dataset.theme)); await reload(false); return; }
+      if (t.dataset.toggle) { await toggleSetting(t.dataset.toggle, !t.classList.contains('on')); return; }
+      if (t.dataset.date) {
+        const same = state.query.day === t.dataset.date;
+        state.query.day = same ? '' : t.dataset.date;
+        state.pageNo = 1;
+        if (!same) { state.page = 'list'; await reload(false); toast('已筛选 ' + t.dataset.date + ' 当天的明细'); }
+        else { await reload(false); }
+        return;
+      }
+      if (t.dataset.trend) {
+        const ym = String(t.dataset.trend).slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym)) { state.month = ym; state.query.day = ''; await reload(false); toast('已切换到 ' + ym.slice(0, 4) + '年' + Number(ym.slice(5, 7)) + '月'); }
+        return;
+      }
+      if (act === 'setBudget' || act === 'setGoal' || act === 'setDayBudget' || act === 'setWeekBudget') return promptBudget(act);
+      if (act === 'aiAnalyze') return aiAnalyze();
+      if (act === 'aiConfig') return null;
+      if (act === 'aiSave') return aiSave();
+      if (act === 'aiTest') return aiTest();
+      if (act === 'saveEntry') return saveEntry();
+      if (act === 'delEntry') { if (state.entry.id) { await svcToast(await S.records.remove(state.entry.id)); closeSheet('entryMask'); await reload(false); } return; }
+      if (act === 'closeEntry') return closeSheet('entryMask');
+      if (act === 'wallPick') return $('wallFile').click();
+      if (act === 'csvPick') return $('csvFile').click();
+      if (act === 'wallClear') { await S.appearance.setWallImage(''); await S.appearance.setWallpaper('w0'); await svcToast(await S.appearance.setEffects({})); await reload(false); return; }
+      if (act === 'expCsv') { const r = await S.backup.exportCsv({ month: state.month }, catOf); if (r.ok) { const w = await S.nativePort.saveCsv(r.data.name, r.data.csv); $('dataOut').textContent = '已导出 ' + r.data.name + (w.ok ? '' : '（浏览器：请手动复制）'); } return; }
+      if (act === 'expJson') { const r = await S.backup.exportJson(); if (r.ok) { $('dataOut').textContent = '备份码已生成（长按复制）：'; const ta = document.createElement('textarea'); ta.value = r.data; ta.style.width = '100%'; ta.style.marginTop = '6px'; $('dataOut').appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} } return; }
+      if (act === 'snapNow') { const r = await S.backup.takeSnapshot(true); toast(r.ok ? '已保存快照' : r.error.message); return; }
+      if (act === 'togglePin') { if (state.settings.pin) { await S.privacy.clearPin(); toast('已关闭隐私锁'); } else { const p = $('pinIn').value; const r = await S.privacy.setPin(p); toast(r.ok ? '已开启隐私锁' : r.error.message); } await reload(false); return; }
+      if (act === 'openAbout') { openPage('aboutPage', true); return; }
+      if (act === 'openChangelog') { openPage('changelogPage', true); return; }
+      if (act === 'openDonate') { openPage('donatePage', true); return; }
+      if (act === 'checkUpdate') {
+        if (updBusy) return;
+        updBusy = true;
+        try {
+          toast('正在检查更新…');
+          const r = await S.update.check({ force: true });
+          if (!r.ok) { toast(r.error.message); return; }
+          if (!r.data.hasNew) { toast('已是最新版本 v' + r.data.latest.name); return; }
+          const latest = r.data.latest;
+          const sizeTxt = latest.size ? ('安装包 ' + (latest.size / 1048576).toFixed(1) + ' MB') : '';
+          const notesTxt = (latest.notes || []).slice(0, 3).map((n) => '· ' + String(n).replace(/^【[^】]*】/, '')).join('\n');
+          const yes = await confirmDialog('发现新版本 v' + latest.name, (sizeTxt + (notesTxt ? '\n' + notesTxt : '')).trim() + '\n是否下载并安装？');
+          if (!yes) return;
+          toast('开始下载…');
+          let lastPct = -10;
+          const d = await S.update.download((pct) => { const p = Math.floor(pct / 10) * 10; if (p >= lastPct + 10) { lastPct = p; toast('下载中 ' + Math.round(pct) + '%'); } });
+          if (!d.ok) { toast(d.error.message); return; }
+          toast('下载完成，正在打开安装页…');
+          const inst = await S.update.install();
+          if (!inst.ok) toast(inst.error.message);
+        } finally { updBusy = false; }
+        return;
+      }
+      if (t.dataset.id) { const r = await S.records.get(t.dataset.id); if (r.ok) openEntry(r.data); return; }
+    });
+    document.addEventListener('input', async (ev) => {
+      if (ev.target.id === 'searchInput') { state.query.q = ev.target.value.trim(); state.pageNo = 1; await refreshList(false); scheduleRender(); }
+      if (ev.target.id === 'wallColor') { await S.appearance.setWallpaper('custom:' + ev.target.value); await reload(false); }
+    });
+    document.addEventListener('change', async (ev) => {
+      if (ev.target.id === 'wallFile' && ev.target.files && ev.target.files[0]) {
+        const f = ev.target.files[0]; const rd = new FileReader();
+        rd.onload = async () => { await S.appearance.setWallImage(rd.result); await S.appearance.setWallpaper('image'); await reload(false); toast('自定义壁纸已设置'); };
+        rd.readAsDataURL(f);
+      }
+    });
+    $('fab').addEventListener('click', () => openEntry(null));
+    $('prevM').addEventListener('click', async () => { state.month = shiftMonth(state.month, -1); await reload(false); });
+    $('nextM').addEventListener('click', async () => { state.month = shiftMonth(state.month, 1); await reload(false); });
+    document.querySelectorAll('.filter-chip').forEach((b) => b.addEventListener('click', async () => {
+      document.querySelectorAll('.filter-chip').forEach((x) => x.classList.toggle('on', x === b));
+      state.query.type = b.dataset.f; state.pageNo = 1; await refreshList(false); scheduleRender();
+    }));
+    window.addEventListener('scroll', async () => {
+      if (!state.listHasMore) return;
+      if (window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 300) { await refreshList(true); scheduleRender(); }
+    }, { passive: true });
+    window.__handleBack = () => {
+      try { return handleBack(); } catch (e) { return false; }
+    };
+    // 弹层/页面状态变化时同步原生返回键拦截开关
+    try {
+      if (typeof MutationObserver !== 'undefined') {
+        let pending = false;
+        const mo = new MutationObserver(() => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; syncBack(); }); });
+        mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      }
+    } catch (e) {}
+    syncBack();
+  }
+
+  /* ---------- 返回键逻辑 ---------- */
+  function anyFilterOn() {
+    const q = state.query;
+    return !!(q.day || q.q || q.type !== 'all' || (q.cats && q.cats.length) || (q.min !== '' && q.min != null) || (q.max !== '' && q.max != null) || q.start || q.end || q.member || q.acc || q.tag || q.auto || q.big || q.refund || q.reimb);
+  }
+  function backNeeded() {
+    if (document.querySelector('.mask.on, .about-page.on')) return true;
+    const fr = document.getElementById('firstRun'); if (fr && fr.classList.contains('on')) return true;
+    const pl = document.getElementById('pinLock'); if (pl && pl.classList.contains('on')) return true;
+    if (state.page !== 'list') return true;
+    if (anyFilterOn()) return true;
+    return false;
+  }
+  function syncBack() {
+    try { const np = S.nativePort; if (np && np.setBackIntercept) np.setBackIntercept(backNeeded()); } catch (e) {}
+  }
+  function handleBack() {
+    const $ = (id) => document.getElementById(id);
+    // 1) 应用内弹层（优先，含输入/确认框）
+    const dlg = $('dlgMask');
+    if (dlg && dlg.classList.contains('on')) { closeDialog(); syncBack(); return true; }
+    const masks = [...document.querySelectorAll('.mask.on')];
+    if (masks.length) {
+      const top = masks[masks.length - 1];
+      top.classList.remove('on');
+      syncBack();
+      return true;
+    }
+    // 2) 全屏页（关于/更新日志/捐赠）
+    const pages = [...document.querySelectorAll('.about-page.on')];
+    if (pages.length) { pages[pages.length - 1].classList.remove('on'); syncBack(); return true; }
+    // 3) 非流水页 → 回流水
+    if (state.page !== 'list') { state.page = 'list'; reload(false); syncBack(); return true; }
+    // 4) 流水页有筛选 → 清筛选
+    if (anyFilterOn()) {
+      state.query = { type: state.query.type === 'all' ? 'all' : 'all', q: '', cats: [], min: '', max: '', day: '', start: '', end: '', member: '', acc: '', tag: '', auto: false, big: false, refund: false, reimb: false };
+      const si = $('searchInput'); if (si) si.value = '';
+      state.pageNo = 1;
+      reload(false);
+      toast('已清除筛选');
+      syncBack();
+      return true;
+    }
+    // 5) 首启 / PIN 锁：不退出也不处理
+    const fr = $('firstRun'); if (fr && fr.classList.contains('on')) return false;
+    const pl = $('pinLock'); if (pl && pl.classList.contains('on')) return false;
+    return false;
+  }
+
+  function kpad(k) {
+    const e = state.entry;
+    if (k === '⌫') e.expr = e.expr.slice(0, -1);
+    else if (k === '=') { const v = evalKeypad(e.expr); if (v != null) e.expr = String(Math.round(v * 100) / 100); }
+    else if (k === '完成') { saveEntry(); return; }
+    else if ('+-'.indexOf(k) >= 0) { if (!e.expr) return; if ('+-*/'.indexOf(e.expr.slice(-1)) >= 0) e.expr = e.expr.slice(0, -1) + k; else e.expr += k; }
+    else if (k === '.') { const last = e.expr.split(/[+\-*/]/).pop(); if (last.indexOf('.') < 0) e.expr += (last ? '.' : '0.'); }
+    else e.expr += k;
+    const amt = $('amtIn'); if (amt) amt.value = e.expr;
+  }
+
+  async function toggleSetting(key, val) {
+    if (key === 'ai.enabled') { const cur = state.settings.ai || {}; await S.ai.configure({ enabled: val }); state.settings.ai = Object.assign({}, cur, { enabled: val }); await reload(false); return; }
+    await S.settings.patch({ [key]: val });
+    await reload(false);
+  }
+
+  async function aiSave() {
+    const url = $('aiUrl').value.trim(); const model = $('aiModel').value.trim();
+    const r = await S.ai.configure({ baseUrl: url, model });
+    $('aiCfgOut').textContent = r.ok ? '已保存' : r.error.message;
+  }
+  async function aiTest() {
+    const r = await S.ai.testConnection();
+    $('aiCfgOut').textContent = r.ok ? '连接正常（' + r.data.latencyMs + ' ms）' : r.error.message;
+  }
+  async function aiAnalyze() {
+    const out = $('aiOut'); if (out) out.textContent = '分析中…';
+    const r = await S.ai.analyze(state.month, '', catOf);
+    if (out) out.innerHTML = esc(r.data.text) + (r.data.source === 'local' ? `<div style="color:var(--t-sub);font-size:11.5px;margin-top:6px">本地摘要${r.error ? '（' + esc(r.error.message) + '）' : ''}</div>` : '<div style="color:var(--t-sub);font-size:11.5px;margin-top:6px">来自本地 AI</div>');
+  }
+  async function promptBudget(kind) {
+    const row = (await S.budget.get(state.month)).data;
+    const cur = kind === 'setBudget' ? row.budgetCents : kind === 'setGoal' ? row.goalCents : kind === 'setDayBudget' ? (state.settings.dayBudgetCents || 0) : (state.settings.weekBudgetCents || 0);
+    const label = kind === 'setBudget' ? (state.monthLabel + ' 月预算') : kind === 'setGoal' ? (state.monthLabel + ' 存钱目标') : kind === 'setDayBudget' ? '每日预算' : '每周预算';
+    const v = await promptDialog(label, cur ? (cur / 100).toFixed(2) : '', '输入金额（元），留空清除', true);
+    if (v === null) return;
+    const cents = v === '' ? 0 : toCents(v);
+    if (!isFinite(cents) || cents < 0) { toast('请输入正确的金额'); return; }
+    if (kind === 'setBudget') await S.budget.setMonth(state.month, cents);
+    else if (kind === 'setGoal') await S.budget.setGoal(state.month, cents);
+    else await S.settings.patch(kind === 'setDayBudget' ? { dayBudgetCents: cents } : { weekBudgetCents: cents });
+    await reload(false);
+    toast(label + ' 已保存');
+  }
+  function openPage(id, on) { const el = $(id); if (el) el.classList.toggle('on', on); }
+
+  bus.on('*', () => scheduleRender());
+
+  return {
+    state, reload, bind, toast, openEntry, promptBudget,
+    async start() { await this.reload(false); this.bind(); },
+  };
+}

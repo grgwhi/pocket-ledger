@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141312">
+<title>口袋账本</title>
+<script>
+window.onerror=function(m,src,l,c,e){try{var d=document.getElementById('errBox')||document.createElement('pre');d.id='errBox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#700;color:#fff;font-size:11px;padding:6px;white-space:pre-wrap;max-height:40vh;overflow:auto';d.textContent='ERR: '+m+' @'+(src||'').split('/').pop()+':'+l+':'+c+'\n'+((e&&e.stack)||'');document.body.appendChild(d);}catch(x){}};
+window.addEventListener('unhandledrejection',function(ev){window.onerror('unhandledrejection: '+(ev.reason&&(ev.reason.stack||ev.reason.message||ev.reason)),'promise',0,0);});
+</script>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="logo">¥</div><div><h1>口袋账本</h1><small id="verLine">v2</small></div></div>
+  <div class="month-switch"><button id="prevM" aria-label="上个月">‹</button><span class="cur" id="curMonth">本月</span><button id="nextM" aria-label="下个月">›</button></div>
+</div>
+
+<div id="heroWrap"></div>
+
+<div class="fgrid" id="fGrid">
+  <button class="fcell" data-fcell="books"><span class="fi">📒</span><span>账本管理</span></button>
+  <button class="fcell" data-fcell="cats"><span class="fi">🏷️</span><span>分类管理</span></button>
+  <button class="fcell" data-fcell="budget"><span class="fi">🟠</span><span>预算中心</span></button>
+  <button class="fcell" data-fcell="tpl"><span class="fi">⚡</span><span>快记模板</span></button>
+  <button class="fcell" data-fcell="recur"><span class="fi">🕒</span><span>周期分期</span></button>
+  <button class="fcell" data-fcell="reimb"><span class="fi">💼</span><span>报销管理</span></button>
+  <button class="fcell" data-fcell="debt"><span class="fi">👥</span><span>应收应付</span></button>
+  <button class="fcell" data-fcell="tags"><span class="fi">🔖</span><span>标签管理</span></button>
+  <button class="fcell" data-fcell="photo"><span class="fi">📷</span><span>照片识账</span></button>
+  <button class="fcell" data-fcell="autoimport"><span class="fi">🤖</span><span>自动记账</span></button>
+</div>
+<div id="page-list">
+  <div class="search-row">
+    <div class="search"><span>🔍</span><input id="searchInput" type="text" placeholder="搜索备注 / 分类 / 金额"></div>
+    <button class="btn mini ghost" id="filtBtn" data-act="openFilter" aria-label="筛选">筛选</button>
+  </div>
+  <div class="chips" id="activeFilters" style="display:none"></div>
+  <div class="chips">
+    <button class="chip on filter-chip" data-f="all">全部</button>
+    <button class="chip exp filter-chip" data-f="expense">只看支出</button>
+    <button class="chip inc filter-chip" data-f="income">只看收入</button>
+  </div>
+  <div class="sec"><span>收支明细</span><span id="listCount"></span></div>
+  <div id="listWrap" style="padding-bottom:10px"></div>
+</div>
+
+<div id="page-stats" class="hidden"><div id="statsWrap"></div></div>
+<div id="page-tool" class="hidden"><div id="settingsWrap"></div></div>
+
+<nav class="nav">
+  <button data-p="list" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>流水</button>
+  <button data-p="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-8M12 19V5M19 19v-6"/></svg>统计</button>
+  <button data-p="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>设置</button>
+</nav>
+<button class="fab" id="fab" aria-label="记一笔">＋</button>
+
+<div class="mask" id="filterMask"><div class="sheet"><h2>筛选</h2><div id="filterBody"></div><div style="margin-top:12px"><button class="btn ghost" data-fact="fClose">关闭</button></div></div></div>
+<div class="mask" id="funcMask"><div class="sheet"><h2 id="funcTitle">功能</h2><div id="funcBody"></div><div class="sheet-actions"><button class="btn ghost" data-fact="closeFunc" style="flex:1">关闭</button></div></div></div>
+<div class="mask" id="entryMask"><div class="sheet"><h2>记一笔</h2><div id="entryBody"></div></div></div>
+
+<div class="about-page" id="aboutPage">
+  <div class="about-bar"><button class="btn mini ghost" data-close="aboutPage" aria-label="返回">‹</button><span>关于软件</span></div>
+  <div class="about-scroll">
+    <div class="about-hero">
+      <div class="ah-logo">¥</div>
+      <div class="ah-name">个人记账工具</div>
+      <div class="ah-ver" id="aboutVer">v—</div>
+      <div class="ah-tags"><span>🔒 本地存储</span><span>📥 联网仅检查更新</span><span>📴 离线可用</span></div>
+    </div>
+    <div class="about-card">
+      <div class="akv"><span class="k">项目名称</span><span class="v">个人记账工具</span></div>
+      <div class="akv"><span class="k">开发制作</span><span class="v">鹤無缘</span></div>
+      <div class="akv"><span class="k">当前版本</span><span class="v" id="aboutVer2">v—</span></div>
+      <div class="akv"><span class="k">项目说明</span><span class="v">本软件为个人学习项目，免费使用。</span></div>
+    </div>
+    <div class="about-copy">Copyright © 2026 鹤無缘 All Rights Reserved.</div>
+    <div class="about-sec">
+      <div class="about-sec-h"><span class="bar"></span>免责声明</div>
+      <div class="about-terms">
+      <div class="term"><span class="n">1</span><p><b>软件性质：</b>本记账工具是开发者个人学习开发的实验性作品，并非专业财务软件、会计核算系统，不具备会计师/财务顾问资质，不提供任何财务、税务、投资咨询服务，不可用于企业账务、报税、商业审计、金融结算等正式财务场景。</p></div>
+      <div class="term"><span class="n">2</span><p><b>数据责任：</b>所有收支、账目、备注等数据均由用户主动手动录入，软件仅提供本地存储、数值计算、数据可视化展示功能。开发者不对录入数据的真实性、有效性、准确性、完整性承担任何保证责任。</p></div>
+      <div class="term"><span class="n">3</span><p><b>数据存储与备份：</b>如为本网页应用，数据默认保存在浏览器本地存储（LocalStorage），清除浏览器缓存、更换设备、重装浏览器、清理站点数据均会造成数据永久丢失。用户负有主动导出、备份账目的全部义务，因设备故障、浏览器操作、程序缺陷、意外断电等任何原因导致的数据丢失或损坏，开发者不承担任何赔偿、补救责任。</p></div>
+      <div class="term"><span class="n">4</span><p><b>风险自担：</b>用户知悉并同意，自愿下载、使用本软件，因使用本工具产生的一切直接或间接损失（包括但不限于账目错误引发的经济损失、决策失误等），全部由用户自行承担，开发者无需承担任何法律责任。</p></div>
+      <div class="term"><span class="n">5</span><p><b>禁止商用：</b>未经开发者书面许可，禁止将本软件、源码、衍生副本用于商业盈利、二次分发、对外售卖等商业用途。</p></div>
+      <div class="term"><span class="n">6</span><p><b>版本与更新：</b>开发者可在任何时间修改、暂停、终止本软件服务，修改功能或停止维护，无需提前通知用户。</p></div>
+      <div class="term"><span class="n">7</span><p><b>争议说明：</b>用户一旦使用本软件，即代表已完整阅读、理解并同意本免责声明全部条款；若不接受本条款，请立即停止使用。</p></div>
+      </div>
+    </div>
+    <div class="about-foot">感谢使用 · 好好记账</div>
+  </div>
+</div>
+
+<div class="about-page" id="changelogPage">
+  <div class="about-bar"><button class="btn mini ghost" data-close="changelogPage" aria-label="返回">‹</button><span>更新日志</span></div>
+  <div class="about-scroll">
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v89 · 趋势滑动 / 检测更新 / 引导栏</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 趋势图改为横向滚动（每柱固定宽度、可拖动、自动定位最新月）<br>· 检测更新：主备源自动切换、6 小时缓存、清单校验、下载镜像回退与进度、更新要点提示<br>· 提示引导栏统一为带标签的圆角提示条</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v88 · 修复与优化</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 修复切到「奶霜 · 暖白」后无法再切回其他主题（主题类未清除）<br>· 重写返回键逻辑：弹层 / 关于页 / 非流水页 / 筛选 逐级返回，首启与隐私锁不退出<br>· 恢复总览卡「每日预算」「每周预算」两格（共 4 格，点击可设置）<br>· 热力图点某天跳到当天明细并高亮；趋势柱点某月跳到该月<br>· 恢复关于软件 / 捐赠页完整内容（7 条免责声明、收款码）<br>· 新增第 8 套主题「液态玻璃 · 极光」</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v87 · 录屏问题修复</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 应用内输入弹层替代系统 prompt<br>· 检查更新回调参数顺序修复<br>· 自动记账金额单位（元→分）修复<br>· PIN 输入框样式、功能面板按钮换行修复</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v85–v86 · 全新架构</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 分层架构重写（ui / app / domain / infra）<br>· IndexedDB 存储 + 旧数据自动迁移<br>· 主题配色、功能中心、筛选、导入导出、本地 AI<br>· 周期规则启动自动生成</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v84 及以前</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 单文件版 84 个迭代版本（详见仓库 CHANGELOG.md）</div>
+    </div>
+  </div>
+</div>
+
+<div class="about-page" id="donatePage">
+  <div class="about-bar"><button class="btn mini ghost" data-close="donatePage" aria-label="返回">‹</button><span>捐赠</span></div>
+  <div class="about-scroll">
+    <div class="about-hero">
+      <div class="ah-logo">☕</div>
+      <div class="ah-name">口袋账本</div>
+      <div class="ah-ver" id="dnVer">v—</div>
+      <div class="dn-badges">
+        <span class="g"><b>license</b><em>免费</em></span>
+        <span class="b"><b>release</b><em id="dnVer2">v—</em></span>
+        <span class="o"><b>ads</b><em>无广告</em></span>
+        <span class="p"><b>offline</b><em>不联网</em></span>
+      </div>
+    </div>
+    <div class="dn-sec">捐赠</div>
+    <div class="dn-q">请我喝杯瑞幸？</div>
+    <div class="dn-grid">
+      <div class="dn-card"><img src="img/donate_wx.jpg" alt="微信支付收款码" draggable="false"><div class="dn-lbl wx">微信扫一扫</div></div>
+      <div class="dn-card"><img src="img/donate_ali.jpg" alt="支付宝收款码" draggable="false"><div class="dn-lbl ali">支付宝扫一扫</div></div>
+    </div>
+    <div class="about-card dn-tip">
+      <div class="akv"><span class="k">怎么扫</span><span class="v">用另一台手机打开微信 / 支付宝「扫一扫」对准二维码即可；同一台手机可长按二维码保存到相册，再用「扫一扫」右上角相册选取。</span></div>
+      <div class="akv"><span class="k">说明</span><span class="v">口袋账本完全免费、无广告、不联网。捐赠纯属自愿、金额随意，不解锁任何功能，也不影响任何使用体验。</span></div>
+    </div>
+    <div class="about-foot">感谢支持 · 好好记账</div>
+  </div>
+</div>
+
+<div class="first-run" id="firstRun"><h2>欢迎使用口袋账本</h2><div class="body">本应用为完全离线的个人记账工具：不注册、不上传数据、默认不联网。<br><br>数据保存在本机数据库，卸载或清除应用数据会丢失，请定期在「设置 → 导入导出与备份」中导出备份。<br><br>自动记账需要系统通知使用权，仅在本机解析支付通知，不上传。<br><br>本地 AI 分析默认关闭，开启后只把月度汇总发送到你本机运行的 llama-server。</div><button class="btn" id="agreeBtn" style="margin-top:14px">同意并开始使用</button></div>
+
+<div class="pin-lock" id="pinLock"><h2>输入 PIN 解锁</h2><input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="****" style="width:220px;text-align:center;font-size:26px;letter-spacing:10px"><button class="btn" id="pinGo">解锁</button></div>
+
+<div class="toast" id="toast"></div>
+<script>/*__JS__*/</script>
+</body>
+</html>

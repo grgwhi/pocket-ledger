@@ -1,0 +1,295 @@
+// 单元 + 集成测试（Node，无 IndexedDB：用内存 Fake Repository）
+import assert from 'node:assert';
+import { toCents, fmt, fmtC, evalKeypad } from '../web/domain/money.js';
+import { mk, td, shiftMonth, weekRange, daysInMonth, normDate, isYmd } from '../web/domain/date.js';
+import { validate, normalize, dedupeKey } from '../web/domain/records/records.js';
+import { list as catList, resolve as catResolve } from '../web/domain/categories/categories.js';
+import * as agg from '../web/domain/analytics/aggregate.js';
+import * as bud from '../web/domain/budget/budget.js';
+import { matchRecord, emptyAdv, activeChips } from '../web/domain/query/query.js';
+import { guessCat, parseNotice } from '../web/domain/autoimport/autoimport.js';
+import { recordsToCsv, parseCsvLine, rowsToRecords } from '../web/domain/import/import.js';
+import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/backup.js';
+import { bodyClasses, THEMES } from '../web/domain/appearance/appearance.js';
+import { buildPrompt, localSummary } from '../web/domain/ai/ai.js';
+import { createBus } from '../web/app/bus.js';
+import { createRecordService } from '../web/app/services/RecordService.js';
+import { createBackupService } from '../web/app/services/MoreServices.js';
+import { createLlamaClient } from '../web/infra/ai/llamaClient.js';
+import { createPlanService } from '../web/app/services/PlanService.js';
+import { createNativePort } from '../web/infra/native/nativePort.js';
+import { createAutoImportService, createAppearanceService, createUpdateService } from '../web/app/services/MoreServices.js';
+
+let P = 0, F = 0;
+const t = (name, fn) => { try { fn(); P++; console.log('  ✔ ' + name); } catch (e) { F++; console.log('  ✘ ' + name + ' :: ' + e.message); } };
+const ta = async (name, fn) => { try { await fn(); P++; console.log('  ✔ ' + name); } catch (e) { F++; console.log('  ✘ ' + name + ' :: ' + e.message); } };
+
+console.log('— domain/money —');
+t('toCents 12.34 → 1234', () => assert.equal(toCents('12.34'), 1234));
+t('toCents 非法 → NaN', () => assert.ok(Number.isNaN(toCents('abc'))));
+t('fmtC 1234 → ¥12.34', () => assert.equal(fmtC(1234), '¥12.34'));
+t('fmt 负数', () => assert.equal(fmt(-1234.5), '-¥1,234.50'));
+t('evalKeypad 1+2*3=7', () => assert.equal(evalKeypad('1+2*3'), 7));
+t('evalKeypad 非法 → null', () => assert.equal(evalKeypad('1++'), null));
+
+console.log('— domain/date —');
+t('shiftMonth 跨年', () => assert.equal(shiftMonth('2026-01', -1), '2025-12'));
+t('daysInMonth 2026-02 = 28', () => assert.equal(daysInMonth('2026-02'), 28));
+t('normDate 2026/1/5 → 2026-01-05', () => assert.equal(normDate('2026/1/5'), '2026-01-05'));
+t('weekRange 周一起', () => { const w = weekRange('2026-12-30'); assert.equal(w.start, '2026-12-28'); assert.equal(w.end, '2027-01-03'); });
+t('isYmd', () => assert.ok(isYmd('2026-12-30') && !isYmd('2026-1-1')));
+
+console.log('— domain/records —');
+t('validate 正常', () => assert.ok(validate({ type: 'expense', cents: 500, date: '2026-12-01' }).ok));
+t('validate 金额 0 → INVALID_AMOUNT', () => assert.equal(validate({ type: 'expense', cents: 0, date: '2026-12-01' }).error.code, 'INVALID_AMOUNT'));
+t('validate 日期错 → INVALID_DATE', () => assert.equal(validate({ type: 'expense', cents: 1, date: '2026/12/01' }).error.code, 'INVALID_DATE'));
+t('validate 类型错 → INVALID_TYPE', () => assert.equal(validate({ type: 'x', cents: 1, date: '2026-12-01' }).error.code, 'INVALID_TYPE'));
+t('normalize 派生 ym + amount', () => { const r = normalize({ type: 'expense', cents: 1234, date: '2026-12-05' }, { now: 1000, book: 'b0' }); assert.equal(r.ym, '2026-12'); assert.equal(r.amount, 12.34); assert.equal(r.book, 'b0'); });
+
+console.log('— domain/analytics —');
+const recs = [
+  normalize({ type: 'expense', cat: 'food', cents: 1000, date: '2026-12-01' }),
+  normalize({ type: 'expense', cat: 'shop', cents: 3000, date: '2026-12-02' }),
+  normalize({ type: 'expense', cat: 'food', cents: 500, date: '2026-12-03', refunded: true }),
+  normalize({ type: 'income', cat: 'salary', cents: 8000, date: '2026-12-05' }),
+];
+t('monthSummary 退款不计', () => { const s = agg.monthSummary(recs, '2026-12'); assert.equal(s.expCents, 4000); assert.equal(s.incCents, 8000); assert.equal(s.netCents, 4000); assert.equal(s.expN, 2); });
+t('byCategory 排序与占比', () => { const c = agg.byCategory(recs, '2026-12', 'expense', (ty, id) => ({ id, name: id, emo: '' })); assert.equal(c[0].catId, 'shop'); assert.equal(c[0].pct, 75); });
+t('heat 最大日 level=4', () => { const h = agg.heat(recs, '2026-12'); const d2 = h.days.find((x) => x.d === 2); assert.equal(d2.level, 4); });
+t('insights 4 项', () => assert.equal(agg.insights(recs, '2026-12', '2026-12-10', (ty, id) => ({ id, name: id, emo: '' })).length, 4));
+
+console.log('— domain/budget —');
+t('monthProgress 超支状态', () => { const p = bud.monthProgress(recs, '2026-12', { budgetCents: 3000 }); assert.equal(p.state, 'over'); assert.equal(p.spentCents, 4000); });
+t('dayBudget / weekBudget', () => { const d = bud.dayBudget(recs, '2026-12-02', 5000); assert.equal(d.spentCents, 3000); const w = bud.weekBudget(recs, '2026-12-02', 10000); assert.equal(w.spentCents, 4000); });
+
+console.log('— domain/query —');
+t('matchRecord 最小金额', () => assert.equal(matchRecord(recs[0], Object.assign(emptyAdv(), { min: '11' })), false));
+t('activeChips 计数', () => assert.equal(activeChips(Object.assign(emptyAdv(), { max: '100', big: true }), '').length, 2));
+
+console.log('— domain/autoimport —');
+t('guessCat 美团 → food', () => assert.equal(guessCat('美团外卖', 'expense'), 'food'));
+t('guessCat 工资 → salary', () => assert.equal(guessCat('工资到账', 'income'), 'salary'));
+t('parseNotice 金额与类型', () => { const n = parseNotice({ title: '微信支付', body: '已支付¥23.50' }); assert.equal(n.cents, 2350); assert.equal(n.type, 'expense'); });
+
+console.log('— domain/import —');
+t('recordsToCsv 带 BOM 与表头', () => { const csv = recordsToCsv(recs, (ty, id) => ({ name: id })); assert.ok(csv.startsWith('\ufeff日期,类型')); assert.ok(csv.includes('2026-12-01')); });
+t('parseCsvLine 引号转义', () => assert.deepEqual(parseCsvLine('a,"b,c",d'), ['a', 'b,c', 'd']));
+t('rowsToRecords 微信格式', () => {
+  const rows = [['交易时间', '交易类型', '交易对方', '商品', '收/支', '金额(元)', '当前状态'],
+    ['2026-12-01 10:00:00', '商户消费', '美团', '午餐', '支出', '¥23.50', '支付成功'],
+    ['2026-12-02 10:00:00', '转账', '张三', '红包', '收入', '¥100.00', '已收钱']];
+  const out = rowsToRecords(rows, '2026-12-30');
+  assert.equal(out.length, 2); assert.equal(out[0].cents, 2350); assert.equal(out[1].type, 'income');
+});
+
+console.log('— domain/backup —');
+t('备份码 往返', () => { const code = encodeBackup({ records: recs }); const d = decodeBackup(code); assert.ok(d.ok); assert.equal(d.data.records.length, 4); });
+t('备份码 非法 → BACKUP_INVALID', () => assert.equal(decodeBackup('!!!').error.code, 'BACKUP_INVALID'));
+t('mergeRecords 去重 + 新增', () => { const m = mergeRecords(recs, [recs[0], normalize({ type: 'expense', cat: 'fun', cents: 999, date: '2026-12-09' })], dedupeKey); assert.equal(m.added, 1); assert.ok(m.skipped >= 1); });
+
+console.log('— domain/appearance & ai —');
+t('8 套主题（奶霜·暖白 + 液态玻璃·极光）', () => { assert.equal(THEMES.length, 8); assert.ok(THEMES.some((x) => x.id === 'cream')); assert.ok(THEMES.some((x) => x.id === 'liquid')); });
+t('bodyClasses 主题类', () => assert.ok(bodyClasses({ theme: 'cool' }).includes('theme-cool')));
+t('bodyClasses 覆盖 8 套非 rock 主题', () => { ['paper','cool','nebula','aurora','steel','cream','liquid'].forEach((id) => assert.ok(bodyClasses({ theme: id }).includes('theme-' + id))); assert.ok(!bodyClasses({ theme: 'rock' }).some((c) => c.startsWith('theme-'))); });
+t('buildPrompt 只含汇总', () => { const msg = buildPrompt('2026-12', { expCents: 4000, incCents: 8000, netCents: 4000, totalN: 4 }, [{ name: '购物', cents: 3000, pct: 75 }], ''); assert.equal(msg.length, 2); assert.ok(!JSON.stringify(msg).includes('2026-12-01')); });
+
+console.log('— integration: RecordService（内存 Fake）—');
+const mem = [];
+const fakeRepo = {
+  async list(q = {}) { let rows = mem.filter((r) => (!q.month || r.ym === q.month) && (!q.type || r.type === q.type)); const total = rows.length; const page = q.page || 1, size = q.pageSize || 40; rows = rows.slice((page - 1) * size, page * size); return { ok: true, data: { items: rows, total, page, pageSize: size, hasMore: page * size < total }, error: null }; },
+  async get(id) { return { ok: true, data: mem.find((r) => r.id === id) || null, error: null }; },
+  async put(r) { const i = mem.findIndex((x) => x.id === r.id); if (i >= 0) mem[i] = r; else mem.push(r); return { ok: true, data: null, error: null }; },
+  async bulkPut(list) { list.forEach((r) => { const i = mem.findIndex((x) => x.id === r.id); if (i >= 0) mem[i] = r; else mem.push(r); }); return { ok: true, data: null, error: null }; },
+  async delete(id) { const i = mem.findIndex((x) => x.id === id); if (i >= 0) mem.splice(i, 1); return { ok: true, data: null, error: null }; },
+  async all() { return { ok: true, data: mem.slice(), error: null }; },
+  async bulkReplace(list, ids) { ids.forEach((id) => { const i = mem.findIndex((x) => x.id === id); if (i >= 0) mem.splice(i, 1); }); list.forEach((r) => mem.push(r)); return { ok: true, data: null, error: null }; },
+};
+const bus = createBus();
+const clock = { now: () => Date.now(), today: () => '2026-12-30' };
+const settingsStub = { get: async () => ({ ok: true, data: { curBookId: 'b0' }, error: null }), setMeta: async () => ({ ok: true, data: null, error: null }) };
+const svc = createRecordService({ records: fakeRepo, settings: settingsStub, clock, bus, undo: null });
+await ta('create 正常写入 + 事件', async () => {
+  let evt = 0; bus.on('records:changed', () => evt++);
+  const r = await svc.create({ type: 'expense', cat: 'food', amount: 12.34, date: '2026-12-01' });
+  assert.ok(r.ok); assert.equal(r.data.cents, 1234); assert.equal(evt, 1);
+});
+await ta('create 非法金额返回错误码且不写库', async () => {
+  const before = mem.length;
+  const r = await svc.create({ type: 'expense', cat: 'food', amount: 0, date: '2026-12-01' });
+  assert.equal(r.ok, false); assert.equal(r.error.code, 'INVALID_AMOUNT'); assert.equal(mem.length, before);
+});
+await ta('update 修改并校验', async () => {
+  const id = mem[0].id;
+  const r = await svc.update(id, { cents: 2000 });
+  assert.ok(r.ok); assert.equal(r.data.cents, 2000);
+  const bad = await svc.update(id, { cents: -5 });
+  assert.equal(bad.ok, false);
+});
+await ta('bulkCreate 去重', async () => {
+  const list = [{ type: 'expense', cat: 'food', cents: 500, date: '2026-12-05', note: 'x' }, { type: 'expense', cat: 'food', cents: 500, date: '2026-12-05', note: 'x' }, { type: 'bad', cents: 1, date: '2026-12-05' }];
+  const r = await svc.bulkCreate(list, { dedupe: true });
+  assert.ok(r.ok); assert.equal(r.data.added, 1); assert.equal(r.data.failed.length, 2);
+});
+await ta('remove 删除', async () => {
+  const id = mem[0].id; const r = await svc.remove(id); assert.ok(r.ok); assert.ok(!mem.find((x) => x.id === id));
+});
+await ta('AI 客户端：未开启 → AI_DISABLED', async () => {
+  const c = createLlamaClient({ fetch: async () => { throw new Error('x'); } });
+  const r = await c.complete({ enabled: false, baseUrl: 'http://127.0.0.1:8080' }, []);
+  assert.equal(r.ok, false); assert.equal(r.error.code, 'AI_DISABLED');
+});
+await ta('AI 客户端：超时 → AI_TIMEOUT', async () => {
+  const c = createLlamaClient({ fetch: (u, o) => new Promise((res, rej) => { o.signal.addEventListener('abort', () => rej(Object.assign(new Error('a'), { name: 'AbortError' }))); }) });
+  const r = await c.complete({ enabled: true, baseUrl: 'http://127.0.0.1:8080', timeoutMs: 1000 }, []);
+  assert.equal(r.ok, false); assert.equal(r.error.code, 'AI_TIMEOUT');
+});
+await ta('AI 客户端：离线 → AI_OFFLINE', async () => {
+  const c = createLlamaClient({ fetch: async () => { throw new Error('connect failed'); } });
+  const r = await c.complete({ enabled: true, baseUrl: 'http://127.0.0.1:1' }, [{ role: 'user', content: 'hi' }]);
+  assert.equal(r.ok, false); assert.equal(r.error.code, 'AI_OFFLINE');
+});
+await ta('AI 客户端：HTTP 500 → AI_HTTP', async () => {
+  const c = createLlamaClient({ fetch: async () => ({ ok: false, status: 500, json: async () => ({}) }) });
+  const r = await c.complete({ enabled: true, baseUrl: 'http://127.0.0.1:8080' }, []);
+  assert.equal(r.error.code, 'AI_HTTP');
+});
+await ta('AI 客户端：正常返回 text', async () => {
+  const c = createLlamaClient({ fetch: async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '本月支出偏多' } }], usage: { total_tokens: 10 } }) }) });
+  const r = await c.complete({ enabled: true, baseUrl: 'http://127.0.0.1:8080' }, []);
+  assert.ok(r.ok); assert.equal(r.data.text, '本月支出偏多');
+});
+
+
+console.log('— integration: PlanService（模板/周期幂等/债务）—');
+const pstore = { templates: [], recurring: [], debts: [] };
+const plansRepo = {
+  async list(st) { return { ok: true, data: pstore[st].slice(), error: null }; },
+  async put(st, val) { const i = pstore[st].findIndex((x) => (x.id || x.name) === (val.id || val.name)); if (i >= 0) pstore[st][i] = val; else pstore[st].push(val); return { ok: true, data: null, error: null }; },
+  async delete(st, key) { pstore[st] = pstore[st].filter((x) => x.id !== key && x.name !== key); return { ok: true, data: null, error: null }; },
+};
+const mem2 = [];
+const recRepo2 = {
+  async put(r) { mem2.push(r); return { ok: true, data: null, error: null }; },
+  async all() { return { ok: true, data: mem2.slice(), error: null }; },
+  async get(id) { return { ok: true, data: mem2.find((x) => x.id === id) || null, error: null }; },
+};
+const planSvc = createPlanService({ plans: plansRepo, records: recRepo2, settings: settingsStub, clock, bus });
+await ta('模板保存 + 金额校验', async () => {
+  const bad = await planSvc.saveTemplate({ type: 'expense', cents: 0 });
+  assert.equal(bad.ok, false); assert.equal(bad.error.code, 'INVALID_AMOUNT');
+  const r = await planSvc.saveTemplate({ type: 'expense', cat: 'food', cents: 1500, note: '午饭' });
+  assert.ok(r.ok); assert.equal((await planSvc.templates()).data.length, 1);
+});
+await ta('周期规则：到期生成一次且幂等', async () => {
+  await planSvc.saveRecurring({ type: 'expense', cat: 'home', cents: 300000, freq: 'month', day: 30, note: '房租' });
+  const r1 = await planSvc.runDue('2026-12-30');
+  assert.ok(r1.ok); assert.equal(r1.data.generated, 1);
+  const r2 = await planSvc.runDue('2026-12-30');
+  assert.equal(r2.data.generated, 0);
+  assert.equal(mem2.length, 1); assert.equal(mem2[0].cents, 300000);
+});
+await ta('周期规则：非到期日不生成', async () => {
+  await planSvc.saveRecurring({ type: 'expense', cat: 'bill', cents: 5000, freq: 'month', day: 15, note: '话费' });
+  const r = await planSvc.runDue('2026-12-30');
+  assert.equal(r.data.generated, 0);
+});
+await ta('债务：借出→部分还款→未结清→结清', async () => {
+  const d = await planSvc.addDebt({ kind: 'lend', who: '张三', cents: 10000 });
+  assert.ok(d.ok);
+  await planSvc.repayDebt(d.data.id, 4000);
+  let s = (await planSvc.debts()).data;
+  assert.equal(s.lendOpen, 6000); assert.equal(s.items[0].settled, false);
+  await planSvc.repayDebt(d.data.id, 6000);
+  s = (await planSvc.debts()).data;
+  assert.equal(s.lendOpen, 0); assert.equal(s.items[0].settled, true);
+});
+await ta('债务：缺对方名字被拒', async () => {
+  const r = await planSvc.addDebt({ kind: 'borrow', who: '', cents: 100 });
+  assert.equal(r.ok, false); assert.equal(r.error.code, 'INVALID_ARG');
+});
+
+console.log('— infra/native: 回调签名 —');
+globalThis.window = { LedgerNative: {
+  checkUpdate(url) { setTimeout(() => window.__updateCheck('', JSON.stringify({ versionCode: 90, versionName: '90.0' })), 10); },
+  consumePending() { return JSON.stringify([{ cents: 500, type: 'expense' }]); },
+  ocrImage(u) { setTimeout(() => window.__photoOCRResult('美团 23.50'), 10); },
+  downloadUpdate(u, n) { setTimeout(() => window.__updateFail('网络错误'), 10); },
+  installUpdate(p) { setTimeout(() => window.__updateInstallState('ok', ''), 10); },
+} };
+const np = createNativePort();
+await ta('checkUpdate 解析 (err, body) 两参回调', async () => { const r = await np.checkUpdate('https://x'); assert.ok(r.ok); assert.equal(JSON.parse(r.data).versionCode, 90); });
+await ta('checkUpdate err 非空转 UPDATE_NO_NET', async () => {
+  globalThis.window.LedgerNative.checkUpdate = () => { setTimeout(() => window.__updateCheck('服务器返回 404', ''), 5); };
+  const r = await np.checkUpdate('https://x'); assert.equal(r.ok, false); assert.equal(r.error.code, 'UPDATE_NO_NET'); assert.ok(r.error.message.includes('404'));
+});
+await ta('consumePending 同步字符串 → 数组', async () => { const r = await np.consumePending(); assert.ok(r.ok); assert.equal(r.data.length, 1); assert.equal(r.data[0].cents, 500); });
+await ta('ocrImage 成功回调', async () => { const r = await np.ocrImage('data:image/png;base64,xx'); assert.ok(r.ok); assert.ok(r.data.includes('23.50')); });
+await ta('ocrImage 失败回调转 OCR_FAIL', async () => {
+  globalThis.window.LedgerNative.ocrImage = () => { setTimeout(() => window.__photoOCRFail('没识别到'), 5); };
+  const r = await np.ocrImage('x'); assert.equal(r.ok, false); assert.equal(r.error.code, 'OCR_FAIL');
+});
+await ta('downloadUpdate 失败回调转错误信息', async () => { const r = await np.downloadUpdate('u', 'n'); assert.equal(r.ok, false); assert.equal(r.error.code, 'UPDATE_DOWNLOAD_FAIL'); assert.ok(r.error.message.includes('网络错误')); });
+await ta('installUpdate 读取状态回调', async () => { const r = await np.installUpdate('/tmp/x.apk'); assert.ok(r.ok); assert.equal(r.data, 'ok'); });
+delete globalThis.window;
+
+console.log('— integration: AutoImportService（pending 元 → 分）—');
+const aiNative = { async consumePending() { return { ok: true, data: [{ type: 'expense', amount: 5.0, note: '美团', date: '2026-12-30', cat: 'food' }, { type: 'income', amount: 12.34, note: '退款', date: '2026-12-30', cat: 'refund' }], error: null }; } };
+const aiPlans = { async list() { return { ok: true, data: [], error: null }; }, async put() { return { ok: true, data: null, error: null }; } };
+const aiSvc = createAutoImportService({ native: aiNative, records: svc, settings: settingsStub, bus, clock, plans: aiPlans });
+await ta('consumePending 把 amount(元) 转成 cents(分) 并入库', async () => {
+  const before = mem.length;
+  const r = await aiSvc.consumePending();
+  assert.ok(r.ok); assert.equal(r.data.applied, 2);
+  assert.equal(mem.length, before + 2);
+  const added = mem.slice(-2);
+  assert.equal(added[0].cents, 500); assert.equal(added[0].auto, true);
+  assert.equal(added[1].cents, 1234); assert.equal(added[1].type, 'income');
+});
+
+console.log('— appearance: applyToBody 清除旧主题类 —');
+const fakeCls = new Set(['theme-cream', 'noglass']);
+const fakeBody = { classList: { remove: (c) => fakeCls.delete(c), add: (c) => fakeCls.add(c) }, style: { setProperty() {}, removeProperty() {} } };
+const appSvc = createAppearanceService({ settings: settingsStub, bus, clock });
+appSvc.applyToBody({ theme: 'rock', wallpaper: 'w0' }, fakeBody);
+t('切回 rock 后 theme-cream 被清掉', () => { assert.ok(!fakeCls.has('theme-cream')); assert.ok(!fakeCls.has('noglass')); });
+appSvc.applyToBody({ theme: 'liquid', wallpaper: 'w0' }, fakeBody);
+t('切到 liquid 加 theme-liquid 且无残留', () => { assert.ok(fakeCls.has('theme-liquid')); assert.ok(!fakeCls.has('theme-cream')); });
+appSvc.applyToBody({ theme: 'cream', wallpaper: 'w0' }, fakeBody);
+t('再切 cream 只剩 theme-cream', () => { assert.ok(fakeCls.has('theme-cream')); assert.ok(!fakeCls.has('theme-liquid')); });
+
+console.log('— update: 双源回退 / 缓存 / 下载镜像 —');
+{
+  const calls = [];
+  let settingsData = { updSrc: 'gh' };
+  const upSettings = { get: async () => ({ ok: true, data: settingsData }), patch: async (o) => { Object.assign(settingsData, o); return { ok: true, data: settingsData }; } };
+  const mkNative = (handler) => ({ getVersionCode: async () => ({ ok: true, data: 10 }), getVersionName: async () => ({ ok: true, data: '10.0' }), checkUpdate: async (u) => { calls.push(u); return handler(u); }, downloadUpdate: async (u, n, o) => { calls.push('dl:' + u); return handler(u); }, installUpdate: async () => ({ ok: true, data: 'ok' }) });
+  const manifest = JSON.stringify({ versionCode: 12, versionName: '12.0', size: 1000, apk: 'https://gh/apk', apkGitee: 'https://gitee/apk', notes: ['a'] });
+  const svc1 = createUpdateService({ native: mkNative((u) => u.includes('github') ? { ok: false, error: { code: 'UPDATE_NO_NET', message: 'x' } } : { ok: true, data: manifest }), settings: upSettings, bus, clock });
+  await ta('主源失败自动切 Gitee 并解析清单', async () => {
+    const r = await svc1.check({ force: true });
+    assert.ok(r.ok); assert.equal(r.data.hasNew, true); assert.equal(r.data.latest.code, 12); assert.equal(r.data.source.includes('gitee'), true);
+    assert.equal(calls.length, 2);
+  });
+  await ta('6 小时内二次检查走缓存不再联网', async () => {
+    const before = calls.length;
+    const r = await svc1.check({});
+    assert.ok(r.ok); assert.equal(r.data.cached, true); assert.equal(calls.length, before);
+  });
+  await ta('force 强制检查会重新联网', async () => { const before = calls.length; await svc1.check({ force: true }); assert.equal(calls.length, before + 2); });
+  await ta('清单 versionCode 非法 → UPDATE_BAD_JSON', async () => {
+    const svc2 = createUpdateService({ native: mkNative(() => ({ ok: true, data: '{"versionCode":"abc"}' })), settings: upSettings, bus, clock });
+    const r = await svc2.check({ force: true }); assert.equal(r.ok, false); assert.equal(r.error.code, 'UPDATE_BAD_JSON');
+  });
+  await ta('下载主地址失败自动切镜像 + 进度回调', async () => {
+    const n3 = mkNative((u) => u.includes('update.json') ? { ok: true, data: manifest } : (u === 'https://gh/apk' ? { ok: false, error: { code: 'UPDATE_DOWNLOAD_FAIL', message: 'fail' } } : { ok: true, data: '/tmp/x.apk' }));
+    const svc3 = createUpdateService({ native: n3, settings: upSettings, bus, clock });
+    await svc3.check({ force: true });
+    const seen = [];
+    const r = await svc3.download((p) => seen.push(p));
+    assert.ok(r.ok); assert.equal(r.data, '/tmp/x.apk');
+    assert.ok(calls.includes('dl:https://gh/apk')); assert.ok(calls.includes('dl:https://gitee/apk'));
+  });
+}
+
+console.log(`\n结果：通过 ${P}，失败 ${F}`);
+process.exit(F ? 1 : 0);

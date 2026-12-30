@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// 构建：web/ → 单文件 index.html（esbuild bundle JS + 合并 CSS）
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const ESBUILD = process.env.ESBUILD || '/workspace/tools/esbuild/package/bin/esbuild';
+
+const cssFiles = [
+  'web/ui/theme/tokens.css',
+  'web/ui/theme/components.css',
+  'web/ui/theme/motion.css',
+  'web/ui/theme/themes/themes.css',
+];
+const css = cssFiles.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+
+const outJs = path.join(ROOT, '.build', 'bundle.js');
+fs.mkdirSync(path.dirname(outJs), { recursive: true });
+execFileSync(ESBUILD, [path.join(ROOT, 'web/main.js'), '--bundle', '--format=iife', '--minify', '--target=es2018', '--outfile=' + outJs], { stdio: 'inherit' });
+const js = fs.readFileSync(outJs, 'utf8');
+
+const tpl = fs.readFileSync(path.join(ROOT, 'web/index.html'), 'utf8');
+const html = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js);
+const outHtml = path.join(ROOT, 'web/dist/index.html');
+fs.mkdirSync(path.dirname(outHtml), { recursive: true });
+fs.writeFileSync(outHtml, html);
+const target = process.argv[2];
+if (target) { fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, html); }
+console.log('built', outHtml, html.length, 'bytes');

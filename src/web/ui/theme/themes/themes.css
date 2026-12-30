@@ -1,0 +1,116 @@
+/* 主题 = 变量覆盖（每套只写 token） */
+body.theme-cool{
+  --t-bg:#0f1218; --t-bg2:#1a1e26; --t-card:#20242d; --t-card2:#1a1e26; --t-line:rgba(148,160,182,.24);
+  --t-text:#e8edf7; --t-sub:#93a0b8; --t-mut:#6a7488;
+  --t-primary:#2b3c8f; --t-primary2:#4159c0; --t-primary-d:#1c2760;
+  --t-accent:#3f7fd0; --t-accent2:#6fb4ff; --t-exp:#e2746a; --t-inc:#8ab684;
+  --t-hero1:#141a2e; --t-hero2:#0d1222; --t-ink-on-primary:#e6eefe; --t-glass:rgba(24,28,36,.94);
+  background-image:radial-gradient(80% 46% at 50% -10%, rgba(91,100,120,.42), transparent 64%),radial-gradient(64% 38% at 6% 4%, rgba(43,60,143,.24), transparent 62%);
+}
+body.theme-nebula{
+  --t-bg:#0d0a1a; --t-bg2:#1b1923; --t-card:#201e2a; --t-card2:#191721; --t-line:rgba(167,139,250,.26);
+  --t-text:#e6e3f4; --t-sub:#938cb0; --t-mut:#69618a;
+  --t-primary:#7209b7; --t-primary2:#9a4dff; --t-primary-d:#4a0a7a;
+  --t-accent:#f72585; --t-accent2:#ff7ac4; --t-exp:#ff7a8a; --t-inc:#7fd6b4;
+  --t-hero1:#2b1048; --t-hero2:#170a2b; --t-ink-on-primary:#f4ecff; --t-glass:rgba(20,16,30,.94);
+  background-image:radial-gradient(72% 44% at 50% -8%, rgba(67,97,238,.34), transparent 64%),radial-gradient(60% 40% at 4% 8%, rgba(114,9,183,.34), transparent 62%),radial-gradient(50% 34% at 96% 10%, rgba(247,37,133,.18), transparent 60%);
+}
+body.theme-aurora{
+  --t-bg:#081120; --t-bg2:#101a2c; --t-card:#131f33; --t-card2:#0e1828; --t-line:rgba(111,168,255,.24);
+  --t-text:#e2eefb; --t-sub:#8fa6c6; --t-mut:#6f86a8;
+  --t-primary:#3a86ff; --t-primary2:#6fa8ff; --t-primary-d:#1c4fc4;
+  --t-accent:#00c2ff; --t-accent2:#66dcff; --t-exp:#e2746a; --t-inc:#7fd6b4;
+  --t-hero1:#102a55; --t-hero2:#0a1830; --t-ink-on-primary:#f0faff; --t-glass:rgba(14,22,36,.94);
+  background-image:radial-gradient(72% 44% at 50% -8%, rgba(0,194,255,.22), transparent 64%),radial-gradient(60% 40% at 4% 8%, rgba(58,134,255,.26), transparent 62%),radial-gradient(50% 34% at 96% 10%, rgba(123,44,191,.18), transparent 60%);
+}
+body.theme-steel{
+  --t-bg:#141314; --t-bg2:#1e1d1d; --t-card:#242323; --t-card2:#1a1919; --t-line:rgba(181,184,187,.22);
+  --t-text:#e8e8e9; --t-sub:#9a9b9d; --t-mut:#7d7e80;
+  --t-primary:#c51e2a; --t-primary2:#e24a52; --t-primary-d:#7c1018;
+  --t-accent:#b5b8bb; --t-accent2:#dfe1e3; --t-exp:#e2746a; --t-inc:#8ab684;
+  --t-hero1:#271518; --t-hero2:#170c0e; --t-ink-on-primary:#fff2f2; --t-glass:rgba(22,21,21,.94);
+  background-image:radial-gradient(72% 44% at 50% -8%, rgba(181,184,187,.22), transparent 64%),radial-gradient(64% 38% at 6% 4%, rgba(197,30,42,.24), transparent 62%);
+}
+body.theme-paper{
+  --t-bg:#f5f4f0; --t-bg2:#ffffff; --t-card:#ffffff; --t-card2:#ffffff; --t-line:#ebeae4;
+  --t-text:#16171b; --t-sub:#8b8c95; --t-mut:#9a9ba3;
+  --t-primary:#16171b; --t-primary2:#2a2c33; --t-primary-d:#000000;
+  --t-accent:#e2508c; --t-accent2:#ff7ab5; --t-exp:#e5484d; --t-inc:#17a05e;
+  --t-hero1:#1d1e24; --t-hero2:#111216; --t-ink-on-primary:#f4f4f4; --t-glass:rgba(255,255,255,.94);
+  --t-shadow:0 10px 30px -14px rgba(22,23,27,.28);
+  background:#f5f4f0; background-image:radial-gradient(560px 380px at 100% -8%, rgba(226,80,140,.09), transparent 70%),radial-gradient(520px 420px at -8% 24%, rgba(124,150,255,.07), transparent 70%);
+}
+body.theme-paper .hero{color:#fff}
+body.theme-paper .hero .cap,body.theme-paper .hero .foot{color:rgba(255,255,255,.6)}
+body.theme-paper .hero .net{color:#fff}
+body.noglass .nav{background:var(--t-bg2)}
+body.clearglass .card,body.clearglass .item,body.clearglass .ie-card{background:rgba(255,255,255,.08)}
+body.smooth *{transition:none!important;animation:none!important}
+
+/* 新增：奶霜 · 暖白（浅色暖调，琥珀强调） */
+body.theme-cream{
+  --t-bg:#faf6ef; --t-bg2:#fffdf9; --t-card:#fffdf9; --t-card2:#fffaf2; --t-line:#efe6d8;
+  --t-text:#2a2219; --t-sub:#8b7d68; --t-mut:#a89880;
+  --t-primary:#8a5a2b; --t-primary2:#b07a3c; --t-primary-d:#5f3c1a;
+  --t-accent:#c98a3c; --t-accent2:#e0a85c; --t-exp:#d1493f; --t-inc:#2f8f5b;
+  --t-hero1:#3a2a1c; --t-hero2:#241a11; --t-ink-on-primary:#fff6e8; --t-glass:rgba(255,253,249,.94);
+  --t-shadow:0 10px 28px -14px rgba(60,40,20,.25);
+  background:#faf6ef; color:var(--t-text);
+  background-image:radial-gradient(560px 380px at 100% -8%, rgba(224,168,92,.16), transparent 70%),radial-gradient(520px 420px at -8% 24%, rgba(201,138,60,.09), transparent 70%);
+}
+body.theme-cream .hero{color:#fff;border-color:rgba(224,168,92,.28)}
+body.theme-cream .hero .cap,body.theme-cream .hero .foot{color:rgba(255,236,209,.66)}
+body.theme-cream .hero .net{color:#fff}
+body.theme-cream .hero .delta{background:rgba(224,168,92,.16);border-color:rgba(224,168,92,.36);color:#f2c88a}
+body.theme-cream .hp .bar{background:rgba(255,236,209,.16)}
+body.theme-cream .chip.on{background:linear-gradient(135deg,var(--t-primary2),var(--t-primary));color:#fff6e8}
+body.theme-cream .btn{color:#fff6e8}
+body.theme-cream .item .ic{background:rgba(201,138,60,.12)}
+body.theme-cream .heat-cell{color:var(--t-text)}
+body.theme-cream .nav button.on{color:#fff6e8}
+
+/* 浅色主题：幽灵按钮/次要文字保持深色描边文字，避免白字白底 */
+body.theme-cream .btn.ghost,body.theme-paper .btn.ghost{background:var(--t-card2);color:var(--t-text);border:1px solid var(--t-line)}
+body.theme-cream .chip,body.theme-paper .chip{color:var(--t-sub)}
+body.theme-cream .chip.on,body.theme-paper .chip.on{color:#fff6e8}
+body.theme-cream .cat,body.theme-paper .cat{color:var(--t-sub)}
+body.theme-cream .cat.sel,body.theme-paper .cat.sel{color:var(--t-text)}
+body.theme-cream .nav button:not(.on),body.theme-paper .nav button:not(.on){color:var(--t-sub)}
+body.theme-cream .sheet .fld,body.theme-paper .sheet .fld{color:var(--t-sub)}
+body.theme-cream input,body.theme-cream select,body.theme-cream textarea,
+body.theme-paper input,body.theme-paper select,body.theme-paper textarea{color:var(--t-text)}
+
+/* 新增：液态玻璃 · 极光（App Craft Pro 四极柔光场 + 玻璃亮棱） */
+body.theme-liquid{
+  --t-bg:#0a1020; --t-bg2:#131c2e; --t-card:#1a2740; --t-card2:#141d30; --t-line:rgba(140,180,255,.24);
+  --t-text:#eaf1ff; --t-sub:#93a7cb; --t-mut:#6d80a4;
+  --t-primary:#3b6ef5; --t-primary2:#5b8cff; --t-primary-d:#2449b8;
+  --t-accent:#38bdf8; --t-accent2:#7dd3fc;
+  --t-exp:#ff7a8a; --t-inc:#4ade80;
+  --t-hero1:#1a2a55; --t-hero2:#0e1830; --t-ink-on-primary:#f5f9ff;
+  --t-glass:rgba(16,24,42,.92);
+  --t-shadow:0 12px 34px -14px rgba(6,16,48,.85);
+  background:#0a1020;
+  background-image:
+    radial-gradient(58% 46% at 14% 12%, rgba(56,152,255,.32), transparent 62%),
+    radial-gradient(52% 42% at 88% 16%, rgba(255,168,110,.20), transparent 60%),
+    radial-gradient(58% 46% at 50% 96%, rgba(36,200,150,.22), transparent 64%),
+    radial-gradient(52% 42% at 92% 88%, rgba(167,139,250,.24), transparent 60%);
+  background-attachment:fixed;
+}
+body.theme-liquid .hero{
+  background:radial-gradient(110% 120% at 100% -12%, rgba(125,211,252,.26), transparent 62%), radial-gradient(90% 90% at -10% 110%, rgba(91,140,255,.42), transparent 62%), linear-gradient(180deg,#1a2a55,#0e1830);
+  border-color:rgba(140,180,255,.32);
+}
+body.theme-liquid .hero .cap,body.theme-liquid .hero .foot{color:rgba(214,230,255,.7)}
+body.theme-liquid .hero .net{color:#f4f8ff}
+body.theme-liquid .hero .net small{color:var(--t-accent2)}
+body.theme-liquid .hero .delta{background:rgba(125,211,252,.14);border-color:rgba(125,211,252,.32);color:#bfe6ff}
+body.theme-liquid .card,body.theme-liquid .item,body.theme-liquid .ie-card,body.theme-liquid .fgrid{
+  background:linear-gradient(180deg,rgba(34,52,88,.72),rgba(18,28,48,.86));
+  box-shadow:var(--t-shadow), inset 0 1.4px 0 rgba(190,220,255,.20), inset 1px 0 0 rgba(190,220,255,.10);
+}
+body.theme-liquid .nav{background:rgba(14,22,40,.9)}
+body.theme-liquid .nav:before{background:linear-gradient(135deg,var(--t-primary2),var(--t-primary))}
+body.theme-liquid .chip.on{background:linear-gradient(135deg,var(--t-primary2),var(--t-primary));color:#f5f9ff}
+body.theme-liquid .heat-cell{background-color:rgba(56,152,255,.10)}
