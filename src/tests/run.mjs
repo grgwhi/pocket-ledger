@@ -12,6 +12,7 @@ import { recordsToCsv, parseCsvLine, rowsToRecords } from '../web/domain/import/
 import { encodeBackup, decodeBackup, mergeRecords } from '../web/domain/backup/backup.js';
 import { bodyClasses, THEMES, APP_ICONS, APP_NAMES, parseAppearance } from '../web/domain/appearance/appearance.js';
 import { settingsView } from '../web/ui/views/settingsView.js';
+import { updateView } from '../web/ui/views/updateView.js';
 import { buildPrompt, localSummary } from '../web/domain/ai/ai.js';
 import { createBus } from '../web/app/bus.js';
 import { createRecordService } from '../web/app/services/RecordService.js';
@@ -304,6 +305,40 @@ console.log('— update: 双源回退 / 缓存 / 下载镜像 —');
     assert.ok(calls.includes('dl:https://gh/apk')); assert.ok(calls.includes('dl:https://gitee/apk'));
   });
 }
+
+console.log('— update 页：视图与默认地址 —');
+t('updateView 未检查时显示「尚未检查」与检查按钮', () => {
+  const h = updateView({ settings: { updSrc: 'gh' }, upd: { curName: '92.0', curCode: 92 }, updState: {} });
+  assert.ok(h.includes('v92.0')); assert.ok(h.includes('尚未检查'));
+  assert.ok(h.includes('data-act="updCheck"'));
+  assert.ok(!h.includes('data-act="updDownload"'));
+  assert.ok(h.includes('GitHub（主仓库）'));
+});
+t('updateView 有新版本时显示更新要点与下载按钮', () => {
+  const h = updateView({ settings: { updSrc: 'gitee', updAuto: true }, upd: { curName: '92.0', curCode: 92, msg: '发现新版本 v93.0' },
+    updState: { latest: { code: 93, name: '93.0', size: 2097152, date: '2026-12-31', notes: ['【新增】A', '【修复】B'] } } });
+  assert.ok(h.includes('发现新版本 v93.0')); assert.ok(h.includes('2.0 MB')); assert.ok(h.includes('【新增】A'));
+  assert.ok(h.includes('data-act="updDownload"')); assert.ok(h.includes('Gitee（国内镜像）'));
+  assert.ok(/class="switch on" data-toggle="updAuto"/.test(h));
+});
+t('updateView 下载中显示进度、已下载可安装', () => {
+  const base = { settings: {}, upd: { curName: '92.0', curCode: 92 }, updState: { latest: { code: 93, name: '93.0', notes: [] } } };
+  const h1 = updateView(Object.assign({}, base, { updState: Object.assign({}, base.updState, { status: 'downloading', percent: 42 }) }));
+  assert.ok(h1.includes('正在下载…')); assert.ok(h1.includes('width:42%')); assert.ok(h1.includes('已下载 42%'));
+  const h2 = updateView(Object.assign({}, base, { updState: Object.assign({}, base.updState, { status: 'downloaded', path: '/tmp/a.apk', percent: 100 }) }));
+  assert.ok(h2.includes('data-act="updInstall"')); assert.ok(h2.includes('下载完成，可以安装'));
+});
+await ta('默认更新源地址：Gitee 用 master 分支', async () => {
+  const seen = [];
+  const n = { getVersionCode: async () => ({ ok: true, data: 10 }), getVersionName: async () => ({ ok: true, data: '10.0' }),
+    checkUpdate: async (u) => { seen.push(u); return { ok: false, error: { code: 'UPDATE_NO_NET', message: 'x' } }; },
+    downloadUpdate: async () => ({ ok: false }), installUpdate: async () => ({ ok: true, data: 'ok' }) };
+  const upSettings = { get: async () => ({ ok: true, data: { updSrc: 'gitee' } }), patch: async () => ({ ok: true }) };
+  const svc = createUpdateService({ native: n, settings: upSettings, bus, clock });
+  await svc.check({ force: true });
+  assert.ok(seen[0].includes('gitee.com') && seen[0].includes('/raw/master/update.json'));
+  assert.ok(seen[1].includes('github.com') && seen[1].endsWith('update.json'));
+});
 
 console.log('— xlsx: 合成工作簿解析 —');
 function makeZip(entries) {

@@ -1,5 +1,6 @@
 import { esc, heroView, ieRowView, listView, statsView } from '../views/listView.js';
 import { settingsView, entrySheetView } from '../views/settingsView.js';
+import { updateView } from '../views/updateView.js';
 import { toCents, evalKeypad } from '../../domain/money.js';
 import { ymdOf, mk, shiftMonth } from '../../domain/date.js';
 import { EVENTS } from '../../app/bus.js';
@@ -17,9 +18,11 @@ export function createMainController({ services, bus, clock }) {
     entry: { type: 'expense', expr: '', cat: 'other', date: clock.today(), note: '', account: '', member: '我', refunded: false, reimb: false, keepOpen: false, id: null },
     hideAmount: false,
     appIcon: 0, appName: 0,
+    upd: { curName: '', curCode: 0, msg: '', msgBad: false },
   };
   let raf = 0;
   let updBusy = false;
+  let updFocusGuard = false; // 刚点开更新页的瞬间：手指落点可能误触页内输入框，屏蔽自动聚焦
   const $ = (id) => document.getElementById(id);
   function toast(msg) {
     const el = $('toast'); if (!el) return;
@@ -39,6 +42,10 @@ export function createMainController({ services, bus, clock }) {
     try {
       const ap = S.nativePort && S.nativePort.getAppearance ? S.nativePort.getAppearance() : null;
       if (ap && ap.ok) { const p = parseAppearance(ap.data); state.appIcon = p.icon; state.appName = p.name; }
+    } catch (e) {}
+    try {
+      const vr = await S.update.version();
+      if (vr && vr.ok) { state.upd.curName = vr.data.name || ''; state.upd.curCode = Number(vr.data.code) || 0; }
     } catch (e) {}
     const th = (await S.appearance.themes()).data; state.themes = th;
     state.catsForCache = { expense: (await S.category.list('expense')).data, income: (await S.category.list('income')).data };
@@ -101,6 +108,18 @@ export function createMainController({ services, bus, clock }) {
     const listEl = $('listWrap'); if (listEl) listEl.innerHTML = listView(state);
     const statsEl = $('statsWrap'); if (statsEl) statsEl.innerHTML = statsView(state);
     const setEl = $('settingsWrap'); if (setEl) setEl.innerHTML = settingsView(state);
+    // 软件更新页：仅在打开且用户没在输入地址时重绘（下载进度 / 检查结果都靠这里刷新）
+    const upEl = $('updateBody');
+    const upPage = $('updatePage');
+    if (upEl && upPage && upPage.classList.contains('on')) {
+      const ae = document.activeElement;
+      if (!ae || !ae.id || ae.id.indexOf('upd') !== 0) {
+        const keepTop = upEl.scrollTop;
+        state.updState = S.update.state();
+        upEl.innerHTML = updateView(state);
+        if (keepTop > 0) upEl.scrollTop = keepTop;
+      }
+    }
     const lc = $('listCount'); if (lc) lc.textContent = state.listTotal ? (state.list.length + ' / ' + state.listTotal + ' 笔') : '';
     const af = $('activeFilters');
     if (af) {
@@ -136,6 +155,65 @@ export function createMainController({ services, bus, clock }) {
     await refreshList(append);
     if (state.page === 'stats') await refreshStats();
     scheduleRender();
+  }
+
+  /* ---------- 软件更新页 ---------- */
+  function updSrcLabel() { return (state.settings.updSrc || 'gh') === 'gitee' ? 'Gitee 镜像' : 'GitHub 主仓库'; }
+  async function openUpdate() {
+    state.upd.msg = ''; state.upd.msgBad = false;
+    try {
+      const vr = await S.update.version();
+      if (vr && vr.ok) { state.upd.curName = vr.data.name || ''; state.upd.curCode = Number(vr.data.code) || 0; }
+    } catch (e) {}
+    openPage('updatePage', true);
+    updFocusGuard = true;
+    setTimeout(() => { updFocusGuard = false; const sc = $('updateBody'); if (sc) sc.scrollTop = 0; }, 400);
+    scheduleRender();
+    // 等这一下点击手势收尾，避免系统把手势落点处的页内输入框自动聚焦（弹键盘）
+    setTimeout(() => {
+      try {
+        const ae = document.activeElement;
+        if (ae && ae.id && ae.id.indexOf('upd') === 0 && ae.blur) ae.blur();
+        const sc = $('updateBody'); if (sc) sc.scrollTop = 0;
+      } catch (e) {}
+    }, 60);
+    updCheck();
+  }
+  async function updCheck() {
+    if (updBusy) return;
+    updBusy = true;
+    state.upd.msg = '正在连接 ' + updSrcLabel() + '…'; state.upd.msgBad = false;
+    scheduleRender();
+    try {
+      const r = await S.update.check({ force: true });
+      if (!r.ok) { state.upd.msg = '检查失败：' + r.error.message; state.upd.msgBad = true; }
+      else if (r.data.hasNew) { state.upd.msg = '发现新版本 v' + r.data.latest.name; state.upd.msgBad = false; }
+      else { state.upd.msg = '已是最新版本 v' + (state.upd.curName || r.data.latest.name); state.upd.msgBad = false; }
+    } catch (e) { state.upd.msg = '检查失败：' + (e && e.message ? e.message : e); state.upd.msgBad = true; }
+    finally { updBusy = false; scheduleRender(); }
+  }
+  async function updDownload() {
+    if (updBusy) return;
+    updBusy = true;
+    state.upd.msg = '正在下载…'; state.upd.msgBad = false;
+    scheduleRender();
+    try {
+      const r = await S.update.download();
+      if (!r.ok) { state.upd.msg = '下载失败：' + r.error.message; state.upd.msgBad = true; }
+      else { state.upd.msg = '下载完成，点「立即安装」'; state.upd.msgBad = false; }
+    } catch (e) { state.upd.msg = '下载失败：' + (e && e.message ? e.message : e); state.upd.msgBad = true; }
+    finally { updBusy = false; scheduleRender(); }
+  }
+  async function updInstall() {
+    if (updBusy) return;
+    updBusy = true;
+    try {
+      const r = await S.update.install();
+      if (!r.ok) { state.upd.msg = '安装失败：' + r.error.message; state.upd.msgBad = true; }
+      else if (r.data === 'need_perm') { state.upd.msg = '请打开「允许安装未知应用」后返回，会自动继续安装'; state.upd.msgBad = false; }
+      else { state.upd.msg = '已调起系统安装器，按提示完成安装'; state.upd.msgBad = false; }
+    } catch (e) { state.upd.msg = '安装失败：' + (e && e.message ? e.message : e); state.upd.msgBad = true; }
+    finally { updBusy = false; scheduleRender(); }
   }
 
   /* ---------- 交互 ---------- */
@@ -250,30 +328,37 @@ export function createMainController({ services, bus, clock }) {
       if (act === 'openAbout') { openPage('aboutPage', true); return; }
       if (act === 'openChangelog') { openPage('changelogPage', true); return; }
       if (act === 'openDonate') { openPage('donatePage', true); return; }
-      if (act === 'checkUpdate') {
-        if (updBusy) return;
-        updBusy = true;
-        try {
-          toast('正在检查更新…');
-          const r = await S.update.check({ force: true });
-          if (!r.ok) { toast(r.error.message); return; }
-          if (!r.data.hasNew) { toast('已是最新版本 v' + r.data.latest.name); return; }
-          const latest = r.data.latest;
-          const sizeTxt = latest.size ? ('安装包 ' + (latest.size / 1048576).toFixed(1) + ' MB') : '';
-          const notesTxt = (latest.notes || []).slice(0, 3).map((n) => '· ' + String(n).replace(/^【[^】]*】/, '')).join('\n');
-          const yes = await confirmDialog('发现新版本 v' + latest.name, (sizeTxt + (notesTxt ? '\n' + notesTxt : '')).trim() + '\n是否下载并安装？');
-          if (!yes) return;
-          toast('开始下载…');
-          let lastPct = -10;
-          const d = await S.update.download((pct) => { const p = Math.floor(pct / 10) * 10; if (p >= lastPct + 10) { lastPct = p; toast('下载中 ' + Math.round(pct) + '%'); } });
-          if (!d.ok) { toast(d.error.message); return; }
-          toast('下载完成，正在打开安装页…');
-          const inst = await S.update.install();
-          if (!inst.ok) toast(inst.error.message);
-        } finally { updBusy = false; }
+      if (act === 'openUpdate') return openUpdate();
+      if (act === 'checkUpdate') return openUpdate();
+      if (act === 'updCheck') return updCheck();
+      if (act === 'updSrc') { const v = t.dataset.v === 'gitee' ? 'gitee' : 'gh'; if ((state.settings.updSrc || 'gh') === v) return; await S.settings.patch({ updSrc: v }); state.upd.msg = '已切换到 ' + (v === 'gitee' ? 'Gitee 国内镜像' : 'GitHub 主仓库'); state.upd.msgBad = false; await reload(false); return; }
+      if (act === 'updOpenPage') {
+        const gitee = (state.settings.updSrc || 'gh') === 'gitee';
+        const url = gitee ? 'https://gitee.com/kak007/pocket-ledger/releases' : 'https://github.com/grgwhi/pocket-ledger/releases';
+        const r = S.nativePort && S.nativePort.openUrl ? S.nativePort.openUrl(url) : null;
+        if (!r || r.ok === false) { state.upd.msg = '打不开浏览器，请手动访问：' + url; state.upd.msgBad = true; scheduleRender(); }
+        return;
+      }
+      if (act === 'updDownload') return updDownload();
+      if (act === 'updInstall') return updInstall();
+      if (act === 'updSaveCfg') {
+        const a = String(($('updGhIn') || {}).value || '').trim();
+        const b = String(($('updGiteeIn') || {}).value || '').trim();
+        const okUrl = (v) => v === '' || /^https?:\/\//.test(v);
+        if (!okUrl(a) || !okUrl(b)) { state.upd.msg = '地址需以 https:// 开头'; state.upd.msgBad = true; scheduleRender(); return; }
+        await S.settings.patch({ updGh: a, updGitee: b });
+        state.upd.msg = '更新地址已保存'; state.upd.msgBad = false;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        await reload(false);
         return;
       }
       if (t.dataset.id) { const r = await S.records.get(t.dataset.id); if (r.ok) openEntry(r.data); return; }
+    });
+    document.addEventListener('focusin', (ev) => {
+      if (updFocusGuard && ev.target && ev.target.id && ev.target.id.indexOf('upd') === 0) {
+        try { ev.target.blur(); } catch (e) {}
+        const sc = $('updateBody'); if (sc) sc.scrollTop = 0;
+      }
     });
     document.addEventListener('input', async (ev) => {
       if (ev.target.id === 'searchInput') { state.query.q = ev.target.value.trim(); state.pageNo = 1; await refreshList(false); scheduleRender(); }

@@ -185,7 +185,7 @@ export function createUpdateService({ native, settings, bus, clock }) {
   let state = { status: 'idle', percent: 0, latest: null, error: null, path: '', source: '', checkedAt: 0 };
   const emit = () => bus.emit(EVENTS.UPDATE_STATE, Object.assign({}, state));
   const DEFAULT_GH = 'https://github.com/grgwhi/pocket-ledger/releases/latest/download/update.json';
-  const DEFAULT_GITEE = 'https://gitee.com/kak007/pocket-ledger/raw/main/update.json';
+  const DEFAULT_GITEE = 'https://gitee.com/kak007/pocket-ledger/raw/master/update.json';
   const CHECK_TTL = 6 * 3600 * 1000; // 6 小时内不重复联网检查
 
   async function urls() {

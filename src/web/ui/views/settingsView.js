@@ -62,7 +62,7 @@ export function settingsView(s) {
   <div class="card">
     <div class="row" data-act="openAbout"><div><div class="lbl">关于软件</div><div class="sub2">作者与免责声明</div></div><span>›</span></div>
     <div class="row" data-act="openChangelog"><div><div class="lbl">更新日志</div><div class="sub2">各版本改动</div></div><span>›</span></div>
-    <div class="row" data-act="checkUpdate"><div><div class="lbl">检查更新</div><div class="sub2">GitHub 主仓库 · Gitee 镜像</div></div><span>›</span></div>
+    <div class="row" data-act="openUpdate"><div><div class="lbl">检查更新</div><div class="sub2">${s.upd && s.upd.curName ? '当前 v' + esc(s.upd.curName) + ' · ' : ''}GitHub 主仓库 · Gitee 镜像</div></div><span>›</span></div>
     <div class="row" data-act="openDonate"><div><div class="lbl">捐赠</div><div class="sub2">请我喝杯咖啡</div></div><span>›</span></div>
   </div>`;
 }

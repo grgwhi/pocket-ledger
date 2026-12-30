@@ -85,6 +85,15 @@ async function boot() {
     const v = 'v' + r.data.name;
     ['verLine', 'aboutVer', 'aboutVer2', 'dnVer', 'dnVer2'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = v; });
   }).catch(() => {});
+  // 启动时静默检查更新（设置 → 软件更新 里可关）
+  settings.get().then((r) => {
+    const st = (r && r.ok && r.data) || {};
+    if (!st.updAuto) return null;
+    return update.check({ silent: true }).then((res) => {
+      if (res && res.ok && res.data && res.data.hasNew) ctrl.toast('发现新版本 v' + res.data.latest.name + '，点「我的 → 检查更新」查看');
+      return res;
+    });
+  }).catch(() => {});
 }
 
 if (typeof document !== 'undefined') {
