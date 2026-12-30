@@ -101,6 +101,18 @@ window.addEventListener('unhandledrejection',function(ev){window.onerror('unhand
   <div class="about-bar"><button class="btn mini ghost" data-close="changelogPage" aria-label="返回">‹</button><span>更新日志</span></div>
   <div class="about-scroll">
     <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v96 · 趋势图滑动修复</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 趋势窗口固定以最新月收尾，点柱子切月不再把窗口拉跑<br>· 12 个月逐月补零（无记录月份也占一列），去掉 scroll-snap 吸附<br>· 重绘保留横向滚动位置，当前所选月份高亮</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v92–v95 · 恢复与修复</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· v95 筛选标签点不掉修复（data-clr 未接入点击委托）<br>· v94 照片识账重做并用真机截图训练（长截图多笔 / 详情单笔）<br>· v93 恢复「软件更新」独立页（版本/更新源/检查·下载·安装/自动检查）<br>· v92 恢复「应用图标与名称」（6 图标 × 4 名称）</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
+      <h3 style="margin:0 0 8px;font-size:15px">v89–v91 · 检测更新与隐藏金额</h3>
+      <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· v91 检查更新崩溃修复、主题色值对齐<br>· v90 眼睛按钮切换隐藏金额，隐藏范围扩至全界面<br>· v89 趋势横向滚动、检测更新双源回退 / 缓存 / 校验 / 进度</div>
+    </div>
+    <div class="about-card" style="padding:12px 16px">
       <h3 style="margin:0 0 8px;font-size:15px">v89 · 趋势滑动 / 检测更新 / 引导栏</h3>
       <div style="font-size:12.8px;color:var(--t-sub);line-height:1.9">· 趋势图改为横向滚动（每柱固定宽度、可拖动、自动定位最新月）<br>· 检测更新：主备源自动切换、6 小时缓存、清单校验、下载镜像回退与进度、更新要点提示<br>· 提示引导栏统一为带标签的圆角提示条</div>
     </div>
