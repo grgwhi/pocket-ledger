@@ -284,3 +284,68 @@ body.ui-tight .nav, body.ui-tight .sheet{
 @media (prefers-reduced-motion: reduce){
   body[class*="ui-"] *{ transition: none !important; animation: none !important; }
 }
+
+/* ============================================================
+   v102 · 底部导航（引导栏）指示块随风格 + 风格切换过渡 + 横屏收紧
+   ============================================================ */
+
+/* ---------- M. 底部导航指示块：几何/颜色都由风格决定，不再和按钮自身样式打架 ---------- */
+body.ui-glass .nav{ --nav-in:6px; --nav-in-radius:18px; --nav-ind:linear-gradient(135deg,var(--t-primary2),var(--t-primary)); }
+body.ui-line .nav{ --nav-in:4px; --nav-in-radius:8px; --nav-ind:transparent; --nav-ind-shadow:inset 0 0 0 1px var(--t-line); }
+body.ui-line .nav button.on{ color:var(--t-text); box-shadow:none; }
+body.ui-tile .nav{ --nav-in:4px; --nav-in-radius:10px; --nav-ind:var(--t-accent2); --nav-ind-shadow:none; }
+body.ui-tile .nav button.on{ color:#1a1408; }
+body.ui-brutal .nav{ --nav-in:4px; --nav-in-radius:6px; --nav-ind:var(--t-text); --nav-ind-shadow:none; }
+body.ui-brutal .nav button.on{ color:var(--t-bg); }
+body.ui-grid .nav{ --nav-in:4px; --nav-in-radius:10px; --nav-ind:transparent; --nav-ind-shadow:inset 0 0 0 1.5px var(--t-accent2); }
+body.ui-grid .nav button.on{ color:var(--t-text); box-shadow:none; }
+body.ui-mono .nav{ --nav-in:3px; --nav-in-radius:2px; --nav-ind:transparent; --nav-ind-shadow:inset 0 -2px 0 var(--t-accent2); }
+body.ui-mono .nav button.on{ color:var(--t-accent2); box-shadow:none; }
+body.ui-pill .nav{ --nav-in:7px; --nav-in-radius:999px; }
+body.ui-tight .nav{ --nav-in:5px; --nav-in-radius:14px; padding:5px; }
+body.ui-soft .nav{ --nav-in:6px; --nav-in-radius:14px; }
+body.ui-soft .nav button.on{ box-shadow:none; }
+
+/* ---------- N. 切换界面风格时的过渡：只在切换瞬间挂 .ui-anim（180ms，仅颜色/描边/阴影/圆角） ---------- */
+body.ui-anim .card, body.ui-anim .item, body.ui-anim .ie-card, body.ui-anim .fgrid, body.ui-anim .hero,
+body.ui-anim .about-card, body.ui-anim .about-terms, body.ui-anim .about-hero, body.ui-anim .ins,
+body.ui-anim .search, body.ui-anim .nav, body.ui-anim .sheet, body.ui-anim .btn, body.ui-anim .chip,
+body.ui-anim .fcell .fi, body.ui-anim .item .ic, body.ui-anim .switch, body.ui-anim .month-switch,
+body.ui-anim .brand .logo, body.ui-anim .guide-bar, body.ui-anim .heat-cell, body.ui-anim .kpad .kb,
+body.ui-anim .cat, body.ui-anim .ah-logo, body.ui-anim .term .n, body.ui-anim .toast, body.ui-anim .teal,
+body.ui-anim .ie-card .amt, body.ui-anim .card h3{
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out), border-radius 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+/* 风格说明行：允许换行，不再被 .sub2 的单行省略号切掉 */
+.ui-desc{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.6; }
+
+/* ---------- O. 横屏 / 矮视口（高度 ≤ 560px）：收紧纵向留白，底栏不再压住太多内容 ---------- */
+@media (max-height: 560px){
+  body{ padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)); }
+  .topbar{ padding:10px 14px 2px; }
+  .brand .logo{ width:32px; height:32px; border-radius:10px; font-size:14px; }
+  .brand h1{ font-size:15px; }
+  .hero{ margin:8px 12px 0; padding:12px 14px; border-radius:18px; }
+  .hero .net{ font-size:clamp(26px,5vw,32px); margin:3px 0 5px; }
+  .ie-row{ margin:8px 12px 0; }
+  .ie-card{ padding:9px 12px; border-radius:14px; }
+  .ie-card .amt{ font-size:17px; margin-top:3px; }
+  .fgrid{ margin:8px 12px 0; padding:8px 4px; gap:6px 2px; border-radius:14px; }
+  .fcell .fi{ width:34px; height:34px; font-size:16px; border-radius:11px; }
+  .fcell{ font-size:10px; gap:3px; }
+  .search-row{ margin:8px 12px 0; }
+  .chips{ margin:8px 12px 0; }
+  .card{ margin:8px 12px 0; padding:10px 12px; border-radius:15px; }
+  .card h3{ margin:2px 0 8px; font-size:13px; }
+  .row{ padding:8px 0; }
+  .nav{ --nav-in:5px; --nav-in-radius:14px; height:54px; right:74px; bottom:calc(8px + env(safe-area-inset-bottom,0px)); border-radius:18px; padding:5px; }
+  .nav button{ font-size:10px; gap:2px; }
+  .nav button svg{ width:17px; height:17px; }
+  .fab{ width:54px; height:54px; font-size:26px; line-height:50px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom,0px)); }
+  body.ui-tight .nav{ height:48px; }
+  .item{ margin:0 12px 6px; padding:9px 11px; border-radius:13px; }
+  .sec{ margin:12px 14px 6px; }
+  body{ --nav-h-offset:0px; }
+}

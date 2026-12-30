@@ -164,6 +164,28 @@ t('splash.css 含 4 款风格与 3 档时长变量', () => {
   assert.ok(html.includes('pl_splash') && html.includes("classList.add('sp-'"));
   assert.ok(html.includes('class="sp-ink"') && html.includes('class="sp-wave"') && html.includes('class="sp-ring"'));
 });
+t('底部导航指示块：走变量几何 + 220ms ease-out（不再弹簧回弹）', () => {
+  const css = fs.readFileSync(new URL('../web/ui/theme/motion.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('--nav-in:6px') && css.includes('transform:translateX(calc(var(--ni,0) * 100%))'));
+  assert.ok(css.includes('transition:transform 220ms var(--ease-out)'));
+  assert.ok(!css.includes('transition:transform 320ms var(--ease-spring)'), '旧的 320ms 弹簧位移已移除');
+  const g = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
+  ['ui-line', 'ui-tile', 'ui-brutal', 'ui-grid', 'ui-mono', 'ui-pill', 'ui-tight', 'ui-soft'].forEach((k) => {
+    assert.ok(new RegExp('body\\.' + k + ' \\.nav\\{ --nav-in').test(g), '缺少 ' + k + ' 的指示块几何');
+  });
+});
+t('切换界面风格：快路径（不整页重绘）+ 180ms 过渡层', () => {
+  const js = fs.readFileSync(new URL('../web/ui/controllers/mainController.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('async function applyUiStyleQuick'));
+  assert.ok(js.includes("document.body.classList.add('ui-anim')"));
+  assert.ok(js.includes('quietRender = true'));
+  assert.ok(js.includes('async function applySplashQuick'));
+  assert.ok(js.includes("document.querySelectorAll('[data-uistyle]').forEach((b) => b.classList.toggle('on'"));
+  const g = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
+  assert.ok(g.includes('body.ui-anim .card') && g.includes('180ms var(--ease-out)'));
+  assert.ok(g.includes('.ui-desc{'));
+  assert.ok(g.includes('@media (max-height: 560px)'));
+});
 t('全屏页（关于/捐赠/更新日志）不再透明（修复穿帮）', () => {
   const css = fs.readFileSync(new URL('../web/ui/theme/uistyles-global.css', import.meta.url), 'utf8');
   assert.ok(!/body\.ui-(glass|soft|grid) \.about-page[^{]*\{\s*background:\s*transparent/.test(css));

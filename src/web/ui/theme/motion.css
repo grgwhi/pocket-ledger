@@ -56,11 +56,15 @@ button{ -webkit-appearance:none; appearance:none }
 }
 body.smooth *{animation:none !important;transition:none !important}
 
-/* ---- 导航指示胶囊（Gooey 风格）：单一滑移指示块 ---- */
-.nav{isolation:isolate}
-.nav:before{content:"";position:absolute;z-index:0;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 3);border-radius:16px;
-  background:var(--t-primary);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.18);
-  transform:translateX(calc(var(--ni,0) * 100%));transition:transform 320ms var(--ease-spring)}
+/* ---- 导航指示块：单一滑移指示，几何全部走变量（各界面风格可改） ----
+   emil-design-eng：底栏切页属于高频动作 → 时长压到 220ms、只用 transform，不用 320ms 弹簧 */
+.nav{isolation:isolate;--nav-in:6px;--nav-in-radius:16px;--nav-ind:var(--t-primary);
+  --nav-ind-shadow:inset 0 1.2px 0 rgba(255,255,255,.18)}
+.nav:before{content:"";position:absolute;z-index:0;top:var(--nav-in);bottom:var(--nav-in);left:var(--nav-in);
+  width:calc((100% - var(--nav-in) * 2) / 3);border-radius:var(--nav-in-radius);
+  background:var(--nav-ind);box-shadow:var(--nav-ind-shadow);
+  transform:translateX(calc(var(--ni,0) * 100%));transition:transform 220ms var(--ease-out);
+  will-change:transform}
 .nav button{position:relative;z-index:1;background:transparent!important}
 .nav button.on{background:transparent!important;color:var(--t-ink-on-primary)}
 

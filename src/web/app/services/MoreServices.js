@@ -93,7 +93,6 @@ export function createAppearanceService({ settings, bus, clock }) {
     async setUiStyle(id) {
       if (UI_STYLE_IDS.indexOf(id) < 0) return err('INVALID_ARG', '未知的界面风格');
       const r = await settings.patch({ uiStyle: id });
-      if (r.ok) bus.emit(EVENTS.THEME, { uiStyle: id });
       return r;
     },
     splashStyles: () => ok(SPLASH_STYLES),
@@ -102,7 +101,7 @@ export function createAppearanceService({ settings, bus, clock }) {
       if (SPLASH_STYLE_IDS.indexOf(style) < 0) return err('INVALID_ARG', '未知的开屏风格');
       if (SPLASH_SPEED_IDS.indexOf(speed) < 0) return err('INVALID_ARG', '未知的开屏时长');
       const r = await settings.patch({ splashStyle: style, splashSpeed: speed });
-      if (r.ok) { applySplash(style, speed); bus.emit(EVENTS.THEME, { splashStyle: style, splashSpeed: speed }); }
+      if (r.ok) applySplash(style, speed);
       return r;
     },
     applyToBody(st, doc) {

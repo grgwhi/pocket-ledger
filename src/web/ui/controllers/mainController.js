@@ -5,7 +5,7 @@ import { toCents, evalKeypad } from '../../domain/money.js';
 import { ymdOf, mk, shiftMonth } from '../../domain/date.js';
 import { monthRange } from '../../domain/analytics/aggregate.js';
 import { EVENTS } from '../../app/bus.js';
-import { APP_ICONS, APP_NAMES, parseAppearance } from '../../domain/appearance/appearance.js';
+import { APP_ICONS, APP_NAMES, parseAppearance, UI_STYLES, SPLASH_STYLES, SPLASH_SPEEDS, splashMeta } from '../../domain/appearance/appearance.js';
 import { promptDialog, confirmDialog, closeDialog } from '../components/dialog.js';
 
 export function createMainController({ services, bus, clock }) {
@@ -248,6 +248,47 @@ export function createMainController({ services, bus, clock }) {
 
   async function svcToast(r) { if (r && r.ok === false) toast((r.error && r.error.message) || '操作失败'); return r && r.ok; }
 
+  // 界面风格：瞬时换 body 类 + 只更新 chip / 说明文字，不整页重绘（避免闪一下 + 滚动跳动）
+  let uiStyleBusy = false;
+  async function applyUiStyleQuick(id) {
+    const prev = state.settings.uiStyle || 'classic';
+    if (id === prev || uiStyleBusy) return;
+    if (!UI_STYLES.some((u) => u.id === id)) return;
+    uiStyleBusy = true;
+    state.settings.uiStyle = id;
+    try {
+      S.appearance.applyToBody(Object.assign({}, state.settings, { wallImage: state.settings.wallImage }));
+      // 180ms 颜色/描边过渡层，只在切换瞬间挂上
+      document.body.classList.add('ui-anim');
+      clearTimeout(applyUiStyleQuick._t);
+      applyUiStyleQuick._t = setTimeout(() => document.body.classList.remove('ui-anim'), 240);
+      document.querySelectorAll('[data-uistyle]').forEach((b) => b.classList.toggle('on', b.dataset.uistyle === id));
+      const descEl = $('uiStyleDesc');
+      if (descEl) descEl.textContent = '当前：' + (UI_STYLES.find((u) => u.id === id) || UI_STYLES[0]).desc;
+      quietRender = true;
+      try { const r = await S.appearance.setUiStyle(id); if (r && r.ok === false) toast((r.error && r.error.message) || '切换失败'); }
+      finally { quietRender = false; }
+    } finally { uiStyleBusy = false; }
+  }
+
+  // 开屏动画风格 / 时长：同样只更新 chip 与说明，不整页重绘
+  async function applySplashQuick(style, speed) {
+    const st = state.settings.splashStyle || 'prism';
+    const sp = state.settings.splashSpeed || 'normal';
+    if (style === st && speed === sp) return;
+    state.settings.splashStyle = style;
+    state.settings.splashSpeed = speed;
+    document.querySelectorAll('[data-splash]').forEach((b) => b.classList.toggle('on', b.dataset.splash === style));
+    document.querySelectorAll('[data-splashspeed]').forEach((b) => b.classList.toggle('on', b.dataset.splashspeed === speed));
+    const m = splashMeta(style, speed);
+    const d = (SPLASH_STYLES.find((x) => x.id === m.style) || SPLASH_STYLES[0]).desc;
+    const descEl = $('splashDesc');
+    if (descEl) descEl.textContent = '当前：' + m.styleName + ' · ' + m.speedName + '（约 ' + ((m.inMs + m.fadeMs) / 1000).toFixed(2) + ' 秒）— ' + d;
+    quietRender = true;
+    try { const r = await S.appearance.setSplash(style, speed); if (r && r.ok === false) toast((r.error && r.error.message) || '切换失败'); }
+    finally { quietRender = false; }
+  }
+
   // 应用图标与名称：走原生 activity-alias 切换（仅安装版可用）
   function applyAppearance(icon, name) {
     const p = parseAppearance(icon + ',' + name);
@@ -313,9 +354,10 @@ export function createMainController({ services, bus, clock }) {
       if (t.dataset.cat) { state.entry.cat = t.dataset.cat; $('entryBody').innerHTML = entrySheetView(state); return; }
       if (t.dataset.flag) { state.entry[t.dataset.flag] = !state.entry[t.dataset.flag]; $('entryBody').innerHTML = entrySheetView(state); return; }
       if (t.dataset.theme) { await svcToast(await S.appearance.setTheme(t.dataset.theme)); await reload(false); return; }
-      if (t.dataset.uistyle) { await svcToast(await S.appearance.setUiStyle(t.dataset.uistyle)); await reload(false); return; }
-      if (t.dataset.splash) { await svcToast(await S.appearance.setSplash(t.dataset.splash, state.settings.splashSpeed || 'normal')); await reload(false); return; }
-      if (t.dataset.splashspeed) { await svcToast(await S.appearance.setSplash(state.settings.splashStyle || 'prism', t.dataset.splashspeed)); await reload(false); return; }
+      if (t.dataset.uistyle) return applyUiStyleQuick(t.dataset.uistyle);
+      if (t.dataset.splash) return applySplashQuick(t.dataset.splash, state.settings.splashSpeed || 'normal');
+      if (t.dataset.splashspeed) return applySplashQuick(state.settings.splashStyle || 'prism', t.dataset.splashspeed);
+
       if (t.dataset.appicon !== undefined) return applyAppearance(Number(t.dataset.appicon) || 0, state.appName);
       if (t.dataset.appname !== undefined) return applyAppearance(state.appIcon, Number(t.dataset.appname) || 0);
       if (t.dataset.toggle) { await toggleSetting(t.dataset.toggle, !t.classList.contains('on')); return; }
@@ -518,7 +560,9 @@ export function createMainController({ services, bus, clock }) {
   }
   function openPage(id, on) { const el = $(id); if (el) el.classList.toggle('on', on); }
 
-  bus.on('*', () => scheduleRender());
+  // quietRender：外观类切换期间不排队整页重绘（否则页面会闪一下、滚动位置跳动）
+  let quietRender = false;
+  bus.on('*', () => { if (quietRender) return; scheduleRender(); });
 
   return {
     state, reload, bind, toast, openEntry, promptBudget,
