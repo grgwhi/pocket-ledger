@@ -1,6 +1,7 @@
 import { esc } from '../views/listView.js';
 import { fmtC, toCents } from '../../domain/money.js';
 import { promptDialog } from '../components/dialog.js';
+import { parsePhotoText } from '../../domain/photo/bill.js';
 
 // 功能中心（九宫格面板）+ 筛选弹层 + 导入/快照/AI 面板
 export function createFuncController({ services: S, ctrl, catOf }) {
@@ -68,12 +69,13 @@ export function createFuncController({ services: S, ctrl, catOf }) {
         <div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="tgName" placeholder="标签名" maxlength="12"><button class="btn mini" data-fact="tagAdd">添加</button></div>`);
     },
     photo: async () => {
-      panel('照片识账', `<div class="sub2">选择相册里的账单/支付截图，离线 OCR 识别后生成候选记录（可多笔）</div>
+      state._ocrDrafts = [];
+      panel('照片识账', `<div class="sub2">选择相册里的账单/支付截图，离线 OCR 识别后生成候选记录（支持微信支付长截图多笔）</div>
         <input type="file" id="ocrFile" accept="image/*" class="hidden">
-        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn mini" data-fact="ocrPick">选择图片</button></div>
-        <div class="fld">或直接粘贴账单文本（每行一笔）</div>
-        <textarea id="ocrText" rows="4" placeholder="例如：2026-12-01 美团 23.50 支出"></textarea>
-        <button class="btn mini" data-fact="ocrParseText" style="margin-top:8px">解析文本</button>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn mini" data-fact="ocrPick">选择图片</button><button class="btn mini ghost" data-fact="ocrClip">读取剪贴板文字</button></div>
+        <div class="fld">或直接粘贴账单文本（微信支付聊天列表 / 账单详情页）</div>
+        <textarea id="ocrText" rows="4" placeholder="粘贴 OCR 文字，如：支付时间 2026年12月29日 11:42:16 / 土家酱香饼 / -5.00"></textarea>
+        <button class="btn mini ghost" data-fact="ocrParseText" style="margin-top:8px">解析文本</button>
         <div id="ocrOut" style="margin-top:10px;font-size:12px;color:var(--t-sub)"></div>`);
     },
     autoimport: async () => {
@@ -121,12 +123,14 @@ export function createFuncController({ services: S, ctrl, catOf }) {
       case 'debtAdd': { const r = await S.plans.addDebt({ kind: $v('dbKind'), who: $v('dbWho'), cents: toCents($v('dbAmt')), note: $v('dbNote') }); if (!r.ok) toast(r.error.message); await open('debt'); break; }
       case 'tagAdd': { const r = await S.tag.add($v('tgName')); if (!r.ok) toast(r.error.message); await open('tags'); break; }
       case 'ocrPick': $('ocrFile').click(); break;
-      case 'ocrParseText': {
-        const r = await parseOcrText($v('ocrText'));
-        $('ocrOut').innerHTML = r.length ? r.map((d, i) => `<div class="row"><div><div class="lbl">${d.type === 'income' ? '收入' : '支出'} ${fmtC(d.cents)}</div><div class="sub2">${esc(d.date)} ${esc(d.note || '')}</div></div></div>`).join('') + `<button class="btn mini" data-fact="ocrImport" style="margin-top:8px">导入 ${r.length} 笔</button>` : '没有解析到记录';
-        state._ocrDrafts = r; break;
+      case 'ocrClip': { const r = await S.nativePort.getClipboard(); const t = (r && r.ok ? String(r.data || '') : '').trim(); if (!t) { $('ocrOut').textContent = '剪贴板里没有文字'; break; } $('ocrText').value = t; await ocrHandleText(t); break; }
+      case 'ocrParseText': await ocrHandleText($v('ocrText')); break;
+      case 'ocriImport': {
+        const chosen = (state._ocrDrafts || []).filter((d) => d.sel);
+        if (!chosen.length) { $('ocrOut').textContent = '没有勾选任何一笔'; break; }
+        await ocrImportDrafts(chosen);
+        break;
       }
-      case 'ocrImport': { const r = await S.records.bulkCreate(state._ocrDrafts || [], { dedupe: true }); toast(r.ok ? ('已导入 ' + r.data.added + ' 笔') : r.error.message); close(); await ctrl.reload(false); break; }
       case 'openNotif': S.nativePort.openNotificationAccess(); break;
       case 'openStart': S.nativePort.openAutoStart(); break;
       case 'saveApps': await S.autoImport.setAppFilter(state.settings.apps || {}); toast('已保存'); break;
@@ -136,34 +140,62 @@ export function createFuncController({ services: S, ctrl, catOf }) {
   });
   document.addEventListener('change', async (ev) => {
     if (ev.target.id === 'ocrFile' && ev.target.files && ev.target.files[0]) {
-      const f = ev.target.files[0]; const rd = new FileReader();
+      const f = ev.target.files[0];
+      if (f.size > 12 * 1024 * 1024) { $('ocrOut').textContent = '图片太大（>12MB），请裁剪后再试'; ev.target.value = ''; return; }
+      const rd = new FileReader();
       rd.onload = async () => {
-        $('ocrOut').textContent = '识别中…';
+        $('ocrOut').textContent = '正在识别图片中的文字…';
+        const tk = (state._ocrToken = (state._ocrToken || 0) + 1);
+        setTimeout(() => { const el = $('ocrOut'); if (state._ocrToken === tk && el && /正在识别/.test(el.textContent || '')) el.textContent = '识别超时。可点「读取剪贴板文字」或把文字粘贴到上方再点「解析文本」。'; }, 25000);
         const r = await S.nativePort.ocrImage(rd.result);
-        if (!r.ok) { $('ocrOut').textContent = r.error.message; return; }
-        const drafts = await parseOcrText(r.data);
-        state._ocrDrafts = drafts;
-        $('ocrOut').innerHTML = drafts.length ? drafts.map((d) => `<div class="row"><div><div class="lbl">${d.type === 'income' ? '收入' : '支出'} ${fmtC(d.cents)}</div><div class="sub2">${esc(d.date)} ${esc(d.note || '')}</div></div></div>`).join('') + `<button class="btn mini" data-fact="ocrImport" style="margin-top:8px">导入 ${drafts.length} 笔</button>` : '没有识别到记录';
+        if (state._ocrToken !== tk) return;
+        if (!r.ok) { $('ocrOut').textContent = '识别失败：' + r.error.message; return; }
+        const text = String(r.data || '').trim();
+        if (!text) { $('ocrOut').textContent = '没有识别到文字，换一张更清晰 / 更亮的截图试试'; return; }
+        $('ocrText').value = text;
+        await ocrHandleText(text);
       };
       rd.readAsDataURL(f);
+      ev.target.value = '';
     }
   });
 
-  async function parseOcrText(text) {
-    const lines = String(text || '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
-    const out = [];
-    lines.forEach((l) => {
-      const m = l.match(/(?:¥|￥)?\s*(\d+(?:\.\d{1,2})?)\s*元?/);
-      const dm = l.match(/(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);
-      if (!m) return;
-      const cents = toCents(m[1]); if (!(cents > 0)) return;
-      const date = dm ? (dm[1] + '-' + String(dm[2]).padStart(2, '0') + '-' + String(dm[3]).padStart(2, '0')) : clockToday();
-      const type = /收入|收款|到账|退款/.test(l) ? 'income' : 'expense';
-      const note = l.replace(m[0], '').replace(dm ? dm[0] : '', '').replace(/(支出|收入|收款|到账|退款)/g, '').trim().slice(0, 40);
-      out.push({ type, cat: 'other', cents, date, note, account: '', member: '我', aa: 1, auto: false });
-    });
-    return out;
+  // OCR 文本 / 粘贴文本 → 草稿（多笔显示勾选列表，单笔直接进记账弹层）
+  async function ocrHandleText(text) {
+    const src = String(text || '').trim();
+    if (!src) { $('ocrOut').textContent = '请先选择图片或粘贴账单文本'; return; }
+    const accounts = (state.settings && state.settings.accounts) || ['现金', '微信', '支付宝', '银行卡'];
+    const drafts = parsePhotoText(src, { accounts });
+    state._ocrDrafts = drafts.map((d) => Object.assign({}, d, { sel: true }));
+    if (!drafts.length) { $('ocrOut').textContent = '没有解析到记录。请确认截图里有金额（如 ¥4.00 / -5.00）和商户名'; return; }
+    if (drafts.length === 1) {
+      const d = drafts[0];
+      close();
+      ctrl.openEntry({ type: d.type, cat: d.cat, expr: (d.cents / 100).toFixed(2), date: d.date, note: d.note, account: d.account, member: '我', ts: d.ts, id: null, refunded: false, reimb: false });
+      toast('已识别 ' + (d.note || '') + ' ' + fmtC(d.cents) + '（' + (d.type === 'income' ? '收入' : '支出') + '）');
+      return;
+    }
+    renderOcrDrafts();
   }
+  function renderOcrDrafts() {
+    const list = state._ocrDrafts || [];
+    const box = $('ocrOut'); if (!box) return;
+    const sel = list.filter((d) => d.sel);
+    let sum = 0; sel.forEach((d) => { sum += d.cents; });
+    box.innerHTML = `<div class="row" style="padding:6px 0"><div><div class="lbl">识别到 ${list.length} 笔（已选 ${sel.length}）</div><div class="sub2">点条目可取消/勾选，确认后一次记入 · 合计 ${fmtC(sum)}</div></div></div>` +
+      list.map((d, i) => `<div class="row" data-ocri="${i}"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--t-line);background:${d.sel ? 'var(--t-accent2)' : 'transparent'};color:#1a1408;font-size:13px;font-weight:800;flex:none">${d.sel ? '✓' : ''}</span><div style="min-width:0"><div class="lbl">${esc(d.note || '未知商户')}</div><div class="sub2">${esc(String(d.date || '').slice(5))} ${esc(d.time || '')} · ${d.type === 'income' ? '收入' : '支出'} · ${esc(catOf(d.type, d.cat).name)}${d.account ? ' · ' + esc(d.account) : ''}</div></div></div><span style="font-weight:800;color:${d.type === 'income' ? 'var(--t-inc)' : 'var(--t-exp)'};white-space:nowrap">${d.type === 'income' ? '+' : '-'}${fmtC(d.cents)}</span></div>`).join('') +
+      `<button class="btn mini" data-fact="ocriImport" style="margin-top:10px">记入选中的 ${sel.length} 笔</button>`;
+    box.querySelectorAll('[data-ocri]').forEach((el) => { el.onclick = () => { const d = list[Number(el.dataset.ocri)]; if (d) { d.sel = !d.sel; renderOcrDrafts(); } }; });
+  }
+  async function ocrImportDrafts(chosen) {
+    const r = await S.records.bulkCreate(chosen.map((d) => ({ type: d.type, cat: d.cat, cents: d.cents, date: d.date, note: d.note, account: d.account || '', member: '我', aa: 1, auto: false })), { dedupe: true });
+    if (!r.ok) { toast(r.error.message); return; }
+    const added = r.data.added, skipped = (r.data.skipped || []).length;
+    toast('已记入 ' + added + ' 笔' + (skipped ? '（跳过重复 ' + skipped + ' 笔）' : ''));
+    close();
+    await ctrl.reload(false);
+  }
+  async function parseOcrText(text) { return parsePhotoText(text, { accounts: (state.settings && state.settings.accounts) || [] }); }
   function clockToday() { return S.clock ? S.clock.today() : new Date().toISOString().slice(0, 10); }
 
   return { open, close, parseOcrText };

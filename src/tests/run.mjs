@@ -22,6 +22,7 @@ import { createPlanService } from '../web/app/services/PlanService.js';
 import { createNativePort } from '../web/infra/native/nativePort.js';
 import { createAutoImportService, createAppearanceService, createUpdateService } from '../web/app/services/MoreServices.js';
 import { xlsxToRows } from '../web/domain/import/xlsx.js';
+import { parsePhotoText, parseBillText, parseBillRecords, billTimeAt } from '../web/domain/photo/bill.js';
 import zlib from 'node:zlib';
 
 let P = 0, F = 0;
@@ -338,6 +339,148 @@ await ta('默认更新源地址：Gitee 用 master 分支', async () => {
   await svc.check({ force: true });
   assert.ok(seen[0].includes('gitee.com') && seen[0].includes('/raw/master/update.json'));
   assert.ok(seen[1].includes('github.com') && seen[1].endsWith('update.json'));
+});
+
+console.log('— 照片识账：真机截图训练样本（微信支付 / 拼多多） —');
+const P_NOW = new Date(2026, 11, 30, 21, 0, 0);
+const P_ACC = ['现金', '微信', '支付宝', '银行卡'];
+const P_T1 = `20:36
+微信支付
+周一 12:18
+杭州深度求索
+使用零钱支付
+¥4.00
+账单详情 >
+周一 13:00
+杭州深度求索
+使用零钱支付
+¥1.00
+账单详情 >
+周一 13:09
+中国移动
+使用零钱支付
+¥5.00
+账单详情 >
+查看订单详情
+查话费余额 >
+周一 13:21
+杭州深度求索
+使用零钱支付
+¥1.00
+账单详情 >
+周一 14:38
+零钱通`;
+const P_T2 = `20:50
+全部账单
+收
+土家酱香饼
+-5.00
+当前状态 支付成功
+支付时间 2026年12月29日 11:42:16
+商品 土家酱香饼
+商户全称 商户_周巧校
+收单机构 拉卡拉支付股份有限公司
+支付方式 零钱
+支付说明 优先支付方式零钱通余额不足，已自动更换支付方式完成支付
+交易单号 4200003231202612298617513880
+商户单号 可在支持的商户扫码退款
+7895087123907188
+账单服务
+对订单有疑惑
+发起群收款
+在此商户的交易
+申请电子凭证
+本服务由财付通提供`;
+const P_T3 = `20:50
+微信支付
+拼多多平台商户
+先用后付订单已完成，已自动支付
+通过零钱扣款
+¥22.25
+按时支付，记入微信支付分记录
+交易详情 >
+下单时间 12月22日 12:29
+管理扣费服务
+查看商家订单
+物流及商品详情 >
+14:33
+拼多多平台商户
+先用后付订单已完成，已自动支付
+通过零钱扣款
+¥19.90
+交易详情 >
+我的账单
+支付服务
+优惠`;
+const P_T4 = `20:50
+拼多多
+喜欢
+等554万+人喜欢
+小程序
+拼着买才便宜 >
+服务
+交易详情
+-19.90
+先用后付
+当前状态 支付成功
+支付时间 2026年12月30日 14:33:58
+商品 先用后付
+收单机构 财付通支付科技有限公司
+支付方式 零钱
+交易单号 4200003289202612304963477476
+查看商家订单
+交易服务
+对订单有疑惑
+发起群收款
+在此商户的交易
+管理扣费服务`;
+
+t('样本1 微信支付聊天列表长截图 → 4 笔（周一时间条 + 分类 + 帐户）', () => {
+  const r = parsePhotoText(P_T1, { now: P_NOW, accounts: P_ACC });
+  assert.equal(r.length, 4);
+  assert.deepEqual(r.map((x) => x.cents), [400, 100, 500, 100]);
+  assert.deepEqual(r.map((x) => x.note), ['杭州深度求索', '杭州深度求索', '中国移动', '杭州深度求索']);
+  assert.deepEqual(r.map((x) => x.time), ['12:18', '13:00', '13:09', '13:21']);
+  assert.equal(r[0].date, '2026-12-28');            // 周三截图上「周一」= 2026-12-28
+  assert.equal(r[0].cat, 'fun');                    // 杭州深度求索 → AI 订阅 → 娱乐
+  assert.equal(r[2].cat, 'bill');                   // 中国移动 → 缴费
+  assert.ok(r.every((x) => x.type === 'expense' && x.account === '微信'));
+});
+t('样本2 微信支付「收」详情页深色 → 1 笔 土家酱香饼 -5.00', () => {
+  const r = parsePhotoText(P_T2, { now: P_NOW, accounts: P_ACC });
+  assert.equal(r.length, 1);
+  assert.equal(r[0].cents, 500); assert.equal(r[0].date, '2026-12-29'); assert.equal(r[0].time, '11:42');
+  assert.equal(r[0].note, '土家酱香饼'); assert.equal(r[0].cat, 'food'); assert.equal(r[0].account, '微信');
+});
+t('样本3 微信支付「拼多多」先用后付列表 → 2 笔（状态条不污染商户名）', () => {
+  const r = parsePhotoText(P_T3, { now: P_NOW, accounts: P_ACC });
+  assert.equal(r.length, 2);
+  assert.deepEqual(r.map((x) => x.cents), [2225, 1990]);
+  assert.deepEqual(r.map((x) => x.note), ['拼多多平台商户', '拼多多平台商户']);
+  assert.equal(r[0].date, '2026-12-22'); assert.equal(r[0].time, '12:29');   // 卡片内「下单时间」
+  assert.equal(r[1].date, '2026-12-30'); assert.equal(r[1].time, '14:33');
+  assert.ok(r.every((x) => x.cat === 'shop' && x.account === '微信'));
+});
+t('样本4 拼多多支付详情浅色 → 1 笔 拼多多 -19.90', () => {
+  const r = parsePhotoText(P_T4, { now: P_NOW, accounts: P_ACC });
+  assert.equal(r.length, 1);
+  assert.equal(r[0].cents, 1990); assert.equal(r[0].date, '2026-12-30'); assert.equal(r[0].time, '14:33');
+  assert.equal(r[0].note, '拼多多'); assert.equal(r[0].cat, 'shop'); assert.equal(r[0].account, '微信');
+});
+t('时间条：周X / 今天昨天 / HH:MM / 月日', () => {
+  assert.equal(billTimeAt('周一 12:18', P_NOW).date, '2026-12-28');
+  assert.equal(billTimeAt('星期日 09:05', P_NOW).time, '09:05');
+  assert.equal(billTimeAt('昨天 08:00', P_NOW).date, '2026-12-29');
+  assert.equal(billTimeAt('14:33', P_NOW).time, '14:33');
+  assert.equal(billTimeAt('2026年12月29日 11:42:16', P_NOW).date, '2026-12-29');
+});
+t('单笔解析：+99.00 带加号 → 收入', () => {
+  const r = parseBillText('微信支付\n收款方 张三\n+99.00\n支付时间 2026年12月30日 10:00:00', { now: P_NOW });
+  assert.equal(r.amount, 99); assert.equal(r.income, true); assert.equal(r.cat, 'otherin');
+});
+t('多笔解析：记账日报卡片被忽略', () => {
+  const r = parseBillRecords('12:00\n微信记账本\n昨日支出 ¥30.00\n13:00\n美团\n¥20.00', { now: P_NOW, accounts: P_ACC });
+  assert.equal(r.length, 1); assert.equal(r[0].merchant, '美团'); assert.equal(r[0].cents, 2000);
 });
 
 console.log('— xlsx: 合成工作簿解析 —');
