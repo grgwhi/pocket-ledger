@@ -1,22 +1,17 @@
 {
-  "versionCode": 71,
-  "versionName": "71.0",
+  "versionCode": 72,
+  "versionName": "72.0",
   "date": "2026-12-30",
   "size": 12121097,
-  "sha256": "4e05d13b6570e293397cb093c88406f393b8e8681c3cdc4c982d4a11d2458b40",
-  "file": "pocket-ledger-v71.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v71.0/pocket-ledger-v71.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v71.0/pocket-ledger-v71.0.apk",
+  "sha256": "e96cf00a66080343edd3ec53261687a5ce62645ca2e3eaa74ddce5c5012552bf",
+  "file": "pocket-ledger-v72.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v72.0/pocket-ledger-v72.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v72.0/pocket-ledger-v72.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】按 App Craft Pro V3.0 规范做整体 UI 优化：背景改为「四极柔光底场」（天蓝 / 暖杏 / 薄荷 / 柔粉四团低饱和光晕），玻璃卡片在光场上有折射与空气感",
-    "【界面】玻璃卡片改为清透通透 + 顶左 1.6px 镜面亮棱 + 同色焦散彩影（不再用死灰阴影），圆角改数学同心圆角：外卡 28px、内卡 18px（R内 = R外 − 内边距）",
-    "【界面】二八配色：只有「本月支出」「本月收入」两张核心卡内部透出淡彩光，其余卡片一律清透无色",
-    "【界面】物理手感：按钮 / 标签 / 宫格 / 导航按压有水滴表面张力回弹（体积守恒形变 + 弹性），进度条与导航选中态加弹性过渡",
-    "【界面】弹窗改为 0.21s 原位缩放弹出，内容文字延迟 85ms 渐显（旧字先退，避免重影发花）；点右下角 ＋ 时从按钮发射一颗液态小水滴飞到面板顶部，给操作一条飞行轨迹",
-    "【界面】底部导航三个 Emoji 换成线性 SVG 图标；数字大额变化带轻微合焦动效；已退款记录不再用删除线划掉（改退后透明度 + 已退款胶囊）",
-    "【新增】新增 <1 秒棱镜聚光开屏（0.86s 自动退场）；字体统一为 Noto Sans SC / 思源黑体系；输入框字号统一 16px 防止聚焦放大；新增 prefers-reduced-motion 减弱动态无障碍降级"
+    "【修复】修复升级 v71 后任何界面都划不动（无法滚动）：v71 给 body 加了 touch-action:manipulation 与 overscroll-behavior，安卓 WebView 会把整页的触摸滚动手势吃掉；已移除，滚动相关属性只保留给弹层内部滚动区",
+    "【修复】同时去掉批量 will-change:transform（大量合成层会让 WebView 掉帧甚至卡死），水滴回弹手感保留"
   ]
 }
