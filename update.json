@@ -1,18 +1,18 @@
 {
-  "versionCode": 91,
-  "versionName": "91.0",
+  "versionCode": 92,
+  "versionName": "92.0",
   "date": "2026-12-30",
   "size": 12059657,
-  "sha256": "05a5cf413b70284bb872d5368c318f273350063a0cc0a9838ffd8894ff7cbbf7",
-  "file": "pocket-ledger-v91.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v91.0/pocket-ledger-v91.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v91.0/pocket-ledger-v91.0.apk",
+  "sha256": "18f2ba8f8273d40c4b4fc91f28e4bdd0f57d50ca3d8743d9ac4e7ed644290509",
+  "file": "pocket-ledger-v92.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v92.0/pocket-ledger-v92.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v92.0/pocket-ledger-v92.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复点击「检查更新」报 ReferenceError: checkUpdate is not defined（v89 引入的防重复标记变量未声明）",
-    "【界面】主题色板与旧版逐值对齐：三色/雾蓝的文字色、次文字色、卡片底色、弹层底色等 token 校正到旧版精确色值（#ece7dc / #a6a096 / #7c776f / #201e1c 等）",
-    "【优化】新增功能真机逐项验收：筛选弹层、CSV/XLSX 导入、OCR 照片识账、自动记账、债务/模板/周期等面板验证通过"
+    "【新增】恢复「应用图标与名称」设置：我的 → 外观 顶部可切换 6 种图标样式（原图/紫蓝/暖橙/青绿/猫咪记账/猫咪耳机）× 4 个应用名称（口袋账本/记账本/小账本/每日记账）",
+    "【界面】图标选择改为网格缩略图卡片（选中金色描边高亮），名称用芯片按钮；卡片底部实时显示当前「名称 · 图标」",
+    "【修复】第二阶段重构时遗漏的原生切换入口重新接回：读取原生已存图标/名称并回显选中态，点击调用 activity-alias 切换并同步保存"
   ]
 }
