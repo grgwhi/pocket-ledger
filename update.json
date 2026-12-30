@@ -1,18 +1,19 @@
 {
-  "versionCode": 99,
-  "versionName": "99.0",
+  "versionCode": 100,
+  "versionName": "100.0",
   "date": "2026-12-30",
-  "size": 12076041,
-  "sha256": "7c4bad6697e4bd760d5016d1bcb8192f76a660e9a400cdeaae848fcf3b383751",
-  "file": "pocket-ledger-v99.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v99.0/pocket-ledger-v99.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v99.0/pocket-ledger-v99.0.apk",
+  "size": 12080137,
+  "sha256": "fbdfe974504ac6aff5fdae4894a1283d7013806bacb3d56ef9e6873c9f5b6182",
+  "file": "pocket-ledger-v100.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v100.0/pocket-ledger-v100.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v100.0/pocket-ledger-v100.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【新增】界面风格新增 6 款（共 10 款）：柔光拟物 / 硬边投影 / 胶囊圆角 / 紧凑高密 / 方格手账 / 等宽终端，设置 → 外观 → 界面风格可切换",
-    "【界面】已有 4 款适配控件层：液态玻璃/极简线框/数据瓷砖的开关、输入框、数字键盘、分类格、提示条都跟随各自风格（之前只改了卡片）",
-    "【优化】去掉「透明玻璃效果」开关：透明材质改由「液态玻璃」界面风格承担，设置页壁纸与效果区只保留 隐藏金额 / 流畅模式"
+    "【新增】新增开屏动画：棱镜聚光开屏（斜向扫光 + 中心光晕 + 印章弹入 + 名称上浮），约 0.88 秒自动消散，不转圈不阻塞；设置 → 外观 可「重播开屏动画」",
+    "【优化】界面风格全局适配：关于 / 更新 / 捐赠 / 更新日志页、首启与 PIN 锁、输入弹层、筛选弹层、记一笔弹层、功能面板、底栏操作条、月切换器、品牌标、提示条、进度条、热力图、Toast 全部跟随所选风格",
+    "【修复】修复切换风格后部分控件打架的问题：线框/硬边投影风格下「只看支出/只看收入」芯片颜色被盖掉、瓷砖/硬边投影/手账/终端风格下数字键盘「完成」键与选中分类丢了高亮",
+    "【优化】浅色主题下头卡文字与徽标自动回到深色正文，不再出现白底白字；非玻璃风格统一关闭背景模糊更省电"
   ]
 }
