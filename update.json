@@ -1,17 +1,19 @@
 {
-  "versionCode": 103,
-  "versionName": "103.0",
+  "versionCode": 104,
+  "versionName": "104.0",
   "date": "2026-12-31",
-  "size": 12084233,
-  "sha256": "e63c4ee6c9353a4a3c70e51a3fa3736554872fdd6b5d5671cd4d78dd995e8895",
-  "file": "pocket-ledger-v103.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v103.0/pocket-ledger-v103.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v103.0/pocket-ledger-v103.0.apk",
+  "size": 12108809,
+  "sha256": "26beae9843270595fcd47914d4f44e2d7933b18913823d5217ce18f46ffaed16",
+  "file": "pocket-ledger-v104.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v104.0/pocket-ledger-v104.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v104.0/pocket-ledger-v104.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【优化】底部导航（引导栏）指示块恢复回弹手感：改用轻弹簧缓动（300ms，回弹幅度收小），滑动时能感觉到轻轻弹一下，比纯 ease-out 更有灵气",
-    "【修复】同时给导航栏加 overflow 裁剪：回弹过冲被限制在导航条内部，不再弹出容器压到旁边内容；流畅模式下不做过渡"
+    "【优化】开屏动画时长拉长到秒级：较快 约 1.36 秒 / 标准 约 2.14 秒 / 舒缓 约 3.26 秒（之前最快只有 0.62 秒，几乎看不清）",
+    "【修复】修复「开屏动画时长」选了没效果：收起时机原先由 JS 里写死的另一套毫秒表决定，现在统一读样式变量（html.spd-*），选哪档就是哪档；选完还会立即重播一次，当场看到效果",
+    "【修复】应用内「更新日志」页改为构建时自动从 CHANGELOG 生成：共 99 个版本（v1～v104）、按标签分色显示，不再手抄漏版本（之前只写到 v96）",
+    "【修复】滑动不再带动底层：弹层 / 全屏页（关于·更新日志·软件更新·捐赠）/ 首启与 PIN 锁打开时锁住底层页面并记住滚动位置，内部滚动容器加 overscroll 限制，滚到边界不会把下面那层一起带着走"
   ]
 }
