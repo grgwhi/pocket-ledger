@@ -1,19 +1,19 @@
 {
-  "versionCode": 81,
-  "versionName": "81.0",
+  "versionCode": 82,
+  "versionName": "82.0",
   "date": "2026-12-30",
-  "size": 12137481,
-  "sha256": "6909a96231d46a8ec31a97c1d9c609d5798e6df12cb934446a5c378c51cf0c82",
-  "file": "pocket-ledger-v81.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v81.0/pocket-ledger-v81.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v81.0/pocket-ledger-v81.0.apk",
+  "size": 12149769,
+  "sha256": "226b1ed22957efa8a3cfb126bc8831088181a3d0272c61494a9257eb9e3a7c60",
+  "file": "pocket-ledger-v82.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v82.0/pocket-ledger-v82.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v82.0/pocket-ledger-v82.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【界面】按主次重新分配三色：岩石灰（#696660）为主——画布、卡片、列表、弹层、输入框、玻璃底栏的大面全部换成岩石灰褐；勃艮第红（#651F2B）为次——总览卡、主按钮、选中胶囊、开关、分段下划线、Toast、＋号；暗金（#967130）为辅——只保留细描边、小高光与数据小图",
-    "【界面】「＋」号由暗金球改为勃艮第红液态球（暗金细边），分段控件下划线、输入框聚焦描边、普通预算进度条改回勃艮第红",
-    "【界面】搜索框、筛选按钮、筛选胶囊、月份胶囊、明细图标底改为岩石灰中性面与岩石灰描边，删去大面积暗金描边",
-    "【界面】液态玻璃底栏改为岩石灰玻璃体（暗金细亮棱 + 流动扫光），勃艮第红酒滴指示胶囊弹性滑移不变"
+    "【界面】移除壁纸预设（梦境紫 / 极光绿 / 樱花粉 / 薄荷 / 暮色 / 深海夜 6 套渐变与 7 张图片预设），设置页不再出现预设缩略图；旧数据里选过的预设会自动归到默认画布",
+    "【界面】只保留自定义壁纸：自定义壁纸颜色（取色器）与自定义壁纸图片（相册选图 / 清除）",
+    "【界面】新增「主题配色」（我的 → 主题与壁纸）：三种主题可一键切换——「三色 · 深色」（岩石灰为主 × 勃艮第红为次 × 暗金为辅）、「纸本 · 浅色」（暖白纸面 + 墨黑总览卡）、「雾蓝 · 深色」（板岩蓝灰 × 靛蓝 × 冰蓝）",
+    "【界面】纸本主题下自定义壁纸图片改用浅色蒙层、边缘模糊改暖白；两种深色主题保持暗色蒙层"
   ]
 }
