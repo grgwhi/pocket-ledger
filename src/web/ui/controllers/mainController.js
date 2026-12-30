@@ -124,7 +124,7 @@ export function createMainController({ services, bus, clock }) {
     const af = $('activeFilters');
     if (af) {
       const qa = state.query; const tags = [];
-      if (qa.day) tags.push(['day', '📅 ' + qa.day]);
+      if (qa.day) tags.push(['day', '日期 ' + qa.day]);
       if (qa.min !== '' || qa.max !== '') tags.push(['amt', '金额 ' + (qa.min === '' ? '0' : qa.min) + '–' + (qa.max === '' ? '∞' : qa.max)]);
       if (qa.start || qa.end) tags.push(['date', (qa.start || '最早') + ' ~ ' + (qa.end || '最新')]);
       if (qa.cats.length) tags.push(['cats', '分类×' + qa.cats.length]);
@@ -141,6 +141,7 @@ export function createMainController({ services, bus, clock }) {
     const fb = $('filtBtn'); if (fb) fb.classList.toggle('on', !!state.query.hasFilter);
     const title = $('curMonth'); if (title) title.textContent = (state.month === clock.today().slice(0, 7) ? '本月 · ' : '') + state.monthLabel;
     document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', b.dataset.p === state.page));
+    document.querySelectorAll('.filter-chip').forEach((b) => b.classList.toggle('on', (b.dataset.f || 'all') === (state.query.type || 'all')));
     ['list', 'stats', 'tool'].forEach((p) => { const el = $('page-' + p); if (el) el.classList.toggle('hidden', p !== state.page); });
     const nav = document.querySelector('.nav'); if (nav) nav.style.setProperty('--ni', String(Math.max(0, ['list', 'stats', 'tool'].indexOf(state.page))));
     const fab = $('fab'); if (fab) fab.classList.toggle('hidden', state.page !== 'list');
@@ -264,7 +265,7 @@ export function createMainController({ services, bus, clock }) {
   /* 事件委托 */
   function bind() {
     document.addEventListener('click', async (ev) => {
-      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname]');
+      const t = ev.target.closest('[data-act],[data-key],[data-cat],[data-entry-type],[data-flag],[data-theme],[data-toggle],[data-id],[data-date],[data-trend],[data-close],[data-p],[data-appicon],[data-appname],[data-clr]');
       if (!t) return;
       const act = t.dataset.act;
       if (t.dataset.close) { const ce = $(t.dataset.close); if (ce) ce.classList.remove('on'); syncBack(); return; }
