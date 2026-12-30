@@ -1,19 +1,19 @@
 {
-  "versionCode": 101,
-  "versionName": "101.0",
+  "versionCode": 102,
+  "versionName": "102.0",
   "date": "2026-12-31",
   "size": 12084233,
-  "sha256": "94272ffa95bc51eaa120a52f73ede0bf4c437f7230c8717cd670f86b52123bd9",
-  "file": "pocket-ledger-v101.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v101.0/pocket-ledger-v101.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v101.0/pocket-ledger-v101.0.apk",
+  "sha256": "f2dbc78951a59f3a736b2434e70b6245d91b2efe5ed92b3303e3b0814598ee83",
+  "file": "pocket-ledger-v102.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v102.0/pocket-ledger-v102.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v102.0/pocket-ledger-v102.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/master/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复切到液态玻璃 / 柔光拟物 / 方格手账 后「关于软件 / 更新日志 / 软件更新 / 捐赠」全屏页盖不住首页、两层内容糊在一起的问题：全屏页改为实色底 + 自己的柔光或点阵，不再用透明",
-    "【新增】开屏动画扩到 4 款：棱镜聚光 / 墨染晕开 / 印章落款 / 液面升起，设置 → 外观 → 开屏动画 可选",
-    "【新增】开屏动画时长 3 档：较快 0.62s / 标准 0.88s / 舒缓 1.24s，所选风格与时长在下次启动立即生效（首帧就按选择显示，不会先闪一下默认样式）",
-    "【界面】「重播开屏动画」按钮挪到开屏动画卡片里，按当前风格与时长重播，方便预览"
+    "【优化】切换界面风格不再整页重绘闪一下：直接换 body 类 + 只更新选中芯片与说明文字，滚动位置不跳，并加 180ms 颜色/描边/阴影过渡",
+    "【修复】底部导航栏（引导栏）的选中块动画：从 320ms 弹簧位移（会冲过头、弹出色块）改为 220ms ease-out 平顺滑移；指示块几何改由 --nav-in / --nav-in-radius 变量控制，胶囊/紧凑/硬边投影/手账/等宽终端等风格各按自己的圆角和颜色显示",
+    "【修复】风格里的「当前：…」说明文字不再被单行省略号截断（改为可换行，行高放宽）",
+    "【界面】横屏 / 矮视口（高度 ≤ 560px）收紧顶部、卡片与底栏尺寸，底栏不再压住一多半内容"
   ]
 }
