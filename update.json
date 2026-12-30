@@ -1,17 +1,20 @@
 {
-  "versionCode": 72,
-  "versionName": "72.0",
+  "versionCode": 73,
+  "versionName": "73.0",
   "date": "2026-12-30",
-  "size": 12121097,
-  "sha256": "e96cf00a66080343edd3ec53261687a5ce62645ca2e3eaa74ddce5c5012552bf",
-  "file": "pocket-ledger-v72.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v72.0/pocket-ledger-v72.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v72.0/pocket-ledger-v72.0.apk",
+  "size": 12125193,
+  "sha256": "428611242d88b6174bd4e7580e5ff0082a21e9234ecded56e4e3bb72008404c8",
+  "file": "pocket-ledger-v73.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v73.0/pocket-ledger-v73.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v73.0/pocket-ledger-v73.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【修复】修复升级 v71 后任何界面都划不动（无法滚动）：v71 给 body 加了 touch-action:manipulation 与 overscroll-behavior，安卓 WebView 会把整页的触摸滚动手势吃掉；已移除，滚动相关属性只保留给弹层内部滚动区",
-    "【修复】同时去掉批量 will-change:transform（大量合成层会让 WebView 掉帧甚至卡死），水滴回弹手感保留"
+    "【界面】引入 DawnUI 微交互组件（清晨方白晓 · PolyForm 非商业许可）：本月结余、本月支出、本月收入的大数字改为「数字滚轮」（Odometer），数值变化时逐位滚动到位，等宽不抖",
+    "【界面】支出分布环形图改为「图例 ↔ 扇区」双向联动：点图例或直接点圆环上的扇区，圆心显示该分类占比、其余图例变淡，再点一次恢复总额",
+    "【界面】开关（我的 → 设置里的各项开关）改为「拉伸开关」：按下时滑块拉长，到位回弹落定",
+    "【界面】预算 / 存钱目标的进度条改为「潮汐进度」：进度条内有流动的波纹光带",
+    "【界面】Toast 提示改为弹入动效（轻微放大回弹落定）"
   ]
 }
