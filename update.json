@@ -1,18 +1,23 @@
 {
-  "versionCode": 86,
-  "versionName": "86.0",
+  "versionCode": 87,
+  "versionName": "87.0",
   "date": "2026-12-30",
   "size": 12051465,
-  "sha256": "968f5ed269d84c331bc33d5c032be8e0481c3c3db3083a7089d19b0e1d9374de",
-  "file": "pocket-ledger-v86.0.apk",
-  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v86.0/pocket-ledger-v86.0.apk",
-  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v86.0/pocket-ledger-v86.0.apk",
+  "sha256": "3478ead8c9c769ab22b6c015b80c889b62bc47efd3cd68c681a8f045dd25fae0",
+  "file": "pocket-ledger-v87.0.apk",
+  "apk": "https://github.com/grgwhi/pocket-ledger/releases/download/v87.0/pocket-ledger-v87.0.apk",
+  "apkGitee": "https://gitee.com/kak007/pocket-ledger/releases/download/v87.0/pocket-ledger-v87.0.apk",
   "page": "https://github.com/grgwhi/pocket-ledger/releases/latest",
   "updateGitee": "https://gitee.com/kak007/pocket-ledger/raw/main/update.json",
   "pageGitee": "https://gitee.com/kak007/pocket-ledger/releases",
   "notes": [
-    "【优化】启动时自动执行周期规则到期生成（每天首次打开执行一次，同一规则同一期只生成一笔，幂等）",
-    "【优化】新增 PlanService 集成测试（模板校验、周期幂等、债务还款结清），单元/集成测试 51 项",
-    "【优化】仓库整理：新架构源码打包 pocket-ledger-v2-src.tar.gz 随仓库发布，旧单文件版归档到 legacy/"
+    "【修复】修复预算 / 存钱目标 / 每日每周预算 / 债务还款点「设置」时弹出系统「网址为 file:// 的网页显示」输入框：改为应用内输入弹层（带标题、说明、取消 / 确定，自动弹数字键盘）",
+    "【修复】修复「检查更新」总是提示「更新清单格式不正确」：原生回调参数顺序是 (错误信息, 清单正文)，之前只取了第一个参数；现在正确解析，并接通「发现新版本 → 下载 → 安装」整条流程",
+    "【修复】修复自动记账不到账：原生 pending 里的金额字段是 amount（元），现在统一转换为整数分后入库",
+    "【修复】修复 PIN 输入框在深色主题下是白底灰字：密码框补上统一输入框样式",
+    "【修复】修复功能面板里「添加」等小按钮被输入框挤到换行：按钮不换行、输入框可收缩",
+    "【修复】功能面板底部「关闭」按钮被裁切：统一为吸底操作栏；更新日志页内容同步到 v86",
+    "【优化】启动时自动执行周期规则到期生成（每天首次打开一次，同一规则同一期只生成一笔）",
+    "【优化】设置 / 统计页交互细节：普通按钮加按压反馈；输入框聚焦高亮描边"
   ]
 }
